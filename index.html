@@ -101,29 +101,10 @@
     <div id="categoryPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-2"></div>
   </section>
 
-  <!-- САМАРҚАНД, БУХОРО, ХИВА -->
+  <!-- 11 ТА ТАРИХИЙ ВА МАШҲУР МАНЗИЛЛАР -->
   <section id="historicSection" class="max-w-5xl mx-auto px-3 mt-4">
     <h2 id="ui-historicTitle" class="font-extrabold text-sm sm:text-base text-slate-800 mb-2.5">Тарихий ва машҳур манзиллар</h2>
-    <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
-      <div onclick="quickRegion('samarkand')" class="cursor-pointer shrink-0 w-40 h-24 rounded-2xl overflow-hidden relative shadow-md border border-amber-300/60">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2.5">
-          <span class="text-white font-bold text-xs flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400"></i> Самарқанд</span>
-        </div>
-      </div>
-      <div onclick="quickRegion('bukhara')" class="cursor-pointer shrink-0 w-40 h-24 rounded-2xl overflow-hidden relative shadow-md border border-amber-300/60">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2.5">
-          <span class="text-white font-bold text-xs flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400"></i> Бухоро</span>
-        </div>
-      </div>
-      <div onclick="quickRegion('khorezm')" class="cursor-pointer shrink-0 w-40 h-24 rounded-2xl overflow-hidden relative shadow-md border border-amber-300/60">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Itchan_Kala_Khiva_World_Heritage_Site.jpg" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2.5">
-          <span class="text-white font-bold text-xs flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400"></i> Хива</span>
-        </div>
-      </div>
-    </div>
+    <div id="historicCards" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
   </section>
 
   <!-- МАСКАНЛАР РЎЙХАТИ (OLX УСЛУБИДА 2 ТАЛИК ҚАТОР) -->
@@ -228,6 +209,34 @@
       { id: 'guesthouse', icon: 'landmark', key: 'cat_guesthouse' }
     ];
 
+    const HISTORIC_PLACES = [
+      { reg: 'samarkand', city: '', img: 'https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg', uz: 'Самарқанд (Регистон)', ru: 'Самарканд (Регистан)', en: 'Samarkand (Registan)' },
+      { reg: 'bukhara', city: '', img: 'https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg', uz: 'Бухоро (Пои Калон)', ru: 'Бухара (Пои Калян)', en: 'Bukhara (Po-i-Kalyan)' },
+      { reg: 'khorezm', city: 'khiva_sh', img: 'https://upload.wikimedia.org/wikipedia/commons/5/5b/Itchan_Kala_Khiva_World_Heritage_Site.jpg', uz: 'Хива (Ичан-Қалъа)', ru: 'Хива (Ичан-Кала)', en: 'Khiva (Itchan Kala)' },
+      { reg: 'tashkent_city', city: '', img: 'https://upload.wikimedia.org/wikipedia/commons/8/8d/Hazrati_Imam_Mosque_01.jpg', uz: 'Тошкент (Ислом маркази)', ru: 'Ташкент (Центр Ислама)', en: 'Tashkent (Islamic Center)' },
+      { reg: 'tashkent_reg', city: 'bostonliq', img: 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Greater_Chimgan_Mountain.JPG', uz: 'Чорвоқ / Чимён', ru: 'Чарвак / Чимган', en: 'Charvak / Chimgan' },
+      { reg: 'qashqadaryo', city: 'shahrisabz_sh', img: 'https://upload.wikimedia.org/wikipedia/commons/f/fd/Aq-Saray_Shahrisabz_2.JPG', uz: 'Шаҳрисабз (Оқсарой)', ru: 'Шахрисабз (Аксарай)', en: 'Shakhrisabz (Ak-Saray)' },
+      { reg: 'jizzakh', city: 'zomin', img: 'https://upload.wikimedia.org/wikipedia/commons/3/31/Zaamin_National_Park%2C_Uzbekistan.jpg', uz: 'Зомин (Миллий боғ)', ru: 'Заамин (Нац. парк)', en: 'Zaamin (National Park)' },
+      { reg: 'fergana', city: 'kokand_sh', img: 'https://upload.wikimedia.org/wikipedia/commons/0/08/Khudayar_Khan_Palace%2C_Kokand%2C_Uzbekistan_%28%D0%94%D0%B2%D0%BE%D1%80%D0%B5%D1%86_%D0%A5%D1%83%D0%B4%D0%BE%D1%8F%D1%80-%D1%85%D0%B0%D0%BD%D0%B0%2C_%D0%9A%D0%BE%D0%BA%D0%B0%D0%BD%D0%B4%2C_%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD%29.jpg', uz: 'Қўқон (Ўрда)', ru: 'Коканд (Дворец)', en: 'Kokand (Palace)' },
+      { reg: 'surxondaryo', city: 'termez_sh', img: 'https://upload.wikimedia.org/wikipedia/commons/7/73/Termez_Sultan-Saodat.jpg', uz: 'Термиз (Султон Саодат)', ru: 'Термез (Султан Саодат)', en: 'Termez (Sultan Saodat)' },
+      { reg: 'navoiy', city: 'nurota', img: 'https://upload.wikimedia.org/wikipedia/commons/6/60/Nurota_Chashma_complex.jpg', uz: 'Нурота (Чашма)', ru: 'Нурата (Чашма)', en: 'Nurata (Chashma)' },
+      { reg: 'karakalpakstan', city: 'moynoq', img: 'https://upload.wikimedia.org/wikipedia/commons/a/a4/Moynaq_Boats.jpg', uz: 'Мўйноқ (Орол)', ru: 'Муйнак (Арал)', en: 'Moynaq (Aral Sea)' }
+    ];
+
+    function renderHistoricPlaces() {
+      document.getElementById('historicCards').innerHTML = HISTORIC_PLACES.map(h => `
+        <div onclick="quickRegion('${h.reg}', '${h.city}')" class="cursor-pointer shrink-0 w-40 h-24 rounded-2xl overflow-hidden relative shadow-md border border-amber-300/60">
+          <img src="${h.img}" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent flex items-end p-2">
+            <span class="text-white font-bold text-[11px] leading-tight flex items-center gap-1">
+              <i data-lucide="map-pin" class="w-3 h-3 text-amber-400 shrink-0"></i>${getLocLabel(h, currentLang)}
+            </span>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
     function getPropText(p, field) {
       if (currentLang === 'uz_lat') return cyrToLat(p[field + '_uz']);
       if (currentLang === 'uz_cyr') return p[field + '_uz'];
@@ -284,10 +293,11 @@
       loadProperties();
     }
 
-    function quickRegion(regId) {
+    function quickRegion(regId, cityId = '') {
       showHome();
       document.getElementById('regionFilter').value = regId;
       onRegionChange();
+      if (cityId) document.getElementById('cityFilter').value = cityId;
       loadProperties();
       document.getElementById('listingsGrid').scrollIntoView({ behavior: 'smooth' });
     }
@@ -351,6 +361,7 @@
       document.getElementById('r-comment').placeholder = t.yourComment;
       document.getElementById('ui-sendReview').innerText = t.sendReview;
       renderCategories();
+      renderHistoricPlaces();
       initFilters();
       renderProperties();
     }
@@ -552,6 +563,7 @@
 
     lucide.createIcons();
     renderCategories();
+    renderHistoricPlaces();
     initFilters();
     loadBanners();
     loadProperties();
