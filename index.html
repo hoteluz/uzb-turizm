@@ -50,7 +50,7 @@
         <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent flex items-end justify-between p-3.5">
           <div class="flex items-center gap-2 min-w-0">
             <span class="bg-[#D49A3A] text-white text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0">AD</span>
-            <span id="bannerTitle" class="text-white font-bold text-xs sm:text-sm truncate drop-shadow">Hotel.uz</span>
+            <span id="bannerTitle" class="text-white font-bold text-xs sm:text-sm truncate drop-shadow">Самарқанд — Шарқ дурдонаси</span>
           </div>
           <span id="bannerCounter" class="text-[10px] font-semibold bg-black/60 backdrop-blur px-2 py-0.5 rounded-full text-white shrink-0">1 / 5</span>
         </div>
@@ -451,11 +451,11 @@
       banners = (data || []).filter(b => new Date(b.created_at) >= monthAgo);
 
       const defaults = [
-        { title: "Hotel.uz — 1-реклама ўрни (1 ой)", image_url: "https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg", link_url: "#" },
-        { title: "Hotel.uz — 2-реклама ўрни (1 ой)", image_url: "https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg", link_url: "#" },
-        { title: "Hotel.uz — 3-реклама ўрни (1 ой)", image_url: "https://upload.wikimedia.org/wikipedia/commons/5/5b/Itchan_Kala_Khiva_World_Heritage_Site.jpg", link_url: "#" },
-        { title: "Hotel.uz — 4-реклама ўрни (1 ой)", image_url: "https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg", link_url: "#" },
-        { title: "Hotel.uz — 5-реклама ўрни (1 ой)", image_url: "https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg", link_url: "#" }
+        { title: "Самарқанд — Шарқ дурдонаси", image_url: "https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg", link_url: "#" },
+        { title: "Бухоро — Қадимий шаҳар", image_url: "https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg", link_url: "#" },
+        { title: "Хива — Ичан-Қалъа", image_url: "https://upload.wikimedia.org/wikipedia/commons/5/5b/Itchan_Kala_Khiva_World_Heritage_Site.jpg", link_url: "#" },
+        { title: "Ўзбекистон бўйлаб саёҳат", image_url: "https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg", link_url: "#" },
+        { title: "Энг сара дам олиш масканлари", image_url: "https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg", link_url: "#" }
       ];
       while (banners.length < 5) {
         banners.push(defaults[banners.length]);
