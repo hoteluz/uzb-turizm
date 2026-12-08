@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Hotel.uz — Ўзбекистон Меҳмонхона ва Дам олиш масканлари</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -25,7 +26,6 @@
 </head>
 <body class="text-slate-800 min-h-screen w-full">
 
-  <!-- ЮҚОРИ ПАНЕЛЬ -->
   <header class="bg-white/95 backdrop-blur sticky top-0 z-30 border-b border-amber-200/70 shadow-sm w-full">
     <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
       <div onclick="showHome()" class="cursor-pointer flex items-center gap-2 shrink-0">
@@ -43,11 +43,8 @@
     </div>
   </header>
 
-  <!-- РЕГИСТОН ФОНЛИ HERO + 5 ТА БАННЕР + ҚИДИРУВ -->
   <section id="heroSection" class="relative text-white pt-4 pb-10 px-3 bg-cover bg-center w-full" style="background-image: linear-gradient(rgba(10, 40, 58, 0.25), rgba(10, 35, 50, 0.55)), url('https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg');">
     <div class="max-w-3xl mx-auto">
-
-      <!-- 5 ТА ЎТИБ ТУРАДИГАН РЕКЛАМА БАННЕРИ -->
       <div onclick="onBannerClick()" class="cursor-pointer relative w-full h-36 sm:h-48 rounded-2xl overflow-hidden shadow-xl border border-white/40 mb-3.5 bg-slate-900/30">
         <img id="bannerImg" src="https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg" class="w-full h-full object-cover transition-opacity duration-500" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent flex items-end justify-between p-3.5">
@@ -60,7 +57,6 @@
         <div id="bannerDots" class="absolute top-2.5 right-2.5 flex gap-1.5"></div>
       </div>
 
-      <!-- ҚИДИРУВ ВА ФИЛЬТР -->
       <div class="bg-white/95 backdrop-blur rounded-2xl p-2 shadow-xl border border-amber-300/60 w-full">
         <div class="flex items-center gap-1.5 w-full">
           <div class="flex items-center flex-1 min-w-0 pl-2 gap-1.5">
@@ -73,7 +69,6 @@
           <button onclick="loadProperties()" id="ui-btnSearch" class="bg-[#0D6E8A] text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0">Қидириш</button>
         </div>
 
-        <!-- ФИЛЬТР ПАНЕЛИ -->
         <div id="filterBox" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 text-slate-800 space-y-2.5 text-left">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <select id="regionFilter" onchange="onRegionChange()" class="w-full border rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
@@ -109,36 +104,34 @@
           </div>
         </div>
       </div>
-
     </div>
   </section>
 
-  <!-- КАТЕГОРИЯЛАР (+ ХОСТЕЛ) -->
   <section id="catSection" class="max-w-5xl mx-auto px-3 -mt-5 relative z-10">
     <div id="categoryPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-2"></div>
   </section>
 
-  <!-- 12 ТА ТАРИХИЙ ВА МАШҲУР МАНЗИЛЛАР -->
   <section id="historicSection" class="max-w-5xl mx-auto px-3 mt-4">
     <h2 id="ui-historicTitle" class="font-extrabold text-sm sm:text-base text-slate-800 mb-2.5">Тарихий ва машҳур манзиллар</h2>
     <div id="historicCards" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
   </section>
 
-  <!-- МАСКАНЛАР РЎЙХАТИ (OLX УСЛУБИДА 2 ТАЛИК ҚАТОР) -->
   <main class="max-w-5xl mx-auto px-3 mt-4">
-    <h2 id="ui-listingsTitle" class="font-extrabold text-sm sm:text-base text-slate-800 mb-3">Дам олиш масканлари</h2>
+    <div class="flex items-center justify-between mb-3">
+      <h2 id="ui-listingsTitle" class="font-extrabold text-sm sm:text-base text-slate-800">Дам олиш масканлари</h2>
+      <button id="favBackBtn" onclick="showHome()" class="hidden text-xs font-bold text-[#0D6E8A] bg-white px-3 py-1.5 rounded-xl border border-amber-200 shadow-sm">← Орқага</button>
+    </div>
     <div id="listingsGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4"></div>
     <div id="emptyMsg" class="hidden bg-white/90 backdrop-blur rounded-2xl p-6 text-center border border-amber-200/70 shadow-sm">
       <p class="text-slate-600 text-sm" id="ui-noResults"></p>
     </div>
   </main>
 
-  <!-- ПАСТКИ МОБИЛ МЕНЮ -->
   <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-40 flex justify-around items-center py-2 text-[11px] font-semibold text-slate-500 shadow-lg">
     <button onclick="showHome()" id="navBtnHome" class="flex flex-col items-center gap-0.5 text-[#0D6E8A]">
       <i data-lucide="home" class="w-5 h-5"></i><span id="ui-navHome">Асосий</span>
     </button>
-    <button onclick="showHome(); window.scrollTo({top:0, behavior:'smooth'}); document.getElementById('filterBox').classList.remove('hidden');" class="flex flex-col items-center gap-0.5">
+    <button onclick="showHome(); window.scrollTo({top:0, behavior:'smooth'}); document.getElementById('filterBox').classList.remove('hidden'); updateTgBack();" class="flex flex-col items-center gap-0.5">
       <i data-lucide="search" class="w-5 h-5"></i><span id="ui-navSearch">Фильтр</span>
     </button>
     <button onclick="showFavorites()" id="navBtnFav" class="flex flex-col items-center gap-0.5">
@@ -149,11 +142,11 @@
     </a>
   </nav>
 
-  <!-- БАТАФСИЛ ОЙНА -->
   <div id="detailModal" class="fixed inset-0 bg-black/75 z-50 hidden overflow-y-auto p-3 sm:p-6">
     <div class="bg-white max-w-2xl mx-auto rounded-2xl overflow-hidden shadow-2xl my-4">
       <div class="flex justify-between items-center px-4 py-3 bg-[#0D6E8A] text-white">
-        <h2 id="m-title" class="font-bold text-base truncate"></h2>
+        <button onclick="closeModal()" class="flex items-center gap-1 text-xs font-bold bg-white/15 px-2.5 py-1 rounded-lg">← Орқага</button>
+        <h2 id="m-title" class="font-bold text-sm sm:text-base truncate mx-2"></h2>
         <button onclick="closeModal()" class="p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-4 space-y-4">
@@ -205,6 +198,25 @@
   </div>
 
   <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.BackButton.onClick(() => {
+        if (!document.getElementById('detailModal').classList.contains('hidden')) closeModal();
+        else if (!document.getElementById('filterBox').classList.contains('hidden')) toggleFilterBox();
+        else if (showingFavorites) showHome();
+      });
+    }
+
+    function updateTgBack() {
+      if (!tg) return;
+      const modalOpen = !document.getElementById('detailModal').classList.contains('hidden');
+      const filterOpen = !document.getElementById('filterBox').classList.contains('hidden');
+      if (modalOpen || filterOpen || showingFavorites) tg.BackButton.show();
+      else tg.BackButton.hide();
+    }
+
     let currentLang = 'uz_cyr';
     let currentCurrency = 'UZS';
     let currentCategory = '';
@@ -294,7 +306,7 @@
     }
 
     function selectCategory(cat) { currentCategory = cat; renderCategories(); loadProperties(); }
-    function toggleFilterBox() { document.getElementById('filterBox').classList.toggle('hidden'); }
+    function toggleFilterBox() { document.getElementById('filterBox').classList.toggle('hidden'); updateTgBack(); }
 
     function initFilters() {
       const regSelect = document.getElementById('regionFilter');
@@ -348,10 +360,12 @@
       document.getElementById('heroSection').classList.remove('hidden');
       document.getElementById('catSection').classList.remove('hidden');
       document.getElementById('historicSection').classList.remove('hidden');
+      document.getElementById('favBackBtn').classList.add('hidden');
       document.getElementById('navBtnHome').classList.add('text-[#0D6E8A]');
       document.getElementById('navBtnFav').classList.remove('text-[#0D6E8A]');
       document.getElementById('ui-listingsTitle').innerText = TRANSLATIONS[currentLang].listingsTitle;
       renderProperties();
+      updateTgBack();
     }
 
     function showFavorites() {
@@ -359,10 +373,12 @@
       document.getElementById('heroSection').classList.add('hidden');
       document.getElementById('catSection').classList.add('hidden');
       document.getElementById('historicSection').classList.add('hidden');
+      document.getElementById('favBackBtn').classList.remove('hidden');
       document.getElementById('navBtnHome').classList.remove('text-[#0D6E8A]');
       document.getElementById('navBtnFav').classList.add('text-[#0D6E8A]');
       document.getElementById('ui-listingsTitle').innerText = TRANSLATIONS[currentLang].favoritesTitle;
       renderProperties();
+      updateTgBack();
     }
 
     function toggleFav(e, id) {
@@ -591,9 +607,10 @@
       await loadReviews(id);
       document.getElementById('detailModal').classList.remove('hidden');
       lucide.createIcons();
+      updateTgBack();
     }
 
-    function closeModal() { document.getElementById('m-video').pause(); document.getElementById('detailModal').classList.add('hidden'); }
+    function closeModal() { document.getElementById('m-video').pause(); document.getElementById('detailModal').classList.add('hidden'); updateTgBack(); }
 
     async function loadReviews(propId) {
       const { data } = await db.from('reviews').select('*').eq('property_id', propId).order('created_at', { ascending: false });
