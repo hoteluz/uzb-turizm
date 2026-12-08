@@ -31,6 +31,7 @@
         <input id="ownerPhone" required type="text" placeholder="Эгасининг телефони (+998901234567)" class="border rounded-xl p-2.5" />
         <select id="category" class="border rounded-xl p-2.5 bg-white">
           <option value="hotel">Меҳмонхона</option>
+          <option value="hostel">Хостел</option>
           <option value="dacha">Дача / Коттедж</option>
           <option value="resort">Тоғ курорти</option>
           <option value="sanatorium">Санаторий</option>
@@ -92,7 +93,7 @@
       <div id="tariffList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </div>
 
-    <!-- 4. 5 ТА 1 ОЙЛИК РЕКЛАМА БАННЕРИ (ЮКЛАШ, ТАҲРИРЛАШ, ЎЧИРИШ) -->
+    <!-- 4. 5 ТА 1 ОЙЛИК РЕКЛАМА БАННЕРИ -->
     <div class="bg-white p-5 rounded-2xl shadow-sm">
       <h2 class="font-bold text-base mb-3 text-[#0D6E8A]">📢 Реклама баннерлари (5 та 1 ойлик жой)</h2>
       <form onsubmit="saveBanner(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4 text-sm">
@@ -101,7 +102,7 @@
         <select id="adPropSelect" class="border rounded-xl px-3 py-2 bg-white">
           <option value="">-- Объект карточкасига боғлаш (ихтиёрий) --</option>
         </select>
-        <input id="adLink" type="text" placeholder="Ёки ташқи ҳавола (https://...)" class="border rounded-xl px-3 py-2" />
+        <input id="adLink" type="text" placeholder="Ёки ташқи ҳавола (авиачипта, ресторан...)" class="border rounded-xl px-3 py-2" />
         <input id="adImage" type="file" accept="image/*" class="text-xs border rounded-xl p-2 bg-slate-50" />
         <button type="submit" class="sm:col-span-2 bg-amber-600 text-white font-bold py-2.5 rounded-xl">💾 Баннерни сақлаш (1 ойга)</button>
       </form>
