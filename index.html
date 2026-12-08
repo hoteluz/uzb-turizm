@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>O'zbekiston Sayohat — Меҳмонхона ва Дам олиш масканлари</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    body { background-color: #FAF7F2; font-family: system-ui, -apple-system, sans-serif; }
+    .uzb-pattern {
+      background-color: #0D6E8A;
+      background-image: radial-gradient(rgba(212, 154, 58, 0.22) 1.5px, transparent 1.5px),
+                        radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, #0D6E8A 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ЮҚОРИ ПАНЕЛЬ (ТИЛ ВА ВАЛЮТА) -->
+  <header class="bg-white/95 backdrop-blur sticky top-0 z-30 border-b border-amber-200/60 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🕌</span>
+        <span id="ui-brand" class="font-bold text-lg text-[#0D6E8A] tracking-tight">O'zbekiston Sayohat</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="currencySelect" onchange="changeCurrency(this.value)" class="text-xs font-semibold bg-amber-50 border border-amber-300 rounded-lg px-2 py-1.5 text-amber-900">
+          <option value="UZS">UZS (Сўм)</option>
+          <option value="USD">USD ($)</option>
+        </select>
+        <div class="flex bg-slate-100 rounded-lg p-0.5 text-xs font-semibold">
+          <button onclick="changeLang('uz')" id="btn-uz" class="px-2 py-1 rounded-md bg-[#0D6E8A] text-white">UZ</button>
+          <button onclick="changeLang('ru')" id="btn-ru" class="px-2 py-1 rounded-md text-slate-600">RU</button>
+          <button onclick="changeLang('en')" id="btn-en" class="px-2 py-1 rounded-md text-slate-600">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- МИЛЛИЙ ШАРҚОНА HERO БАННЕР -->
+  <section class="uzb-pattern text-white py-8 px-4">
+    <div class="max-w-5xl mx-auto text-center">
+      <h1 id="ui-heroTitle" class="text-2xl sm:text-3xl font-extrabold mb-2 drop-shadow">Ўзбекистоннинг энг сара дам олиш масканлари</h1>
+      <p id="ui-heroSub" class="text-sm sm:text-base text-cyan-100 mb-6">100% админ текширган меҳмонхона, дача ва санаторийлар</p>
+
+      <!-- ТАРИХИЙ ШАҲАРЛАР ТЕЗКОР ТУГМАЛАРИ -->
+      <div class="flex flex-wrap justify-center gap-2 mb-6">
+        <button onclick="quickRegion('samarkand')" class="bg-white/15 hover:bg-white/25 border border-amber-300/60 backdrop-blur px-3 py-1.5 rounded-full text-xs font-semibold">🕌 Самарқанд</button>
+        <button onclick="quickRegion('bukhara')" class="bg-white/15 hover:bg-white/25 border border-amber-300/60 backdrop-blur px-3 py-1.5 rounded-full text-xs font-semibold">🏜️ Бухоро</button>
+        <button onclick="quickRegion('khorezm')" class="bg-white/15 hover:bg-white/25 border border-amber-300/60 backdrop-blur px-3 py-1.5 rounded-full text-xs font-semibold">🏺 Хива</button>
+        <button onclick="quickRegion('tashkent_reg')" class="bg-white/15 hover:bg-white/25 border border-amber-300/60 backdrop-blur px-3 py-1.5 rounded-full text-xs font-semibold">🏔️ Чорвоқ / Чимён</button>
+        <button onclick="quickRegion('jizzakh')" class="bg-white/15 hover:bg-white/25 border border-amber-300/60 backdrop-blur px-3 py-1.5 rounded-full text-xs font-semibold">🌲 Зомин</button>
+      </div>
+
+      <!-- ҚИДИРУВ ВА ФИЛЬТР ПАНЕЛИ -->
+      <div class="bg-white text-slate-800 rounded-2xl p-4 shadow-xl border-2 border-[#D49A3A]/40 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-left">
+        <input id="searchInput" type="text" placeholder="Номи ёки шаҳар..." class="lg:col-span-2 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#0D6E8A]" />
+        
+        <select id="regionFilter" onchange="onRegionChange()" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+          <option value="">Барча вилоятлар</option>
+        </select>
+
+        <select id="cityFilter" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+          <option value="">Барча шаҳар/туманлар</option>
+        </select>
+
+        <select id="categoryFilter" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+          <option value="">Барча турлар</option>
+          <option value="hotel">Меҳмонхона</option>
+          <option value="dacha">Дача / Коттедж</option>
+          <option value="resort">Тоғ курорти</option>
+          <option value="sanatorium">Санаторий</option>
+          <option value="guesthouse">Меҳмон уйи</option>
+        </select>
+
+        <div class="flex gap-1.5">
+          <input id="priceMin" type="number" placeholder="дан" class="w-1/2 border border-slate-200 rounded-xl px-2.5 py-2.5 text-sm" />
+          <input id="priceMax" type="number" placeholder="гача" class="w-1/2 border border-slate-200 rounded-xl px-2.5 py-2.5 text-sm" />
+        </div>
+
+        <button onclick="loadProperties()" id="ui-btnSearch" class="lg:col-span-6 bg-[#0D6E8A] hover:bg-[#095368] text-white font-bold py-2.5 rounded-xl transition">Қидириш</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- АДМИН РЕКЛАМА БАННЕРЛАРИ -->
+  <section id="bannersSection" class="max-w-6xl w-full mx-auto px-4 mt-5 hidden">
+    <div id="bannersList" class="flex gap-3 overflow-x-auto pb-2"></div>
+  </section>
+
+  <!-- МЕҲМОНХОНА ВА ДАЧАЛАР РЎЙХАТИ -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+    <div id="listingsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    <p id="emptyMsg" class="hidden text-center text-slate-500 py-12 font-medium"></p>
+  </main>
+
+  <!-- БАТАФСИЛ ОЙНА (МОДАЛ: ВИДЕО, ХИЗМАТЛАР, ИЗОҲЛАР) -->
+  <div id="detailModal" class="fixed inset-0 bg-black/70 z-50 hidden overflow-y-auto p-3 sm:p-6">
+    <div class="bg-white max-w-2xl mx-auto rounded-2xl overflow-hidden shadow-2xl my-4">
+      <div class="flex justify-between items-center px-4 py-3 bg-[#0D6E8A] text-white">
+        <h2 id="m-title" class="font-bold text-lg truncate"></h2>
+        <button onclick="closeModal()" class="text-2xl leading-none px-2">&times;</button>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <div id="m-photos" class="flex gap-2 overflow-x-auto pb-2"></div>
+
+        <div id="m-videoBox" class="hidden">
+          <p id="ui-videoReview" class="text-xs font-bold uppercase text-[#0D6E8A] mb-1">Видео обзор (2 мин)</p>
+          <video id="m-video" controls class="w-full rounded-xl max-h-72 bg-black"></video>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 p-3 rounded-xl border border-amber-200">
+          <div>
+            <span id="m-location" class="text-xs text-slate-600 block"></span>
+            <span id="m-price" class="text-xl font-extrabold text-[#0D6E8A]"></span>
+          </div>
+          <a id="m-callBtn" href="#" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm">📞 Боғланиш</a>
+        </div>
+
+        <p id="m-desc" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+
+        <div>
+          <h3 id="ui-services" class="font-bold text-sm text-slate-800 mb-2">Хизмат турлари</h3>
+          <div id="m-amenities" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="border-t pt-4">
+          <h3 id="ui-reviewsTitle" class="font-bold text-base text-slate-800 mb-3">Меҳмонлар изоҳлари ва баҳоси</h3>
+          <div id="m-reviewsList" class="space-y-2.5 max-h-56 overflow-y-auto mb-4"></div>
+
+          <form onsubmit="submitReview(event)" class="bg-slate-50 p-3 rounded-xl space-y-2 border">
+            <p id="ui-writeReview" class="text-xs font-bold text-slate-700">Изоҳ қолдириш</p>
+            <div class="flex gap-2">
+              <input id="r-name" required type="text" placeholder="Исмингиз" class="flex-1 border rounded-lg px-3 py-1.5 text-sm" />
+              <select id="r-rating" class="border rounded-lg px-2 py-1.5 text-sm bg-white">
+                <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                <option value="4">⭐⭐⭐⭐ (4)</option>
+                <option value="3">⭐⭐⭐ (3)</option>
+                <option value="2">⭐⭐ (2)</option>
+                <option value="1">⭐ (1)</option>
+              </select>
+            </div>
+            <textarea id="r-comment" required rows="2" placeholder="Таассуротларингизни ёзинг..." class="w-full border rounded-lg px-3 py-1.5 text-sm"></textarea>
+            <button id="ui-sendReview" type="submit" class="bg-[#0D6E8A] text-white text-sm font-bold px-4 py-2 rounded-lg">Юбориш</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПАСТКИ ҚИСМ (ҲАМКОР ВА АДМИН ЎТИШ) -->
+  <footer class="bg-white border-t py-4 px-4 text-center text-xs text-slate-500 space-x-4">
+    <a href="partner.html" class="text-[#0D6E8A] font-semibold hover:underline">🏨 Меҳмонхона эгалари кабинети</a>
+    <span>•</span>
+    <a href="admin.html" class="text-slate-400 hover:underline">⚙️ Админ панел</a>
+  </footer>
+
+  <script>
+    let currentLang = 'uz';
+    let currentCurrency = 'UZS';
+    let currentPropertyId = null;
+    let allProperties = [];
+
+    function initFilters() {
+      const regSelect = document.getElementById('regionFilter');
+      regSelect.innerHTML = `<option value="">${TRANSLATIONS[currentLang].allRegions}</option>`;
+      UZB_LOCATIONS.forEach(r => {
+        regSelect.innerHTML += `<option value="${r.id}">${r[currentLang]}</option>`;
+      });
+      onRegionChange();
+    }
+
+    function onRegionChange() {
+      const regId = document.getElementById('regionFilter').value;
+      const citySelect = document.getElementById('cityFilter');
+      citySelect.innerHTML = `<option value="">${TRANSLATIONS[currentLang].allCities}</option>`;
+      const reg = UZB_LOCATIONS.find(r => r.id === regId);
+      if (reg) {
+        reg.cities.forEach(c => {
+          citySelect.innerHTML += `<option value="${c.id}">${c[currentLang]}</option>`;
+        });
+      }
+    }
+
+    function quickRegion(regId) {
+      document.getElementById('regionFilter').value = regId;
+      onRegionChange();
+      loadProperties();
+    }
+
+    function changeLang(lang) {
+      currentLang = lang;
+      ['uz', 'ru', 'en'].forEach(l => {
+        const btn = document.getElementById(`btn-${l}`);
+        btn.className = l === lang ? 'px-2 py-1 rounded-md bg-[#0D6E8A] text-white' : 'px-2 py-1 rounded-md text-slate-600';
+      });
+      const t = TRANSLATIONS[lang];
+      document.getElementById('ui-brand').innerText = t.brand;
+      document.getElementById('ui-heroTitle').innerText = t.heroTitle;
+      document.getElementById('ui-heroSub').innerText = t.heroSub;
+      document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+      document.getElementById('priceMin').placeholder = t.priceFrom;
+      document.getElementById('priceMax').placeholder = t.priceTo;
+      document.getElementById('ui-btnSearch').innerText = t.btnSearch;
+      document.getElementById('ui-videoReview').innerText = t.videoReview;
+      document.getElementById('ui-services').innerText = t.services;
+      document.getElementById('ui-reviewsTitle').innerText = t.reviewsTitle;
+      document.getElementById('ui-writeReview').innerText = t.writeReview;
+      document.getElementById('r-name').placeholder = t.yourName;
+      document.getElementById('r-comment').placeholder = t.yourComment;
+      document.getElementById('ui-sendReview').innerText = t.sendReview;
+      initFilters();
+      renderProperties();
+    }
+
+    function changeCurrency(curr) {
+      currentCurrency = curr;
+      renderProperties();
+    }
+
+    function formatPrice(uzs, usd) {
+      if (currentCurrency === 'USD') return `$${usd}`;
+      return `${Number(uzs).toLocaleString('ru-RU')} сўм`;
+    }
+
+    function getLocationName(regId, cityId) {
+      const r = UZB_LOCATIONS.find(x => x.id === regId);
+      const c = r?.cities.find(x => x.id === cityId);
+      return `${r ? r[currentLang] : ''}${c ? ', ' + c[currentLang] : ''}`;
+    }
+
+    async function loadBanners() {
+      const { data } = await db.from('banner_ads').select('*').eq('is_active', true);
+      if (data && data.length > 0) {
+        document.getElementById('bannersSection').classList.remove('hidden');
+        document.getElementById('bannersList').innerHTML = data.map(b => `
+          <a href="${b.link_url || '#'}" target="_blank" class="shrink-0 w-72 sm:w-96 h-24 rounded-xl overflow-hidden shadow border border-amber-200 block">
+            <img src="${b.image_url}" alt="${b.title || 'Ad'}" class="w-full h-full object-cover" />
+          </a>
+        `).join('');
+      }
+    }
+
+    async function loadProperties() {
+      let query = db.from('properties').select('*, reviews(rating)').eq('is_active', true);
+
+      const reg = document.getElementById('regionFilter').value;
+      const city = document.getElementById('cityFilter').value;
+      const cat = document.getElementById('categoryFilter').value;
+      const minP = document.getElementById('priceMin').value;
+      const maxP = document.getElementById('priceMax').value;
+
+      if (reg) query = query.eq('region_id', reg);
+      if (city) query = query.eq('city_id', city);
+      if (cat) query = query.eq('category', cat);
+      if (minP) query = query.gte(currentCurrency === 'USD' ? 'price_usd' : 'price_uzs', minP);
+      if (maxP) query = query.lte(currentCurrency === 'USD' ? 'price_usd' : 'price_uzs', maxP);
+
+      const { data, error } = await query;
+      if (error) { console.error(error); return; }
+
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      allProperties = (data || []).filter(p => {
+        if (!search) return true;
+        return (p.title_uz + p.title_ru + p.title_en).toLowerCase().includes(search);
+      });
+
+      allProperties.sort((a, b) => {
+        if (a.tariff_id === 'top' && b.tariff_id !== 'top') return -1;
+        if (a.tariff_id !== 'top' && b.tariff_id === 'top') return 1;
+        return new Date(b.last_boosted_at) - new Date(a.last_boosted_at);
+      });
+
+      renderProperties();
+    }
+
+    function renderProperties() {
+      const grid = document.getElementById('listingsGrid');
+      const empty = document.getElementById('emptyMsg');
+      const t = TRANSLATIONS[currentLang];
+
+      if (allProperties.length === 0) {
+        grid.innerHTML = '';
+        empty.innerText = t.noResults;
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = allProperties.map(p => {
+        const isTop = p.tariff_id === 'top';
+        const photo = (p.photos && p.photos[0]) || 'https://placehold.co/600x400?text=No+Photo';
+        const ratings = p.reviews || [];
+        const avg = ratings.length ? (ratings.reduce((s, r) => s + r.rating, 0) / ratings.length).toFixed(1) : '5.0';
+
+        return `
+          <div onclick="openModal('${p.id}')" class="cursor-pointer bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition border-2 ${isTop ? 'border-[#D49A3A]' : 'border-transparent'} flex flex-col">
+            <div class="relative h-48 bg-slate-200">
+              <img src="${photo}" class="w-full h-full object-cover" />
+              ${isTop ? `<span class="absolute top-2.5 left-2.5 bg-[#D49A3A] text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow">${t.topBadge}</span>` : ''}
+              ${p.video_url ? `<span class="absolute bottom-2.5 right-2.5 bg-black/70 text-white text-[11px] px-2 py-0.5 rounded-md">🎥 Видео</span>` : ''}
+              <span class="absolute top-2.5 right-2.5 bg-white/90 text-emerald-700 text-[11px] font-bold px-2 py-0.5 rounded-md">${t.verifiedBadge}</span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-start gap-2">
+                  <h3 class="font-bold text-base text-slate-900 line-clamp-1">${p['title_' + currentLang] || p.title_uz}</h3>
+                  <span class="text-xs font-bold text-amber-600 shrink-0">⭐ ${avg} (${ratings.length})</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">📍 ${getLocationName(p.region_id, p.city_id)}</p>
+              </div>
+              <div class="mt-3 pt-3 border-t flex items-center justify-between">
+                <span class="text-lg font-extrabold text-[#0D6E8A]">${formatPrice(p.price_uzs, p.price_usd)} <small class="text-xs font-normal text-slate-500">${t.perNight}</small></span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openModal(id) {
+      currentPropertyId = id;
+      const p = allProperties.find(x => x.id === id);
+      if (!p) return;
+      const t = TRANSLATIONS[currentLang];
+
+      document.getElementById('m-title').innerText = p['title_' + currentLang] || p.title_uz;
+      document.getElementById('m-location').innerText = '📍 ' + getLocationName(p.region_id, p.city_id);
+      document.getElementById('m-price').innerText = `${formatPrice(p.price_uzs, p.price_usd)} ${t.perNight}`;
+      document.getElementById('m-desc').innerText = p['description_' + currentLang] || p.description_uz || '';
+      document.getElementById('m-callBtn').href = `tel:${p.owner_phone}`;
+      document.getElementById('m-callBtn').innerText = `📞 ${t.callOwner} (${p.owner_phone})`;
+
+      document.getElementById('m-photos').innerHTML = (p.photos || []).map(url =>
+        `<img src="${url}" class="h-44 w-64 object-cover rounded-xl shrink-0 border" />`
+      ).join('');
+
+      const vBox = document.getElementById('m-videoBox');
+      if (p.video_url) {
+        vBox.classList.remove('hidden');
+        document.getElementById('m-video').src = p.video_url;
+      } else {
+        vBox.classList.add('hidden');
+        document.getElementById('m-video').src = '';
+      }
+
+      const amIds = p.amenities || [];
+      document.getElementById('m-amenities').innerHTML = AMENITIES_LIST
+        .filter(a => amIds.includes(a.id))
+        .map(a => `<span class="bg-cyan-50 text-[#0D6E8A] border border-cyan-200 text-xs font-semibold px-2.5 py-1 rounded-lg">${a.icon} ${a[currentLang]}</span>`)
+        .join('');
+
+      await loadReviews(id);
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('m-video').pause();
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    async function loadReviews(propId) {
+      const { data } = await db.from('reviews').select('*').eq('property_id', propId).order('created_at', { ascending: false });
+      document.getElementById('m-reviewsList').innerHTML = (data || []).map(r => `
+        <div class="bg-slate-50 p-2.5 rounded-xl border text-sm">
+          <div class="flex justify-between font-bold text-xs text-slate-700 mb-1">
+            <span>${r.user_name}</span>
+            <span class="text-amber-500">${'⭐'.repeat(r.rating)}</span>
+          </div>
+          <p class="text-slate-600 text-xs">${r.comment}</p>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400">Ҳозирча изоҳлар йўқ.</p>';
+    }
+
+    async function submitReview(e) {
+      e.preventDefault();
+      const user_name = document.getElementById('r-name').value.trim();
+      const rating = parseInt(document.getElementById('r-rating').value);
+      const comment = document.getElementById('r-comment').value.trim();
+
+      await db.from('reviews').insert([{ property_id: currentPropertyId, user_name, rating, comment }]);
+      document.getElementById('r-name').value = '';
+      document.getElementById('r-comment').value = '';
+      await loadReviews(currentPropertyId);
+      loadProperties();
+    }
+
+    initFilters();
+    loadBanners();
+    loadProperties();
+  </script>
+</body>
+</html>
