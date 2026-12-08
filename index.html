@@ -34,17 +34,11 @@
         </div>
         <span id="ui-brand" class="font-extrabold text-base tracking-tight text-[#0D6E8A]">Hotel.uz</span>
       </div>
-      <div class="flex items-center gap-1.5 min-w-0">
-        <select id="currencySelect" onchange="changeCurrency(this.value)" class="text-[11px] font-bold bg-amber-50 border border-amber-300/80 rounded-lg px-2 py-1 text-amber-900">
-          <option value="UZS">UZS</option>
-          <option value="USD">USD</option>
-        </select>
-        <div class="flex bg-slate-100 rounded-lg p-0.5 text-[10px] font-bold">
-          <button onclick="changeLang('uz_lat')" id="btn-uz_lat" class="px-1.5 py-1 rounded-md text-slate-600">O'Z</button>
-          <button onclick="changeLang('uz_cyr')" id="btn-uz_cyr" class="px-1.5 py-1 rounded-md bg-[#0D6E8A] text-white">ЎЗ</button>
-          <button onclick="changeLang('ru')" id="btn-ru" class="px-1.5 py-1 rounded-md text-slate-600">РУ</button>
-          <button onclick="changeLang('en')" id="btn-en" class="px-1.5 py-1 rounded-md text-slate-600">EN</button>
-        </div>
+      <div class="flex bg-slate-100 rounded-lg p-0.5 text-[10px] font-bold">
+        <button onclick="changeLang('uz_lat')" id="btn-uz_lat" class="px-2 py-1 rounded-md text-slate-600">O'Z</button>
+        <button onclick="changeLang('uz_cyr')" id="btn-uz_cyr" class="px-2 py-1 rounded-md bg-[#0D6E8A] text-white">ЎЗ</button>
+        <button onclick="changeLang('ru')" id="btn-ru" class="px-2 py-1 rounded-md text-slate-600">РУ</button>
+        <button onclick="changeLang('en')" id="btn-en" class="px-2 py-1 rounded-md text-slate-600">EN</button>
       </div>
     </div>
   </header>
@@ -71,7 +65,7 @@
         <div class="flex items-center gap-1.5 w-full">
           <div class="flex items-center flex-1 min-w-0 pl-2 gap-1.5">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 shrink-0"></i>
-            <input id="searchInput" type="text" placeholder="Меҳмонхона ёки шаҳар номи..." class="w-full min-w-0 text-slate-800 py-2 text-sm focus:outline-none bg-transparent" />
+            <input id="searchInput" type="text" placeholder="Номи, шаҳар ёки туман..." class="w-full min-w-0 text-slate-800 py-2 text-sm focus:outline-none bg-transparent" />
           </div>
           <button onclick="toggleFilterBox()" id="ui-filterBtn" class="flex items-center gap-1 bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-2 rounded-xl shrink-0">
             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i><span>Фильтр</span>
@@ -79,14 +73,37 @@
           <button onclick="loadProperties()" id="ui-btnSearch" class="bg-[#0D6E8A] text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0">Қидириш</button>
         </div>
 
-        <div id="filterBox" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 text-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
-          <select id="regionFilter" onchange="onRegionChange()" class="w-full border rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
-          <select id="cityFilter" class="w-full border rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
-          <div class="flex gap-2 sm:col-span-2">
-            <input id="priceMin" type="number" placeholder="Нархи: дан" class="w-1/2 border rounded-xl px-3 py-2 text-sm bg-slate-50" />
-            <input id="priceMax" type="number" placeholder="гача" class="w-1/2 border rounded-xl px-3 py-2 text-sm bg-slate-50" />
+        <!-- ФИЛЬТР ПАНЕЛИ (ҲУДУД + ОДАМ СОНИ + САРАЛАШ + ВАЛЮТА/НАРХ + ШАРОИТЛАР) -->
+        <div id="filterBox" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 text-slate-800 space-y-2.5 text-left">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="regionFilter" onchange="onRegionChange()" class="w-full border rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
+            <select id="cityFilter" class="w-full border rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
           </div>
-          <div class="sm:col-span-2 flex gap-2">
+          <div class="grid grid-cols-2 gap-2">
+            <select id="guestsFilter" class="w-full border rounded-xl px-2.5 py-2 text-xs sm:text-sm bg-slate-50">
+              <option value="">👥 Одам сони: Ҳаммаси</option>
+              <option value="2">2+ киши</option>
+              <option value="4">4+ киши</option>
+              <option value="6">6+ киши</option>
+              <option value="10">10+ киши</option>
+            </select>
+            <select id="sortFilter" class="w-full border rounded-xl px-2.5 py-2 text-xs sm:text-sm bg-slate-50">
+              <option value="default">↕️ Саралаш: Тавсия</option>
+              <option value="price_asc">Аввал арзонлари</option>
+              <option value="price_desc">Аввал қимматлари</option>
+              <option value="rating_desc">Юқори баҳоли (★)</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <select id="currencySelect" onchange="changeCurrency(this.value)" class="border border-amber-300 bg-amber-50 rounded-xl px-2.5 py-2 text-xs font-bold text-amber-900 shrink-0">
+              <option value="UZS">UZS (Сўм)</option>
+              <option value="USD">USD ($)</option>
+            </select>
+            <input id="priceMin" type="number" placeholder="Нархи: дан" class="w-full min-w-0 border rounded-xl px-2.5 py-2 text-sm bg-slate-50" />
+            <input id="priceMax" type="number" placeholder="гача" class="w-full min-w-0 border rounded-xl px-2.5 py-2 text-sm bg-slate-50" />
+          </div>
+          <div id="quickAmenities" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex gap-2">
             <button onclick="loadProperties(); toggleFilterBox();" id="ui-applyFilter" class="flex-1 bg-[#0D6E8A] text-white font-bold py-2 rounded-xl text-sm">✓ Қўллаш</button>
             <button onclick="resetFilters()" id="ui-resetFilter" class="bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm">Тозалаш</button>
           </div>
@@ -101,7 +118,7 @@
     <div id="categoryPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-2"></div>
   </section>
 
-  <!-- 11 ТА ТАРИХИЙ ВА МАШҲУР МАНЗИЛЛАР -->
+  <!-- 12 ТА ТАРИХИЙ ВА МАШҲУР МАНЗИЛЛАР -->
   <section id="historicSection" class="max-w-5xl mx-auto px-3 mt-4">
     <h2 id="ui-historicTitle" class="font-extrabold text-sm sm:text-base text-slate-800 mb-2.5">Тарихий ва машҳур манзиллар</h2>
     <div id="historicCards" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
@@ -116,7 +133,7 @@
     </div>
   </main>
 
-  <!-- ПАСТКИ МОБИЛ МЕНЮ (ФАҚАТ 4 ТА БЎЛИМ) -->
+  <!-- ПАСТКИ МОБИЛ МЕНЮ -->
   <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-40 flex justify-around items-center py-2 text-[11px] font-semibold text-slate-500 shadow-lg">
     <button onclick="showHome()" id="navBtnHome" class="flex flex-col items-center gap-0.5 text-[#0D6E8A]">
       <i data-lucide="home" class="w-5 h-5"></i><span id="ui-navHome">Асосий</span>
@@ -148,6 +165,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 p-3 rounded-xl border border-amber-200">
           <div>
             <span id="m-location" class="text-xs text-slate-600 block"></span>
+            <span id="m-capacity" class="text-xs text-amber-800 font-semibold block mt-0.5"></span>
             <span id="m-price" class="text-lg font-extrabold text-[#0D6E8A]"></span>
           </div>
           <a id="m-callBtn" href="#" class="flex items-center gap-1.5 bg-emerald-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm">
@@ -190,6 +208,7 @@
     let currentLang = 'uz_cyr';
     let currentCurrency = 'UZS';
     let currentCategory = '';
+    let selectedAmenities = [];
     let currentPropertyId = null;
     let showingFavorites = false;
     let allProperties = [];
@@ -214,6 +233,7 @@
       { reg: 'bukhara', city: '', img: 'https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg', uz: 'Бухоро (Пои Калон)', ru: 'Бухара (Пои Калян)', en: 'Bukhara (Po-i-Kalyan)' },
       { reg: 'khorezm', city: 'khiva_sh', img: 'https://upload.wikimedia.org/wikipedia/commons/5/5b/Itchan_Kala_Khiva_World_Heritage_Site.jpg', uz: 'Хива (Ичан-Қалъа)', ru: 'Хива (Ичан-Кала)', en: 'Khiva (Itchan Kala)' },
       { reg: 'tashkent_city', city: '', img: 'https://upload.wikimedia.org/wikipedia/commons/8/8d/Hazrati_Imam_Mosque_01.jpg', uz: 'Тошкент (Ислом маркази)', ru: 'Ташкент (Центр Ислама)', en: 'Tashkent (Islamic Center)' },
+      { reg: 'tashkent_reg', city: 'bostonliq', img: 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Greater_Chimgan_Mountain.JPG', uz: 'Амирсой (Тоғ курорти)', ru: 'Амирсой (Горный курорт)', en: 'Amirsoy (Ski Resort)' },
       { reg: 'tashkent_reg', city: 'bostonliq', img: 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Greater_Chimgan_Mountain.JPG', uz: 'Чорвоқ / Чимён', ru: 'Чарвак / Чимган', en: 'Charvak / Chimgan' },
       { reg: 'qashqadaryo', city: 'shahrisabz_sh', img: 'https://upload.wikimedia.org/wikipedia/commons/f/fd/Aq-Saray_Shahrisabz_2.JPG', uz: 'Шаҳрисабз (Оқсарой)', ru: 'Шахрисабз (Аксарай)', en: 'Shakhrisabz (Ak-Saray)' },
       { reg: 'jizzakh', city: 'zomin', img: 'https://upload.wikimedia.org/wikipedia/commons/3/31/Zaamin_National_Park%2C_Uzbekistan.jpg', uz: 'Зомин (Миллий боғ)', ru: 'Заамин (Нац. парк)', en: 'Zaamin (National Park)' },
@@ -222,6 +242,23 @@
       { reg: 'navoiy', city: 'nurota', img: 'https://upload.wikimedia.org/wikipedia/commons/6/60/Nurota_Chashma_complex.jpg', uz: 'Нурота (Чашма)', ru: 'Нурата (Чашма)', en: 'Nurata (Chashma)' },
       { reg: 'karakalpakstan', city: 'moynoq', img: 'https://upload.wikimedia.org/wikipedia/commons/a/a4/Moynaq_Boats.jpg', uz: 'Мўйноқ (Орол)', ru: 'Муйнак (Арал)', en: 'Moynaq (Aral Sea)' }
     ];
+
+    function renderQuickAmenities() {
+      const quickIds = ['pool', 'heated_pool', 'halal', 'family', 'mountain', 'breakfast'];
+      document.getElementById('quickAmenities').innerHTML = AMENITIES_LIST
+        .filter(a => quickIds.includes(a.id))
+        .map(a => `
+          <button type="button" onclick="toggleQuickAmenity('${a.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg border transition ${selectedAmenities.includes(a.id) ? 'bg-[#0D6E8A] text-white border-[#0D6E8A]' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+            ${a.icon} ${getLocLabel(a, currentLang)}
+          </button>
+        `).join('');
+    }
+
+    function toggleQuickAmenity(id) {
+      if (selectedAmenities.includes(id)) selectedAmenities = selectedAmenities.filter(x => x !== id);
+      else selectedAmenities.push(id);
+      renderQuickAmenities();
+    }
 
     function renderHistoricPlaces() {
       document.getElementById('historicCards').innerHTML = HISTORIC_PLACES.map(h => `
@@ -286,9 +323,13 @@
       document.getElementById('searchInput').value = '';
       document.getElementById('regionFilter').value = '';
       onRegionChange();
+      document.getElementById('guestsFilter').value = '';
+      document.getElementById('sortFilter').value = 'default';
       document.getElementById('priceMin').value = '';
       document.getElementById('priceMax').value = '';
+      selectedAmenities = [];
       currentCategory = '';
+      renderQuickAmenities();
       renderCategories();
       loadProperties();
     }
@@ -335,7 +376,7 @@
     function changeLang(lang) {
       currentLang = lang;
       ['uz_lat', 'uz_cyr', 'ru', 'en'].forEach(l => {
-        document.getElementById(`btn-${l}`).className = l === lang ? 'px-1.5 py-1 rounded-md bg-[#0D6E8A] text-white' : 'px-1.5 py-1 rounded-md text-slate-600';
+        document.getElementById(`btn-${l}`).className = l === lang ? 'px-2 py-1 rounded-md bg-[#0D6E8A] text-white' : 'px-2 py-1 rounded-md text-slate-600';
       });
       const t = TRANSLATIONS[lang];
       document.getElementById('ui-brand').innerText = t.brand;
@@ -360,6 +401,7 @@
       document.getElementById('r-name').placeholder = t.yourName;
       document.getElementById('r-comment').placeholder = t.yourComment;
       document.getElementById('ui-sendReview').innerText = t.sendReview;
+      renderQuickAmenities();
       renderCategories();
       renderHistoricPlaces();
       initFilters();
@@ -378,6 +420,11 @@
         }
       }
       return `${getLocLabel(r, currentLang)}${c ? ', ' + getLocLabel(c, currentLang) : ''}`;
+    }
+
+    function getAvgRating(p) {
+      const ratings = p.reviews || [];
+      return ratings.length ? ratings.reduce((s, r) => s + r.rating, 0) / ratings.length : 5.0;
     }
 
     async function loadBanners() {
@@ -432,18 +479,30 @@
       const city = document.getElementById('cityFilter').value;
       const minP = document.getElementById('priceMin').value;
       const maxP = document.getElementById('priceMax').value;
+      const minGuests = document.getElementById('guestsFilter').value;
 
       if (reg) query = query.eq('region_id', reg);
       if (city) query = query.eq('city_id', city);
       if (currentCategory) query = query.eq('category', currentCategory);
       if (minP) query = query.gte(currentCurrency === 'USD' ? 'price_usd' : 'price_uzs', minP);
       if (maxP) query = query.lte(currentCurrency === 'USD' ? 'price_usd' : 'price_uzs', maxP);
+      if (minGuests) query = query.gte('max_guests', parseInt(minGuests));
 
       const { data } = await query;
       const search = document.getElementById('searchInput').value.trim().toLowerCase();
-      allProperties = (data || []).filter(p => !search || (p.title_uz + cyrToLat(p.title_uz) + p.title_ru + p.title_en).toLowerCase().includes(search));
 
+      allProperties = (data || []).filter(p => {
+        const locStr = getLocationName(p.region_id, p.city_id).toLowerCase();
+        const textMatch = !search || (p.title_uz + cyrToLat(p.title_uz) + p.title_ru + p.title_en + locStr).toLowerCase().includes(search);
+        const amMatch = selectedAmenities.every(a => (p.amenities || []).includes(a));
+        return textMatch && amMatch;
+      });
+
+      const sortMode = document.getElementById('sortFilter').value;
       allProperties.sort((a, b) => {
+        if (sortMode === 'price_asc') return a.price_uzs - b.price_uzs;
+        if (sortMode === 'price_desc') return b.price_uzs - a.price_uzs;
+        if (sortMode === 'rating_desc') return getAvgRating(b) - getAvgRating(a);
         if (a.tariff_id === 'top' && b.tariff_id !== 'top') return -1;
         if (a.tariff_id !== 'top' && b.tariff_id === 'top') return 1;
         return new Date(b.last_boosted_at) - new Date(a.last_boosted_at);
@@ -469,8 +528,7 @@
         const isTop = p.tariff_id === 'top';
         const isFav = favorites.includes(p.id);
         const photo = (p.photos && p.photos[0]) || 'https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg';
-        const ratings = p.reviews || [];
-        const avg = ratings.length ? (ratings.reduce((s, r) => s + r.rating, 0) / ratings.length).toFixed(1) : '5.0';
+        const avg = getAvgRating(p).toFixed(1);
 
         return `
           <div onclick="openModal('${p.id}')" class="cursor-pointer bg-white rounded-2xl overflow-hidden shadow-md border ${isTop ? 'border-[#D49A3A] ring-1 ring-[#D49A3A]' : 'border-slate-200/70'} flex flex-col">
@@ -486,6 +544,7 @@
               <div>
                 <h3 class="font-bold text-xs sm:text-sm text-slate-900 line-clamp-1">${getPropText(p, 'title')}</h3>
                 <p class="text-[10px] sm:text-xs text-slate-500 mt-0.5 line-clamp-1">${getLocationName(p.region_id, p.city_id)}</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">👥 ${p.max_guests || 4} • 🚪 ${p.rooms || 2}</p>
               </div>
               <div class="mt-2 pt-2 border-t flex items-center justify-between gap-1">
                 <span class="text-xs sm:text-base font-extrabold text-[#0D6E8A] truncate">${formatPrice(p.price_uzs, p.price_usd)}</span>
@@ -510,6 +569,7 @@
 
       document.getElementById('m-title').innerText = getPropText(p, 'title');
       document.getElementById('m-location').innerText = getLocationName(p.region_id, p.city_id);
+      document.getElementById('m-capacity').innerText = `👥 ${p.max_guests || 4} киши • 🚪 ${p.rooms || 2} хона`;
       document.getElementById('m-price').innerText = `${formatPrice(p.price_uzs, p.price_usd)} ${t.perNight}`;
       document.getElementById('m-desc').innerText = getPropText(p, 'description') || '';
       document.getElementById('m-callBtn').href = `tel:${p.owner_phone}`;
@@ -562,6 +622,7 @@
     }
 
     lucide.createIcons();
+    renderQuickAmenities();
     renderCategories();
     renderHistoricPlaces();
     initFilters();
