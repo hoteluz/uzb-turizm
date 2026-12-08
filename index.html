@@ -2,105 +2,120 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>O'zbekiston Sayohat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hotel.uz — Меҳмонхона ва Дам олиш масканлари</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <style>
-    body { background-color: #FAF7F2; font-family: system-ui, -apple-system, sans-serif; padding-bottom: 76px; }
+    html, body { background-color: #FAF7F2; font-family: system-ui, -apple-system, sans-serif; overflow-x: hidden; padding-bottom: 78px; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-slate-800 min-h-screen">
+<body class="text-slate-800 min-h-screen w-full">
 
-  <!-- ЮҚОРИ ПАНЕЛЬ -->
-  <header class="bg-white/95 backdrop-blur sticky top-0 z-30 border-b border-amber-200/70 shadow-sm">
-    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between">
-      <div onclick="showHome()" class="cursor-pointer flex items-center gap-2">
-        <span class="text-2xl">🕌</span>
-        <span id="ui-brand" class="font-extrabold text-base sm:text-lg text-[#0D6E8A]">O'zbekiston Sayohat</span>
+  <!-- ЮҚОРИ ПАНЕЛЬ (HOTEL.UZ + ВАЛЮТА + 4 ТИЛ/АЛИФБО) -->
+  <header class="bg-white/95 backdrop-blur sticky top-0 z-30 border-b border-amber-200/70 shadow-sm w-full">
+    <div class="max-w-5xl mx-auto px-3 py-2 flex items-center justify-between gap-1.5">
+      <div onclick="showHome()" class="cursor-pointer flex items-center gap-1.5 shrink-0">
+        <span class="text-xl">🕌</span>
+        <span id="ui-brand" class="font-extrabold text-base text-[#0D6E8A]">Hotel.uz</span>
       </div>
-      <div class="flex items-center gap-2">
-        <select id="currencySelect" onchange="changeCurrency(this.value)" class="text-xs font-bold bg-amber-50 border border-amber-300 rounded-lg px-2 py-1.5 text-amber-900">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <select id="currencySelect" onchange="changeCurrency(this.value)" class="text-[11px] font-bold bg-amber-50 border border-amber-300 rounded-lg px-1.5 py-1 text-amber-900">
           <option value="UZS">UZS</option>
           <option value="USD">USD</option>
         </select>
-        <div class="flex bg-slate-100 rounded-lg p-0.5 text-xs font-bold">
-          <button onclick="changeLang('uz')" id="btn-uz" class="px-2 py-1 rounded-md bg-[#0D6E8A] text-white">UZ</button>
-          <button onclick="changeLang('ru')" id="btn-ru" class="px-2 py-1 rounded-md text-slate-600">RU</button>
-          <button onclick="changeLang('en')" id="btn-en" class="px-2 py-1 rounded-md text-slate-600">EN</button>
+        <div class="flex bg-slate-100 rounded-lg p-0.5 text-[10px] font-bold">
+          <button onclick="changeLang('uz_lat')" id="btn-uz_lat" class="px-1.5 py-1 rounded-md text-slate-600">O'Z</button>
+          <button onclick="changeLang('uz_cyr')" id="btn-uz_cyr" class="px-1.5 py-1 rounded-md bg-[#0D6E8A] text-white">ЎЗ</button>
+          <button onclick="changeLang('ru')" id="btn-ru" class="px-1.5 py-1 rounded-md text-slate-600">РУ</button>
+          <button onclick="changeLang('en')" id="btn-en" class="px-1.5 py-1 rounded-md text-slate-600">EN</button>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- САМАРҚАНД РЕГИСТОН ФОНЛИ HERO -->
-  <section id="heroSection" class="relative text-white py-10 px-4 bg-cover bg-center" style="background-image: linear-gradient(rgba(13, 60, 80, 0.72), rgba(10, 45, 60, 0.85)), url('https://upload.wikimedia.org/wikipedia/commons/3/3c/Samarkand%2C_Registan.jpg');">
-    <div class="max-w-3xl mx-auto text-center">
-      <h1 id="ui-heroTitle" class="text-2xl sm:text-4xl font-extrabold mb-2 drop-shadow-md">Ўзбекистоннинг энг сара дам олиш масканлари</h1>
-      <p id="ui-heroSub" class="text-xs sm:text-sm text-amber-100 mb-5">100% админ текширган меҳмонхона, дача ва санаторийлар</p>
+  <!-- ТИНИҚ РЕГИСТОН ФОНЛИ HERO + ХУШ КЕЛИБСИЗ + 5 ТА АЛМАШАДИГАН РЕКЛАМА БАННЕРИ -->
+  <section id="heroSection" class="relative text-white pt-5 pb-9 px-3 bg-cover bg-center w-full" style="background-image: linear-gradient(rgba(10, 45, 65, 0.35), rgba(10, 40, 58, 0.58)), url('https://upload.wikimedia.org/wikipedia/commons/3/3c/Samarkand%2C_Registan.jpg');">
+    <div class="max-w-3xl mx-auto">
+      
+      <!-- ХУШ КЕЛИБСИЗ ЁЗУВИ -->
+      <p id="ui-welcomeText" class="text-center text-xs sm:text-sm font-bold text-amber-100 drop-shadow mb-3 px-2">
+        Ўзбекистоннинг барча меҳмонхона, дача ва дам олиш масканлари web-иловасига хуш келибсиз!
+      </p>
 
-      <div class="bg-white rounded-2xl p-2 shadow-xl flex items-center gap-2 border-2 border-[#D49A3A]">
-        <input id="searchInput" type="text" placeholder="Меҳмонхона ёки шаҳар номи..." class="flex-1 text-slate-800 px-3 py-2 text-sm focus:outline-none bg-transparent" />
-        <button onclick="toggleFilterBox()" id="ui-filterBtn" class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-2.5 rounded-xl shrink-0">⚙️ Фильтр</button>
-        <button onclick="loadProperties()" id="ui-btnSearch" class="bg-[#0D6E8A] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shrink-0">Қидириш</button>
+      <!-- 5 ТА ЎТИБ ТУРАДИГАН РЕКЛАМА БАННЕРИ (СЛАЙДЕР) -->
+      <div class="relative w-full h-36 sm:h-48 rounded-2xl overflow-hidden shadow-lg border-2 border-[#D49A3A]/70 mb-4 bg-slate-900/40">
+        <a id="bannerLink" href="#" target="_blank" class="block w-full h-full relative">
+          <img id="bannerImg" src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Samarkand%2C_Registan.jpg" class="w-full h-full object-cover transition-opacity duration-500" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end justify-between p-3">
+            <span id="bannerTitle" class="text-white font-bold text-xs sm:text-sm drop-shadow">📢 Hotel.uz — Реклама жойи (1 ойлик)</span>
+            <span id="bannerCounter" class="text-[10px] bg-black/50 px-2 py-0.5 rounded-full text-amber-200">1 / 5</span>
+          </div>
+        </a>
+        <div id="bannerDots" class="absolute top-2 right-2 flex gap-1"></div>
       </div>
 
-      <!-- КЕНГАЙТИРИЛГАН ФИЛЬТР -->
-      <div id="filterBox" class="hidden mt-3 bg-white text-slate-800 rounded-2xl p-4 shadow-xl grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left border border-amber-200">
-        <select id="regionFilter" onchange="onRegionChange()" class="border rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
-        <select id="cityFilter" class="border rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
-        <div class="flex gap-2 sm:col-span-2">
-          <input id="priceMin" type="number" placeholder="Нархи: дан" class="w-1/2 border rounded-xl px-3 py-2 text-sm bg-slate-50" />
-          <input id="priceMax" type="number" placeholder="гача" class="w-1/2 border rounded-xl px-3 py-2 text-sm bg-slate-50" />
+      <!-- МОБИЛ УЧУН 100% МОСЛАШГАН ҚИДИРУВ (ЭКРАНДАН ЧИҚИБ КЕТМАЙДИ) -->
+      <div class="bg-white rounded-2xl p-2 shadow-xl border-2 border-[#D49A3A] w-full">
+        <div class="flex items-center gap-1.5 w-full">
+          <input id="searchInput" type="text" placeholder="Меҳмонхона ёки шаҳар номи..." class="flex-1 min-w-0 text-slate-800 px-2.5 py-2 text-sm focus:outline-none bg-transparent" />
+          <button onclick="toggleFilterBox()" id="ui-filterBtn" class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-2 rounded-xl shrink-0">⚙️ Фильтр</button>
+          <button onclick="loadProperties()" id="ui-btnSearch" class="bg-[#0D6E8A] text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">Қидириш</button>
         </div>
-        <div class="sm:col-span-2 flex gap-2">
-          <button onclick="loadProperties(); toggleFilterBox();" id="ui-applyFilter" class="flex-1 bg-[#0D6E8A] text-white font-bold py-2.5 rounded-xl text-sm">✓ Фильтрни қўллаш</button>
-          <button onclick="resetFilters()" id="ui-resetFilter" class="bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-sm">Тозалаш</button>
+
+        <!-- КЕНГАЙТИРИЛГАН ФИЛЬТР -->
+        <div id="filterBox" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 text-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
+          <select id="regionFilter" onchange="onRegionChange()" class="w-full border rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
+          <select id="cityFilter" class="w-full border rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
+          <div class="flex gap-2 sm:col-span-2">
+            <input id="priceMin" type="number" placeholder="Нархи: дан" class="w-1/2 border rounded-xl px-3 py-2 text-sm bg-slate-50" />
+            <input id="priceMax" type="number" placeholder="гача" class="w-1/2 border rounded-xl px-3 py-2 text-sm bg-slate-50" />
+          </div>
+          <div class="sm:col-span-2 flex gap-2">
+            <button onclick="loadProperties(); toggleFilterBox();" id="ui-applyFilter" class="flex-1 bg-[#0D6E8A] text-white font-bold py-2 rounded-xl text-sm">✓ Қўллаш</button>
+            <button onclick="resetFilters()" id="ui-resetFilter" class="bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm">Тозалаш</button>
+          </div>
         </div>
       </div>
+
     </div>
   </section>
 
   <!-- КАТЕГОРИЯЛАР -->
-  <section id="catSection" class="max-w-5xl mx-auto px-4 -mt-5 relative z-10">
-    <div id="categoryPills" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-2"></div>
+  <section id="catSection" class="max-w-5xl mx-auto px-3 -mt-5 relative z-10">
+    <div id="categoryPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-2"></div>
   </section>
 
   <!-- САМАРҚАНД, БУХОРО, ХИВА -->
-  <section id="historicSection" class="max-w-5xl mx-auto px-4 mt-5">
-    <h2 id="ui-historicTitle" class="font-extrabold text-base text-slate-800 mb-3">Тарихий ва машҳур манзиллар</h2>
+  <section id="historicSection" class="max-w-5xl mx-auto px-3 mt-4">
+    <h2 id="ui-historicTitle" class="font-extrabold text-base text-slate-800 mb-2.5">Тарихий ва машҳур манзиллар</h2>
     <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
-      <div onclick="quickRegion('samarkand')" class="cursor-pointer shrink-0 w-44 h-28 rounded-2xl overflow-hidden relative shadow-md border-2 border-[#D49A3A]/50">
+      <div onclick="quickRegion('samarkand')" class="cursor-pointer shrink-0 w-40 h-24 rounded-2xl overflow-hidden relative shadow-md border-2 border-[#D49A3A]/50">
         <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Samarkand%2C_Registan.jpg" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2.5">
-          <span class="text-white font-bold text-sm">🕌 Самарқанд</span>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2">
+          <span class="text-white font-bold text-xs">🕌 Самарқанд</span>
         </div>
       </div>
-      <div onclick="quickRegion('bukhara')" class="cursor-pointer shrink-0 w-44 h-28 rounded-2xl overflow-hidden relative shadow-md border-2 border-[#D49A3A]/50">
+      <div onclick="quickRegion('bukhara')" class="cursor-pointer shrink-0 w-40 h-24 rounded-2xl overflow-hidden relative shadow-md border-2 border-[#D49A3A]/50">
         <img src="https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2.5">
-          <span class="text-white font-bold text-sm">🏜️ Бухоро</span>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2">
+          <span class="text-white font-bold text-xs">🏜️ Бухоро</span>
         </div>
       </div>
-      <div onclick="quickRegion('khorezm')" class="cursor-pointer shrink-0 w-44 h-28 rounded-2xl overflow-hidden relative shadow-md border-2 border-[#D49A3A]/50">
+      <div onclick="quickRegion('khorezm')" class="cursor-pointer shrink-0 w-40 h-24 rounded-2xl overflow-hidden relative shadow-md border-2 border-[#D49A3A]/50">
         <img src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Itchan_Kala_Khiva_World_Heritage_Site.jpg" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2.5">
-          <span class="text-white font-bold text-sm">🏺 Хива</span>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2">
+          <span class="text-white font-bold text-xs">🏺 Хива</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- АДМИН РЕКЛАМА БАННЕРЛАРИ -->
-  <section id="bannersSection" class="max-w-5xl mx-auto px-4 mt-4 hidden">
-    <div id="bannersList" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
-  </section>
-
   <!-- МАСКАНЛАР РЎЙХАТИ -->
-  <main class="max-w-5xl mx-auto px-4 mt-5">
+  <main class="max-w-5xl mx-auto px-3 mt-4">
     <h2 id="ui-listingsTitle" class="font-extrabold text-base text-slate-800 mb-3">Дам олиш масканлари</h2>
     <div id="listingsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     <div id="emptyMsg" class="hidden bg-white rounded-2xl p-6 text-center border border-amber-200 shadow-sm">
@@ -177,13 +192,15 @@
   </div>
 
   <script>
-    let currentLang = 'uz';
+    let currentLang = 'uz_cyr';
     let currentCurrency = 'UZS';
     let currentCategory = '';
     let currentPropertyId = null;
     let showingFavorites = false;
     let allProperties = [];
     let favorites = JSON.parse(localStorage.getItem('uzb_favs') || '[]');
+    let banners = [];
+    let bannerIdx = 0;
 
     const CATS = [
       { id: '', icon: '📋', key: 'cat_all' },
@@ -194,10 +211,16 @@
       { id: 'guesthouse', icon: '🕌', key: 'cat_guesthouse' }
     ];
 
+    function getPropText(p, field) {
+      if (currentLang === 'uz_lat') return cyrToLat(p[field + '_uz']);
+      if (currentLang === 'uz_cyr') return p[field + '_uz'];
+      return p[field + '_' + currentLang] || p[field + '_uz'];
+    }
+
     function renderCategories() {
       const t = TRANSLATIONS[currentLang];
       document.getElementById('categoryPills').innerHTML = CATS.map(c => `
-        <button onclick="selectCategory('${c.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold shadow-md transition ${currentCategory === c.id ? 'bg-[#D49A3A] text-white' : 'bg-white text-slate-700 border border-amber-100'}">
+        <button onclick="selectCategory('${c.id}')" class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-bold shadow-md transition ${currentCategory === c.id ? 'bg-[#D49A3A] text-white' : 'bg-white text-slate-700 border border-amber-100'}">
           <span>${c.icon}</span><span>${t[c.key]}</span>
         </button>
       `).join('');
@@ -209,7 +232,7 @@
     function initFilters() {
       const regSelect = document.getElementById('regionFilter');
       regSelect.innerHTML = `<option value="">${TRANSLATIONS[currentLang].allRegions}</option>`;
-      UZB_LOCATIONS.forEach(r => { regSelect.innerHTML += `<option value="${r.id}">${r[currentLang]}</option>`; });
+      UZB_LOCATIONS.forEach(r => { regSelect.innerHTML += `<option value="${r.id}">${getLocLabel(r, currentLang)}</option>`; });
       onRegionChange();
     }
 
@@ -218,7 +241,7 @@
       const citySelect = document.getElementById('cityFilter');
       citySelect.innerHTML = `<option value="">${TRANSLATIONS[currentLang].allCities}</option>`;
       const reg = UZB_LOCATIONS.find(r => r.id === regId);
-      if (reg) reg.cities.forEach(c => { citySelect.innerHTML += `<option value="${c.id}">${c[currentLang]}</option>`; });
+      if (reg) reg.cities.forEach(c => { citySelect.innerHTML += `<option value="${c.id}">${getLocLabel(c, currentLang)}</option>`; });
     }
 
     function resetFilters() {
@@ -272,13 +295,12 @@
 
     function changeLang(lang) {
       currentLang = lang;
-      ['uz', 'ru', 'en'].forEach(l => {
-        document.getElementById(`btn-${l}`).className = l === lang ? 'px-2 py-1 rounded-md bg-[#0D6E8A] text-white' : 'px-2 py-1 rounded-md text-slate-600';
+      ['uz_lat', 'uz_cyr', 'ru', 'en'].forEach(l => {
+        document.getElementById(`btn-${l}`).className = l === lang ? 'px-1.5 py-1 rounded-md bg-[#0D6E8A] text-white' : 'px-1.5 py-1 rounded-md text-slate-600';
       });
       const t = TRANSLATIONS[lang];
       document.getElementById('ui-brand').innerText = t.brand;
-      document.getElementById('ui-heroTitle').innerText = t.heroTitle;
-      document.getElementById('ui-heroSub').innerText = t.heroSub;
+      document.getElementById('ui-welcomeText').innerText = t.welcomeText;
       document.getElementById('searchInput').placeholder = t.searchPlaceholder;
       document.getElementById('ui-filterBtn').innerText = '⚙️ ' + t.filterBtn;
       document.getElementById('ui-btnSearch').innerText = t.btnSearch;
@@ -310,19 +332,41 @@
     function getLocationName(regId, cityId) {
       const r = UZB_LOCATIONS.find(x => x.id === regId);
       const c = r?.cities.find(x => x.id === cityId);
-      return `${r ? r[currentLang] : ''}${c ? ', ' + c[currentLang] : ''}`;
+      return `${getLocLabel(r, currentLang)}${c ? ', ' + getLocLabel(c, currentLang) : ''}`;
     }
 
+    // 5 ТА АЛМАШИБ ТУРАДИГАН РЕКЛАМА БАННЕРИ (1 ОЙЛИК)
     async function loadBanners() {
-      const { data } = await db.from('banner_ads').select('*').eq('is_active', true);
-      if (data && data.length > 0) {
-        document.getElementById('bannersSection').classList.remove('hidden');
-        document.getElementById('bannersList').innerHTML = data.map(b => `
-          <a href="${b.link_url || '#'}" target="_blank" class="shrink-0 w-72 sm:w-96 h-24 rounded-2xl overflow-hidden shadow border border-amber-200 block">
-            <img src="${b.image_url}" class="w-full h-full object-cover" />
-          </a>
-        `).join('');
+      const monthAgo = new Date();
+      monthAgo.setDate(monthAgo.getDate() - 30);
+
+      const { data } = await db.from('banner_ads').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(5);
+      banners = (data || []).filter(b => new Date(b.created_at) >= monthAgo);
+
+      if (banners.length === 0) {
+        banners = [
+          { title: "Hotel.uz — 1 ойлик реклама жойи (1/5)", image_url: "https://upload.wikimedia.org/wikipedia/commons/3/3c/Samarkand%2C_Registan.jpg", link_url: "#" },
+          { title: "Самарқанд ва Бухоро меҳмонхоналари", image_url: "https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg", link_url: "#" },
+          { title: "Хива Ичан-Қалъа — тарихий меҳмон уйлари", image_url: "https://upload.wikimedia.org/wikipedia/commons/5/5b/Itchan_Kala_Khiva_World_Heritage_Site.jpg", link_url: "#" }
+        ];
       }
+      renderBannerSlide();
+      setInterval(() => {
+        bannerIdx = (bannerIdx + 1) % banners.length;
+        renderBannerSlide();
+      }, 4000);
+    }
+
+    function renderBannerSlide() {
+      if (!banners.length) return;
+      const b = banners[bannerIdx];
+      document.getElementById('bannerImg').src = b.image_url;
+      document.getElementById('bannerTitle').innerText = b.title || 'Hotel.uz';
+      document.getElementById('bannerLink').href = b.link_url || '#';
+      document.getElementById('bannerCounter').innerText = `${bannerIdx + 1} / ${banners.length}`;
+      document.getElementById('bannerDots').innerHTML = banners.map((_, i) =>
+        `<span class="w-2 h-2 rounded-full ${i === bannerIdx ? 'bg-[#D49A3A]' : 'bg-white/50'}"></span>`
+      ).join('');
     }
 
     async function loadProperties() {
@@ -340,7 +384,7 @@
 
       const { data } = await query;
       const search = document.getElementById('searchInput').value.trim().toLowerCase();
-      allProperties = (data || []).filter(p => !search || (p.title_uz + p.title_ru + p.title_en).toLowerCase().includes(search));
+      allProperties = (data || []).filter(p => !search || (p.title_uz + cyrToLat(p.title_uz) + p.title_ru + p.title_en).toLowerCase().includes(search));
 
       allProperties.sort((a, b) => {
         if (a.tariff_id === 'top' && b.tariff_id !== 'top') return -1;
@@ -354,7 +398,6 @@
       const grid = document.getElementById('listingsGrid');
       const empty = document.getElementById('emptyMsg');
       const t = TRANSLATIONS[currentLang];
-
       const list = showingFavorites ? allProperties.filter(p => favorites.includes(p.id)) : allProperties;
 
       if (list.length === 0) {
@@ -383,7 +426,7 @@
             </div>
             <div class="p-4">
               <div class="flex justify-between items-start gap-2">
-                <h3 class="font-bold text-base text-slate-900 line-clamp-1">${p['title_' + currentLang] || p.title_uz}</h3>
+                <h3 class="font-bold text-base text-slate-900 line-clamp-1">${getPropText(p, 'title')}</h3>
                 <span class="text-xs font-bold text-amber-600 shrink-0">⭐ ${avg} (${ratings.length})</span>
               </div>
               <p class="text-xs text-slate-500 mt-1">📍 ${getLocationName(p.region_id, p.city_id)}</p>
@@ -402,10 +445,10 @@
       if (!p) return;
       const t = TRANSLATIONS[currentLang];
 
-      document.getElementById('m-title').innerText = p['title_' + currentLang] || p.title_uz;
+      document.getElementById('m-title').innerText = getPropText(p, 'title');
       document.getElementById('m-location').innerText = '📍 ' + getLocationName(p.region_id, p.city_id);
       document.getElementById('m-price').innerText = `${formatPrice(p.price_uzs, p.price_usd)} ${t.perNight}`;
-      document.getElementById('m-desc').innerText = p['description_' + currentLang] || p.description_uz || '';
+      document.getElementById('m-desc').innerText = getPropText(p, 'description') || '';
       document.getElementById('m-callBtn').href = `tel:${p.owner_phone}`;
       document.getElementById('m-callBtn').innerText = `📞 ${t.callOwner} (${p.owner_phone})`;
       document.getElementById('m-photos').innerHTML = (p.photos || []).map(url => `<img src="${url}" class="h-44 w-64 object-cover rounded-xl shrink-0 border" />`).join('');
@@ -415,7 +458,7 @@
       else { vBox.classList.add('hidden'); document.getElementById('m-video').src = ''; }
 
       const amIds = p.amenities || [];
-      document.getElementById('m-amenities').innerHTML = AMENITIES_LIST.filter(a => amIds.includes(a.id)).map(a => `<span class="bg-cyan-50 text-[#0D6E8A] border border-cyan-200 text-xs font-semibold px-2.5 py-1 rounded-lg">${a.icon} ${a[currentLang]}</span>`).join('');
+      document.getElementById('m-amenities').innerHTML = AMENITIES_LIST.filter(a => amIds.includes(a.id)).map(a => `<span class="bg-cyan-50 text-[#0D6E8A] border border-cyan-200 text-xs font-semibold px-2.5 py-1 rounded-lg">${a.icon} ${getLocLabel(a, currentLang)}</span>`).join('');
 
       const { data: cal } = await db.from('property_calendar').select('booked_date').eq('property_id', id).order('booked_date');
       document.getElementById('m-calendar').innerHTML = (cal && cal.length)
