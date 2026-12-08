@@ -9,7 +9,16 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <style>
-    html, body { background-color: #F7F5F0; font-family: 'Inter', system-ui, -apple-system, sans-serif; overflow-x: hidden; padding-bottom: 76px; }
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      padding-bottom: 76px;
+      background-color: #FAF7F2;
+      background-image: linear-gradient(rgba(250, 247, 242, 0.88), rgba(250, 247, 242, 0.92)), url('https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -17,7 +26,7 @@
 <body class="text-slate-800 min-h-screen w-full">
 
   <!-- ЮҚОРИ ПАНЕЛЬ -->
-  <header class="bg-white/95 backdrop-blur sticky top-0 z-30 border-b border-slate-200/80 shadow-sm w-full">
+  <header class="bg-white/95 backdrop-blur sticky top-0 z-30 border-b border-amber-200/70 shadow-sm w-full">
     <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
       <div onclick="showHome()" class="cursor-pointer flex items-center gap-2 shrink-0">
         <div class="w-8 h-8 rounded-xl bg-[#0D6E8A] text-white flex items-center justify-center shadow-sm">
@@ -40,7 +49,7 @@
     </div>
   </header>
 
-  <!-- РЕГИСТОН ФОНЛИ HERO (ФАҚАТ 3 ТА МАДРАСА + 5 ТА БАННЕР + ҚИДИРУВ) -->
+  <!-- РЕГИСТОН ФОНЛИ HERO + 5 ТА БАННЕР + ҚИДИРУВ -->
   <section id="heroSection" class="relative text-white pt-4 pb-10 px-3 bg-cover bg-center w-full" style="background-image: linear-gradient(rgba(10, 40, 58, 0.25), rgba(10, 35, 50, 0.55)), url('https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg');">
     <div class="max-w-3xl mx-auto">
 
@@ -87,7 +96,7 @@
     </div>
   </section>
 
-  <!-- ЗАМОНАВИЙ КАТЕГОРИЯЛАР -->
+  <!-- КАТЕГОРИЯЛАР (+ ХОСТЕЛ) -->
   <section id="catSection" class="max-w-5xl mx-auto px-3 -mt-5 relative z-10">
     <div id="categoryPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-2"></div>
   </section>
@@ -96,19 +105,19 @@
   <section id="historicSection" class="max-w-5xl mx-auto px-3 mt-4">
     <h2 id="ui-historicTitle" class="font-extrabold text-sm sm:text-base text-slate-800 mb-2.5">Тарихий ва машҳур манзиллар</h2>
     <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
-      <div onclick="quickRegion('samarkand')" class="cursor-pointer shrink-0 w-40 h-24 rounded-2xl overflow-hidden relative shadow-md">
+      <div onclick="quickRegion('samarkand')" class="cursor-pointer shrink-0 w-40 h-24 rounded-2xl overflow-hidden relative shadow-md border border-amber-300/60">
         <img src="https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg" class="w-full h-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2.5">
           <span class="text-white font-bold text-xs flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400"></i> Самарқанд</span>
         </div>
       </div>
-      <div onclick="quickRegion('bukhara')" class="cursor-pointer shrink-0 w-40 h-24 rounded-2xl overflow-hidden relative shadow-md">
+      <div onclick="quickRegion('bukhara')" class="cursor-pointer shrink-0 w-40 h-24 rounded-2xl overflow-hidden relative shadow-md border border-amber-300/60">
         <img src="https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg" class="w-full h-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2.5">
           <span class="text-white font-bold text-xs flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400"></i> Бухоро</span>
         </div>
       </div>
-      <div onclick="quickRegion('khorezm')" class="cursor-pointer shrink-0 w-40 h-24 rounded-2xl overflow-hidden relative shadow-md">
+      <div onclick="quickRegion('khorezm')" class="cursor-pointer shrink-0 w-40 h-24 rounded-2xl overflow-hidden relative shadow-md border border-amber-300/60">
         <img src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Itchan_Kala_Khiva_World_Heritage_Site.jpg" class="w-full h-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2.5">
           <span class="text-white font-bold text-xs flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400"></i> Хива</span>
@@ -117,16 +126,16 @@
     </div>
   </section>
 
-  <!-- МАСКАНЛАР РЎЙХАТИ -->
+  <!-- МАСКАНЛАР РЎЙХАТИ (OLX УСЛУБИДА 2 ТАЛИК ҚАТОР) -->
   <main class="max-w-5xl mx-auto px-3 mt-4">
     <h2 id="ui-listingsTitle" class="font-extrabold text-sm sm:text-base text-slate-800 mb-3">Дам олиш масканлари</h2>
-    <div id="listingsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    <div id="emptyMsg" class="hidden bg-white rounded-2xl p-6 text-center border border-slate-200 shadow-sm">
-      <p class="text-slate-500 text-sm" id="ui-noResults"></p>
+    <div id="listingsGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4"></div>
+    <div id="emptyMsg" class="hidden bg-white/90 backdrop-blur rounded-2xl p-6 text-center border border-amber-200/70 shadow-sm">
+      <p class="text-slate-600 text-sm" id="ui-noResults"></p>
     </div>
   </main>
 
-  <!-- ЗАМОНАВИЙ ПАСТКИ МОБИЛ МЕНЮ (ФАҚАТ 4 ТА БЎЛИМ) -->
+  <!-- ПАСТКИ МОБИЛ МЕНЮ (ФАҚАТ 4 ТА БЎЛИМ) -->
   <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-40 flex justify-around items-center py-2 text-[11px] font-semibold text-slate-500 shadow-lg">
     <button onclick="showHome()" id="navBtnHome" class="flex flex-col items-center gap-0.5 text-[#0D6E8A]">
       <i data-lucide="home" class="w-5 h-5"></i><span id="ui-navHome">Асосий</span>
@@ -207,9 +216,12 @@
     let banners = [];
     let bannerIdx = 0;
 
+    const HOSTEL_LABELS = { uz_cyr: 'Хостел', uz_lat: 'Xostel', ru: 'Хостел', en: 'Hostel' };
+
     const CATS = [
       { id: '', icon: 'layout-grid', key: 'cat_all' },
       { id: 'hotel', icon: 'building-2', key: 'cat_hotel' },
+      { id: 'hostel', icon: 'bed-double', key: 'cat_hostel' },
       { id: 'dacha', icon: 'home', key: 'cat_dacha' },
       { id: 'resort', icon: 'mountain', key: 'cat_resort' },
       { id: 'sanatorium', icon: 'trees', key: 'cat_sanatorium' },
@@ -224,11 +236,14 @@
 
     function renderCategories() {
       const t = TRANSLATIONS[currentLang];
-      document.getElementById('categoryPills').innerHTML = CATS.map(c => `
-        <button onclick="selectCategory('${c.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold shadow-md transition ${currentCategory === c.id ? 'bg-[#D49A3A] text-white' : 'bg-white text-slate-700 border border-slate-200/70'}">
-          <i data-lucide="${c.icon}" class="w-3.5 h-3.5"></i><span>${t[c.key]}</span>
-        </button>
-      `).join('');
+      document.getElementById('categoryPills').innerHTML = CATS.map(c => {
+        const label = c.key === 'cat_hostel' ? HOSTEL_LABELS[currentLang] : t[c.key];
+        return `
+          <button onclick="selectCategory('${c.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold shadow-md transition ${currentCategory === c.id ? 'bg-[#D49A3A] text-white' : 'bg-white text-slate-700 border border-slate-200/70'}">
+            <i data-lucide="${c.icon}" class="w-3.5 h-3.5"></i><span>${label}</span>
+          </button>
+        `;
+      }).join('');
       lucide.createIcons();
     }
 
@@ -250,7 +265,6 @@
         const reg = UZB_LOCATIONS.find(r => r.id === regId);
         if (reg) reg.cities.forEach(c => { citySelect.innerHTML += `<option value="${c.id}">${getLocLabel(c, currentLang)}</option>`; });
       } else {
-        // Агар вилоят танланмаган бўлса — Ўзбекистоннинг БАРЧА шаҳар ва туманлари чиқади
         UZB_LOCATIONS.forEach(r => {
           r.cities.forEach(c => {
             citySelect.innerHTML += `<option value="${c.id}">${getLocLabel(c, currentLang)}</option>`;
@@ -355,7 +369,6 @@
       return `${getLocLabel(r, currentLang)}${c ? ', ' + getLocLabel(c, currentLang) : ''}`;
     }
 
-    // 5 ТА АЛМАШАДИГАН РЕКЛАМА БАННЕРИ (1 ОЙЛИК, БОСГАНДА ОБЪЕКТ КАРТОЧКАСИГА ЎТАДИ)
     async function loadBanners() {
       const monthAgo = new Date();
       monthAgo.setDate(monthAgo.getDate() - 30);
@@ -449,24 +462,23 @@
         const avg = ratings.length ? (ratings.reduce((s, r) => s + r.rating, 0) / ratings.length).toFixed(1) : '5.0';
 
         return `
-          <div onclick="openModal('${p.id}')" class="cursor-pointer bg-white rounded-2xl overflow-hidden shadow-md border-2 ${isTop ? 'border-[#D49A3A]' : 'border-transparent'} flex flex-col">
-            <div class="relative h-48 bg-slate-200">
+          <div onclick="openModal('${p.id}')" class="cursor-pointer bg-white rounded-2xl overflow-hidden shadow-md border ${isTop ? 'border-[#D49A3A] ring-1 ring-[#D49A3A]' : 'border-slate-200/70'} flex flex-col">
+            <div class="relative h-32 sm:h-44 bg-slate-200">
               <img src="${photo}" class="w-full h-full object-cover" />
-              ${isTop ? `<span class="absolute top-2.5 left-2.5 bg-[#D49A3A] text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow">${t.topBadge}</span>` : ''}
-              <button onclick="toggleFav(event, '${p.id}')" class="absolute top-2.5 right-2.5 bg-white/90 w-8 h-8 rounded-full flex items-center justify-center shadow">
-                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-red-500 text-red-500' : 'text-slate-600'}"></i>
+              ${isTop ? `<span class="absolute top-1.5 left-1.5 bg-[#D49A3A] text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full shadow">TOP</span>` : ''}
+              <button onclick="toggleFav(event, '${p.id}')" class="absolute top-1.5 right-1.5 bg-white/90 w-7 h-7 rounded-full flex items-center justify-center shadow">
+                <i data-lucide="heart" class="w-3.5 h-3.5 ${isFav ? 'fill-red-500 text-red-500' : 'text-slate-600'}"></i>
               </button>
-              ${p.video_url ? `<span class="absolute bottom-2.5 right-2.5 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-md flex items-center gap-1"><i data-lucide="video" class="w-3 h-3"></i> Видео</span>` : ''}
-              <span class="absolute bottom-2.5 left-2.5 bg-white/95 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1"><i data-lucide="shield-check" class="w-3 h-3"></i> ${t.verifiedBadge}</span>
+              ${p.video_url ? `<span class="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-[9px] px-1.5 py-0.5 rounded flex items-center gap-0.5"><i data-lucide="video" class="w-2.5 h-2.5"></i></span>` : ''}
             </div>
-            <div class="p-4">
-              <div class="flex justify-between items-start gap-2">
-                <h3 class="font-bold text-base text-slate-900 line-clamp-1">${getPropText(p, 'title')}</h3>
-                <span class="text-xs font-bold text-amber-600 shrink-0 flex items-center gap-0.5"><i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i> ${avg} (${ratings.length})</span>
+            <div class="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="font-bold text-xs sm:text-sm text-slate-900 line-clamp-1">${getPropText(p, 'title')}</h3>
+                <p class="text-[10px] sm:text-xs text-slate-500 mt-0.5 line-clamp-1">${getLocationName(p.region_id, p.city_id)}</p>
               </div>
-              <p class="text-xs text-slate-500 mt-1 flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> ${getLocationName(p.region_id, p.city_id)}</p>
-              <div class="mt-3 pt-3 border-t flex items-center justify-between">
-                <span class="text-lg font-extrabold text-[#0D6E8A]">${formatPrice(p.price_uzs, p.price_usd)} <small class="text-xs font-normal text-slate-500">${t.perNight}</small></span>
+              <div class="mt-2 pt-2 border-t flex items-center justify-between gap-1">
+                <span class="text-xs sm:text-base font-extrabold text-[#0D6E8A] truncate">${formatPrice(p.price_uzs, p.price_usd)}</span>
+                <span class="text-[10px] font-bold text-amber-600 shrink-0 flex items-center gap-0.5"><i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i>${avg}</span>
               </div>
             </div>
           </div>
