@@ -149,6 +149,12 @@
         <button onclick="closeFilterModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
       </div>
 
+      <!-- Categories inside Filter (above Currency) -->
+      <div>
+        <label id="lblCategoryFilter" class="block text-xs font-bold text-slate-600 mb-1.5">Объект тоифаси</label>
+        <div id="filterCategoriesGrid" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1.5"><span id="lblCurrency">Валюта</span> (<span id="lblRate">МБ курси</span>: <span id="cbuRateBadge">12 850</span>)</label>
         <div class="grid grid-cols-2 gap-2">
@@ -171,14 +177,8 @@
       </div>
 
       <div>
-        <label id="lblGuests" class="block text-xs font-bold text-slate-600 mb-1.5">Меҳмонлар сони</label>
-        <select id="filterGuests" onchange="applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm">
-          <option value="0">—</option>
-          <option value="2">2+</option>
-          <option value="4">4+</option>
-          <option value="6">6+</option>
-          <option value="10">10+</option>
-        </select>
+        <label id="lblGuests" class="block text-xs font-bold text-slate-600 mb-1.5">Нечта одам (камида)</label>
+        <select id="filterGuests" onchange="applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"></select>
       </div>
 
       <div>
@@ -263,6 +263,8 @@
     var selectedFilterAmenities = [];
     var activeDetailPhotos = [];
     var bannerList = [];
+    var bannerIndex = 0;
+    var bannerTimer = null;
     var adminPhone = "";
     var adminTelegram = "@Uzhoteltop_bot";
     var dbLoadError = "";
@@ -280,10 +282,12 @@
         coopTitle: "🤝 Ҳамкорлик ва таклифлар",
         coopDesc: "Савол, таклиф ёки ҳамкорлик бўйича админ билан бевосита боғланинг:",
         callBtn: "📞 Қўнғироқ қилиш", tgBtn: "✈️ Telegram орқали",
-        filterTitle: "⚙️ Фильтр ва Валюта", lblCurrency: "Валюта", lblRate: "МБ курси",
+        filterTitle: "⚙️ Фильтр ва Валюта", lblCategory: "Объект тоифаси",
+        lblCurrency: "Валюта", lblRate: "МБ курси",
         lblRegion: "Ҳудуд", allRegions: "Барча ҳудудлар",
         lblPrice: "Нарх оралиғи (сўм/сутка)", priceFrom: "Дан", priceTo: "Гача",
-        lblGuests: "Меҳмонлар сони (камида)", lblAmenities: "Қулайликлар",
+        lblGuests: "Нечта одам (камида)", guestsAny: "Исталган", guestsUnit: "киши",
+        lblAmenities: "Қулайликлар",
         reset: "Тозалаш", apply: "Қўллаш",
         perNight: "суткасига", checkin: "Кириш", checkout: "Чиқиш",
         roomPrices: "Хона тарифлари", tierStandard: "Стандарт", tierComfort: "Комфорт", tierLux: "Люкс",
@@ -305,10 +309,12 @@
         coopTitle: "🤝 Сотрудничество и предложения",
         coopDesc: "Свяжитесь с администратором по вопросам сотрудничества и предложений:",
         callBtn: "📞 Позвонить", tgBtn: "✈️ Написать в Telegram",
-        filterTitle: "⚙️ Фильтр и Валюта", lblCurrency: "Валюта", lblRate: "Курс ЦБ",
+        filterTitle: "⚙️ Фильтр и Валюта", lblCategory: "Категория объекта",
+        lblCurrency: "Валюта", lblRate: "Курс ЦБ",
         lblRegion: "Регион", allRegions: "Все регионы",
         lblPrice: "Диапазон цен (сум/сутки)", priceFrom: "От", priceTo: "До",
-        lblGuests: "Количество гостей (мин.)", lblAmenities: "Удобства",
+        lblGuests: "Количество гостей (мин.)", guestsAny: "Любое", guestsUnit: "чел.",
+        lblAmenities: "Удобства",
         reset: "Сбросить", apply: "Применить",
         perNight: "за сутки", checkin: "Заезд", checkout: "Выезд",
         roomPrices: "Тарифы номеров", tierStandard: "Стандарт", tierComfort: "Комфорт", tierLux: "Люкс",
@@ -330,10 +336,12 @@
         coopTitle: "🤝 Partnership & Suggestions",
         coopDesc: "Contact the admin directly for partnership or suggestions:",
         callBtn: "📞 Call Admin", tgBtn: "✈️ Telegram",
-        filterTitle: "⚙️ Filter & Currency", lblCurrency: "Currency", lblRate: "CBU Rate",
+        filterTitle: "⚙️ Filter & Currency", lblCategory: "Property Category",
+        lblCurrency: "Currency", lblRate: "CBU Rate",
         lblRegion: "Region", allRegions: "All regions",
         lblPrice: "Price range (UZS/night)", priceFrom: "From", priceTo: "To",
-        lblGuests: "Guests (min.)", lblAmenities: "Amenities",
+        lblGuests: "Guests (min.)", guestsAny: "Any", guestsUnit: "guests",
+        lblAmenities: "Amenities",
         reset: "Reset", apply: "Apply",
         perNight: "per night", checkin: "Check-in", checkout: "Check-out",
         roomPrices: "Room Rates", tierStandard: "Standard", tierComfort: "Comfort", tierLux: "Lux",
@@ -354,20 +362,20 @@
     ];
 
     var REGIONS = [
-      { id: "tashkent_city", uz_cyrl: "Тошкент ш.", ru: "г. Ташкент", en: "Tashkent City" },
-      { id: "tashkent_region", uz_cyrl: "Тошкент вил.", ru: "Ташкентская обл.", en: "Tashkent Region" },
-      { id: "samarkand", uz_cyrl: "Самарқанд", ru: "Самарканд", en: "Samarkand" },
-      { id: "bukhara", uz_cyrl: "Бухоро", ru: "Бухара", en: "Bukhara" },
-      { id: "khorezm", uz_cyrl: "Хоразм", ru: "Хорезм", en: "Khorezm" },
-      { id: "fergana", uz_cyrl: "Фарғона", ru: "Фергана", en: "Fergana" },
-      { id: "andijan", uz_cyrl: "Андижон", ru: "Андижан", en: "Andijan" },
-      { id: "namangan", uz_cyrl: "Наманган", ru: "Наманган", en: "Namangan" },
-      { id: "kashkadarya", uz_cyrl: "Қашқадарё", ru: "Кашкадарья", en: "Kashkadarya" },
-      { id: "surkhandarya", uz_cyrl: "Сурхондарё", ru: "Сурхандарья", en: "Surkhandarya" },
-      { id: "jizzakh", uz_cyrl: "Жиззах", ru: "Джизак", en: "Jizzakh" },
-      { id: "syrdarya", uz_cyrl: "Сирдарё", ru: "Сырдарья", en: "Syrdarya" },
-      { id: "navoi", uz_cyrl: "Навоий", ru: "Навои", en: "Navoi" },
-      { id: "karakalpakstan", uz_cyrl: "Қорақалпоғистон", ru: "Каракалпакстан", en: "Karakalpakstan" }
+      { id: "tashkent_city", uz_cyrl: "Тошкент шаҳри", ru: "г. Ташкент", en: "Tashkent City" },
+      { id: "tashkent_region", uz_cyrl: "Тошкент вилояти", ru: "Ташкентская область", en: "Tashkent Region" },
+      { id: "samarkand", uz_cyrl: "Самарқанд вилояти", ru: "Самаркандская область", en: "Samarkand Region" },
+      { id: "bukhara", uz_cyrl: "Бухоро вилояти", ru: "Бухарская область", en: "Bukhara Region" },
+      { id: "khorezm", uz_cyrl: "Хоразм вилояти", ru: "Хорезмская область", en: "Khorezm Region" },
+      { id: "fergana", uz_cyrl: "Фарғона вилояти", ru: "Ферганская область", en: "Fergana Region" },
+      { id: "andijan", uz_cyrl: "Андижон вилояти", ru: "Андижанская область", en: "Andijan Region" },
+      { id: "namangan", uz_cyrl: "Наманган вилояти", ru: "Наманганская область", en: "Namangan Region" },
+      { id: "kashkadarya", uz_cyrl: "Қашқадарё вилояти", ru: "Кашкадарьинская область", en: "Kashkadarya Region" },
+      { id: "surkhandarya", uz_cyrl: "Сурхондарё вилояти", ru: "Сурхандарьинская область", en: "Surkhandarya Region" },
+      { id: "jizzakh", uz_cyrl: "Жиззах вилояти", ru: "Джизакская область", en: "Jizzakh Region" },
+      { id: "syrdarya", uz_cyrl: "Сирдарё вилояти", ru: "Сырдарьинская область", en: "Syrdarya Region" },
+      { id: "navoi", uz_cyrl: "Навоий вилояти", ru: "Навоийская область", en: "Navoi Region" },
+      { id: "karakalpakstan", uz_cyrl: "Қорақалпоғистон Республикаси", ru: "Республика Каракалпакстан", en: "Republic of Karakalpakstan" }
     ];
 
     var AMENITY_I18N = {
@@ -454,14 +462,27 @@
           '<p class="text-sm font-extrabold">' + title + '</p></div></div>';
       }).join("");
       document.getElementById("bannerCounter").textContent = "1 / " + list.length;
+      startBannerAutoplay();
+    }
+
+    function startBannerAutoplay() {
+      if (bannerTimer) clearInterval(bannerTimer);
+      bannerTimer = setInterval(function() {
+        var list = (bannerList && bannerList.length) ? bannerList : DEFAULT_BANNERS;
+        var track = document.getElementById("bannerTrack");
+        if (!track || !track.clientWidth || list.length <= 1) return;
+        bannerIndex = (bannerIndex + 1) % list.length;
+        track.scrollTo({ left: bannerIndex * track.clientWidth, behavior: "smooth" });
+        document.getElementById("bannerCounter").textContent = (bannerIndex + 1) + " / " + list.length;
+      }, 4000);
     }
 
     function updateBannerCounter() {
       var list = (bannerList && bannerList.length) ? bannerList : DEFAULT_BANNERS;
       var track = document.getElementById("bannerTrack");
       if (!track || !track.clientWidth) return;
-      var idx = Math.round(track.scrollLeft / track.clientWidth) + 1;
-      document.getElementById("bannerCounter").textContent = idx + " / " + list.length;
+      bannerIndex = Math.round(track.scrollLeft / track.clientWidth);
+      document.getElementById("bannerCounter").textContent = (bannerIndex + 1) + " / " + list.length;
     }
 
     function renderRegionsSelect() {
@@ -472,6 +493,18 @@
       REGIONS.forEach(function(r) {
         var name = currentLang === "uz_lat" ? cyrToLat(r.uz_cyrl) : (r[currentLang] || r.uz_cyrl);
         html += '<option value="' + r.id + '">' + name + '</option>';
+      });
+      sel.innerHTML = html;
+      sel.value = prev;
+    }
+
+    function renderGuestsSelect() {
+      var sel = document.getElementById("filterGuests");
+      if (!sel) return;
+      var prev = sel.value || "0";
+      var html = '<option value="0">' + t("guestsAny") + '</option>';
+      [1, 2, 3, 4, 5].forEach(function(n) {
+        html += '<option value="' + n + '">' + n + '+ ' + t("guestsUnit") + '</option>';
       });
       sel.innerHTML = html;
       sel.value = prev;
@@ -502,6 +535,7 @@
       document.getElementById("coopDesc").textContent = t("coopDesc");
 
       document.getElementById("filterModalTitle").textContent = t("filterTitle");
+      document.getElementById("lblCategoryFilter").textContent = t("lblCategory");
       document.getElementById("lblCurrency").textContent = t("lblCurrency");
       document.getElementById("lblRate").textContent = t("lblRate");
       document.getElementById("lblRegion").textContent = t("lblRegion");
@@ -521,6 +555,7 @@
 
       renderBanners();
       renderRegionsSelect();
+      renderGuestsSelect();
       renderCategories();
       renderFilterAmenities();
       renderDestinations();
@@ -578,11 +613,13 @@
     }
 
     function resetFilters() {
+      currentCategory = "all";
       document.getElementById("filterRegion").value = "";
       document.getElementById("filterMinPrice").value = "";
       document.getElementById("filterMaxPrice").value = "";
       document.getElementById("filterGuests").value = "0";
       selectedFilterAmenities = [];
+      renderCategories();
       renderFilterAmenities();
       applyFilters();
     }
@@ -592,9 +629,16 @@
         ? Object.fromEntries(Object.entries(I18N.uz_cyrl.cats).map(function(e) { return [e[0], cyrToLat(e[1])]; }))
         : (I18N[currentLang] ? I18N[currentLang].cats : I18N.uz_cyrl.cats);
 
-      document.getElementById("categoriesRow").innerHTML = Object.entries(cats).map(function(e) {
+      var homeHtml = Object.entries(cats).map(function(e) {
         return '<button onclick="selectCategory(\'' + e[0] + '\')" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap transition ' + (currentCategory === e[0] ? "bg-teal-600 text-white shadow" : "glass-card text-teal-900") + '">' + e[1] + '</button>';
       }).join("");
+      document.getElementById("categoriesRow").innerHTML = homeHtml;
+
+      var filterHtml = Object.entries(cats).map(function(e) {
+        return '<button type="button" onclick="selectCategory(\'' + e[0] + '\')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ' + (currentCategory === e[0] ? "bg-teal-600 text-white border-teal-600" : "bg-white text-slate-700 border-slate-200") + '">' + e[1] + '</button>';
+      }).join("");
+      var fGrid = document.getElementById("filterCategoriesGrid");
+      if (fGrid) fGrid.innerHTML = filterHtml;
     }
 
     function selectCategory(cat) {
