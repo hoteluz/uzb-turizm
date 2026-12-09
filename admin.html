@@ -59,8 +59,8 @@
     <section id="loginSection" class="glass-card rounded-3xl p-6 max-w-md mx-auto mt-10">
       <h1 class="text-xl font-extrabold text-teal-900 mb-2">Админ кириш</h1>
       <p class="text-xs text-slate-600 mb-4">Паролни киритинг (стандарт: admin2026)</p>
-      <input id="adminPassInput" type="password" placeholder="Парол..." onkeydown="if(event.key==='Enter') loginAdmin()" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white mb-3 outline-none focus:border-teal-500" />
-      <button type="button" onclick="loginAdmin()" class="w-full py-3 rounded-2xl bg-teal-600 text-white font-bold shadow-md active:scale-95 transition">
+      <input id="adminPassInput" type="password" placeholder="Парол..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white mb-3 outline-none focus:border-teal-500" />
+      <button type="button" id="adminLoginBtn" onclick="loginAdmin()" class="w-full py-3 rounded-2xl bg-teal-600 text-white font-bold shadow-md active:scale-95 transition">
         Кириш
       </button>
       <p id="loginErr" class="text-xs text-red-600 font-semibold mt-2 hidden">Парол нотўғри!</p>
@@ -158,7 +158,6 @@
             </div>
           </div>
 
-          <!-- 1-5 person room prices -->
           <div class="bg-teal-50/70 rounded-2xl p-3 border border-teal-100">
             <p class="text-xs font-extrabold text-teal-900 mb-2">🛏️ Хона турлари бўйича алоҳида нархлар (сўм/сутка, ихтиёрий)</p>
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -185,7 +184,6 @@
             </div>
           </div>
 
-          <!-- Check-in & Check-out -->
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">🕒 Кириш вақти (Check-in)</label>
@@ -301,18 +299,17 @@
   </main>
 
   <script>
-    const _SB_URL = (typeof SUPABASE_URL !== "undefined" && SUPABASE_URL) ? SUPABASE_URL : "https://nchyiwcdzgxbohnkicuw.supabase.co";
-    const _SB_KEY = (typeof SUPABASE_ANON_KEY !== "undefined" && SUPABASE_ANON_KEY) ? SUPABASE_ANON_KEY : "sb_publishable_NhjBD02WGhl0t_7XTNTN3Q_ZkWIvtQL";
-
-    let db = null;
-    function getDb() {
-      if (!db && window.supabase && typeof window.supabase.createClient === "function") {
-        db = window.supabase.createClient(_SB_URL, _SB_KEY);
+    var _hotelDb = null;
+    function _getDb() {
+      if (!_hotelDb && window.supabase && typeof window.supabase.createClient === "function") {
+        var u = (typeof SUPABASE_URL !== "undefined" && SUPABASE_URL) ? SUPABASE_URL : "https://nchyiwcdzgxbohnkicuw.supabase.co";
+        var k = (typeof SUPABASE_ANON_KEY !== "undefined" && SUPABASE_ANON_KEY) ? SUPABASE_ANON_KEY : "sb_publishable_NhjBD02WGhl0t_7XTNTN3Q_ZkWIvtQL";
+        _hotelDb = window.supabase.createClient(u, k);
       }
-      return db;
+      return _hotelDb;
     }
 
-    const AMENITY_LABELS = {
+    var AMENITY_LABELS = {
       wifi: "Wi-Fi",
       pool: "Бассейн",
       heated_pool: "Иситиладиган бассейн",
@@ -327,21 +324,11 @@
       mountain_view: "Тоғ манзараси"
     };
 
-    let selectedPhotos = [];
-    let selectedVideo = null;
-
-    function renderAmenityCheckboxes() {
-      const grid = document.getElementById("amenitiesGrid");
-      grid.innerHTML = Object.entries(AMENITY_LABELS).map(([k, label]) => `
-        <label class="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 text-xs font-semibold cursor-pointer">
-          <input type="checkbox" value="${k}" class="amenity-cb accent-teal-600" />
-          <span>${label}</span>
-        </label>
-      `).join("");
-    }
+    var selectedPhotos = [];
+    var selectedVideo = null;
 
     function loginAdmin() {
-      const val = document.getElementById("adminPassInput").value.trim();
+      var val = document.getElementById("adminPassInput").value.trim();
       if (val === "admin2026") {
         document.getElementById("loginErr").classList.add("hidden");
         document.getElementById("loginSection").classList.add("hidden");
@@ -352,19 +339,28 @@
       }
     }
 
+    function renderAmenityCheckboxes() {
+      var grid = document.getElementById("amenitiesGrid");
+      grid.innerHTML = Object.entries(AMENITY_LABELS).map(function(entry) {
+        return '<label class="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200 text-xs font-semibold cursor-pointer">' +
+          '<input type="checkbox" value="' + entry[0] + '" class="amenity-cb accent-teal-600" />' +
+          '<span>' + entry[1] + '</span></label>';
+      }).join("");
+    }
+
     function toggleTariffs() {
-      const body = document.getElementById("tariffsBody");
-      const arrow = document.getElementById("tariffArrow");
-      const isHidden = body.classList.contains("hidden");
+      var body = document.getElementById("tariffsBody");
+      var arrow = document.getElementById("tariffArrow");
+      var isHidden = body.classList.contains("hidden");
       body.classList.toggle("hidden");
       arrow.textContent = isHidden ? "Ёпиш ▲" : "Очиш ▼";
     }
 
     function handlePhotoSelect(e) {
-      const files = Array.from(e.target.files || []);
-      for (const f of files) {
+      var files = Array.from(e.target.files || []);
+      for (var i = 0; i < files.length; i++) {
         if (selectedPhotos.length >= 12) break;
-        selectedPhotos.push(f);
+        selectedPhotos.push(files[i]);
       }
       renderPhotoPreviews();
       e.target.value = "";
@@ -376,22 +372,20 @@
     }
 
     function renderPhotoPreviews() {
-      document.getElementById("photoCounter").textContent = `${selectedPhotos.length} / 12`;
-      const grid = document.getElementById("photoPreviewGrid");
-      grid.innerHTML = selectedPhotos.map((file, i) => {
-        const url = URL.createObjectURL(file);
-        return `
-          <div class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-white">
-            <img src="${url}" class="w-full h-full object-cover" />
-            <button type="button" onclick="removePhoto(${i})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-[10px] font-bold flex items-center justify-center">✕</button>
-          </div>
-        `;
+      document.getElementById("photoCounter").textContent = selectedPhotos.length + " / 12";
+      var grid = document.getElementById("photoPreviewGrid");
+      grid.innerHTML = selectedPhotos.map(function(file, i) {
+        var url = URL.createObjectURL(file);
+        return '<div class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-white">' +
+          '<img src="' + url + '" class="w-full h-full object-cover" />' +
+          '<button type="button" onclick="removePhoto(' + i + ')" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-[10px] font-bold flex items-center justify-center">✕</button>' +
+          '</div>';
       }).join("");
     }
 
     function handleVideoSelect(e) {
-      const file = e.target.files[0];
-      const preview = document.getElementById("videoPreview");
+      var file = e.target.files[0];
+      var preview = document.getElementById("videoPreview");
       if (!file) {
         selectedVideo = null;
         preview.classList.add("hidden");
@@ -403,40 +397,38 @@
     }
 
     async function uploadFileToStorage(file, folder) {
-      const client = getDb();
-      const ext = (file.name.split(".").pop() || "bin").toLowerCase();
-      const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await client.storage.from("media").upload(path, file, { upsert: true });
-      if (error) throw error;
-      const { data } = client.storage.from("media").getPublicUrl(path);
-      return data.publicUrl;
+      var client = _getDb();
+      var ext = (file.name.split(".").pop() || "bin").toLowerCase();
+      var path = folder + "/" + Date.now() + "_" + Math.random().toString(36).slice(2, 8) + "." + ext;
+      var res = await client.storage.from("media").upload(path, file, { upsert: true });
+      if (res.error) throw res.error;
+      return client.storage.from("media").getPublicUrl(path).data.publicUrl;
     }
 
     async function loadSiteSettings() {
-      const client = getDb();
+      var client = _getDb();
       if (!client) return;
-      const { data } = await client.from("site_settings").select("*");
-      if (data) {
-        const map = {};
-        data.forEach(r => map[r.key] = r.value);
-        if (map.admin_phone) document.getElementById("settingPhone").value = map.admin_phone;
-        if (map.admin_telegram) document.getElementById("settingTelegram").value = map.admin_telegram;
+      var res = await client.from("site_settings").select("*");
+      if (res.data) {
+        res.data.forEach(function(r) {
+          if (r.key === "admin_phone" && r.value) document.getElementById("settingPhone").value = r.value;
+          if (r.key === "admin_telegram" && r.value) document.getElementById("settingTelegram").value = r.value;
+        });
       }
     }
 
     async function saveSiteSettings() {
-      const client = getDb();
-      const phone = document.getElementById("settingPhone").value.trim();
-      const tg = document.getElementById("settingTelegram").value.trim();
-      const status = document.getElementById("settingsStatus");
+      var client = _getDb();
+      var phone = document.getElementById("settingPhone").value.trim();
+      var tg = document.getElementById("settingTelegram").value.trim();
+      var status = document.getElementById("settingsStatus");
       status.classList.remove("hidden", "text-red-600", "text-emerald-700");
       try {
-        const rows = [
+        var res = await client.from("site_settings").upsert([
           { key: "admin_phone", value: phone },
           { key: "admin_telegram", value: tg }
-        ];
-        const { error } = await client.from("site_settings").upsert(rows, { onConflict: "key" });
-        if (error) throw error;
+        ], { onConflict: "key" });
+        if (res.error) throw res.error;
         status.textContent = "✅ Сақланди! Энди Ҳамкор ва Профил бўлимларида кўринади.";
         status.classList.add("text-emerald-700");
       } catch (err) {
@@ -446,49 +438,43 @@
     }
 
     async function saveProperty() {
-      const client = getDb();
-      const btn = document.getElementById("savePropBtn");
-      const status = document.getElementById("saveStatus");
-      const title = document.getElementById("pTitle").value.trim();
-      const phone = document.getElementById("pPhone").value.trim();
+      var client = _getDb();
+      var btn = document.getElementById("savePropBtn");
+      var status = document.getElementById("saveStatus");
+      var title = document.getElementById("pTitle").value.trim();
+      var phone = document.getElementById("pPhone").value.trim();
       if (!title || !phone) {
         alert("Объект номи ва эгасининг телефонини киритинг!");
         return;
       }
-
       btn.disabled = true;
       btn.textContent = "Юкланмоқда...";
       status.classList.remove("hidden", "text-red-600", "text-emerald-700");
 
       try {
-        const photoUrls = [];
-        for (const f of selectedPhotos) {
-          photoUrls.push(await uploadFileToStorage(f, "photos"));
+        var photoUrls = [];
+        for (var i = 0; i < selectedPhotos.length; i++) {
+          photoUrls.push(await uploadFileToStorage(selectedPhotos[i], "photos"));
         }
+        var videoUrl = null;
+        if (selectedVideo) videoUrl = await uploadFileToStorage(selectedVideo, "videos");
 
-        let videoUrl = null;
-        if (selectedVideo) {
-          videoUrl = await uploadFileToStorage(selectedVideo, "videos");
-        }
-
-        const roomPrices = {};
-        [1, 2, 3, 4, 5].forEach(n => {
-          const val = parseInt(document.getElementById(`rp${n}`).value || "0", 10);
+        var roomPrices = {};
+        [1, 2, 3, 4, 5].forEach(function(n) {
+          var val = parseInt(document.getElementById("rp" + n).value || "0", 10);
           if (val > 0) roomPrices[String(n)] = val;
         });
 
-        let priceUzs = parseInt(document.getElementById("pPriceUzs").value || "0", 10);
+        var priceUzs = parseInt(document.getElementById("pPriceUzs").value || "0", 10);
         if (!priceUzs && Object.keys(roomPrices).length > 0) {
-          priceUzs = Math.min(...Object.values(roomPrices));
+          priceUzs = Math.min.apply(null, Object.values(roomPrices));
         }
-        const priceUsd = parseInt(document.getElementById("pPriceUsd").value || "0", 10);
-
-        const amenities = Array.from(document.querySelectorAll(".amenity-cb:checked")).map(c => c.value);
-        const tariffId = document.getElementById("pTariff").value;
-        const expires = new Date();
+        var priceUsd = parseInt(document.getElementById("pPriceUsd").value || "0", 10);
+        var amenities = Array.from(document.querySelectorAll(".amenity-cb:checked")).map(function(c) { return c.value; });
+        var expires = new Date();
         expires.setMonth(expires.getMonth() + 1);
 
-        const payload = {
+        var res = await client.from("properties").insert({
           title_uz: title,
           title_ru: title,
           title_en: title,
@@ -500,30 +486,27 @@
           room_prices: roomPrices,
           checkin_time: document.getElementById("pCheckin").value || "14:00",
           checkout_time: document.getElementById("pCheckout").value || "12:00",
-          tariff_id: tariffId,
+          tariff_id: document.getElementById("pTariff").value,
           max_guests: parseInt(document.getElementById("pGuests").value || "4", 10),
           description_uz: document.getElementById("pDesc").value.trim(),
           description_ru: document.getElementById("pDesc").value.trim(),
           description_en: document.getElementById("pDesc").value.trim(),
-          amenities,
+          amenities: amenities,
           photos: photoUrls,
           video_url: videoUrl,
           subscription_ends_at: expires.toISOString(),
           is_active: true
-        };
-
-        const { error } = await client.from("properties").insert(payload);
-        if (error) throw error;
+        });
+        if (res.error) throw res.error;
 
         status.textContent = "✅ Объект муваффақиятли қўшилди!";
         status.classList.add("text-emerald-700");
-
         selectedPhotos = [];
         selectedVideo = null;
         renderPhotoPreviews();
         document.getElementById("videoPreview").classList.add("hidden");
         document.getElementById("pTitle").value = "";
-        [1,2,3,4,5].forEach(n => document.getElementById(`rp${n}`).value = "");
+        [1,2,3,4,5].forEach(function(n) { document.getElementById("rp" + n).value = ""; });
         loadProperties();
       } catch (err) {
         status.textContent = "Хатолик: " + err.message;
@@ -535,120 +518,106 @@
     }
 
     async function loadTariffs() {
-      const client = getDb();
+      var client = _getDb();
       if (!client) return;
-      const { data } = await client.from("tariffs").select("*").order("price_uzs");
-      const box = document.getElementById("tariffsList");
-      if (!data) return;
-      box.innerHTML = data.map(t => `
-        <div class="flex items-center justify-between gap-2 bg-white p-3 rounded-2xl border border-slate-200">
-          <span class="text-xs font-bold text-slate-800">${t.name_uz}</span>
-          <div class="flex items-center gap-2">
-            <input id="tprice_${t.id}" type="number" value="${t.price_uzs || 0}" class="w-28 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs" />
-            <button type="button" onclick="updateTariff('${t.id}')" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-bold">Сақлаш</button>
-          </div>
-        </div>
-      `).join("");
+      var res = await client.from("tariffs").select("*").order("price_uzs");
+      var box = document.getElementById("tariffsList");
+      if (!res.data) return;
+      box.innerHTML = res.data.map(function(t) {
+        return '<div class="flex items-center justify-between gap-2 bg-white p-3 rounded-2xl border border-slate-200">' +
+          '<span class="text-xs font-bold text-slate-800">' + t.name_uz + '</span>' +
+          '<div class="flex items-center gap-2">' +
+          '<input id="tprice_' + t.id + '" type="number" value="' + (t.price_uzs || 0) + '" class="w-28 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs" />' +
+          '<button type="button" onclick="updateTariff(\'' + t.id + '\')" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-bold">Сақлаш</button>' +
+          '</div></div>';
+      }).join("");
     }
 
     async function updateTariff(id) {
-      const client = getDb();
-      const val = parseInt(document.getElementById(`tprice_${id}`).value || "0", 10);
-      await client.from("tariffs").update({ price_uzs: val }).eq("id", id);
+      var val = parseInt(document.getElementById("tprice_" + id).value || "0", 10);
+      await _getDb().from("tariffs").update({ price_uzs: val }).eq("id", id);
       alert("Тариф янгиланди!");
     }
 
     async function loadProperties() {
-      const client = getDb();
+      var client = _getDb();
       if (!client) return;
-      const { data } = await client.from("properties").select("*").order("created_at", { ascending: false });
-      const list = document.getElementById("propertiesList");
-      const bSelect = document.getElementById("bPropLink");
-      if (!data) return;
+      var res = await client.from("properties").select("*").order("created_at", { ascending: false });
+      var list = document.getElementById("propertiesList");
+      var bSelect = document.getElementById("bPropLink");
+      if (!res.data) return;
 
-      bSelect.innerHTML = `<option value="">-- Объект карточкасига боғлаш --</option>` +
-        data.map(p => `<option value="prop:${p.id}">${p.title_uz} (${p.owner_phone})</option>`).join("");
+      bSelect.innerHTML = '<option value="">-- Объект карточкасига боғлаш --</option>' +
+        res.data.map(function(p) { return '<option value="prop:' + p.id + '">' + p.title_uz + ' (' + p.owner_phone + ')</option>'; }).join("");
 
-      list.innerHTML = data.map(p => {
-        const img = (p.photos && p.photos[0]) ? p.photos[0] : "https://via.placeholder.com/80";
-        return `
-          <div class="flex items-center justify-between gap-3 bg-white/90 p-3 rounded-2xl border border-slate-200">
-            <div class="flex items-center gap-3 min-w-0">
-              <img src="${img}" class="w-12 h-12 rounded-xl object-cover shrink-0" />
-              <div class="min-w-0">
-                <p class="text-sm font-extrabold text-teal-900 truncate">${p.title_uz}</p>
-                <p class="text-[11px] text-slate-500">${(p.price_uzs || 0).toLocaleString('ru-RU')} сўм • ${p.owner_phone}</p>
-              </div>
-            </div>
-            <button type="button" onclick="deleteProperty('${p.id}')" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-bold shrink-0">Ўчириш</button>
-          </div>
-        `;
+      list.innerHTML = res.data.map(function(p) {
+        var img = (p.photos && p.photos[0]) ? p.photos[0] : "https://via.placeholder.com/80";
+        return '<div class="flex items-center justify-between gap-3 bg-white/90 p-3 rounded-2xl border border-slate-200">' +
+          '<div class="flex items-center gap-3 min-w-0">' +
+          '<img src="' + img + '" class="w-12 h-12 rounded-xl object-cover shrink-0" />' +
+          '<div class="min-w-0"><p class="text-sm font-extrabold text-teal-900 truncate">' + p.title_uz + '</p>' +
+          '<p class="text-[11px] text-slate-500">' + (p.price_uzs || 0).toLocaleString('ru-RU') + ' сўм • ' + p.owner_phone + '</p></div></div>' +
+          '<button type="button" onclick="deleteProperty(\'' + p.id + '\')" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-bold shrink-0">Ўчириш</button>' +
+          '</div>';
       }).join("");
     }
 
     async function deleteProperty(id) {
       if (!confirm("Ушбу объектни ўчирасизми?")) return;
-      await getDb().from("properties").delete().eq("id", id);
+      await _getDb().from("properties").delete().eq("id", id);
       loadProperties();
     }
 
     async function loadPayments() {
-      const client = getDb();
+      var client = _getDb();
       if (!client) return;
-      const { data } = await client.from("payments").select("*").order("created_at", { ascending: false });
-      const list = document.getElementById("paymentsList");
-      let total = 0;
-      if (data && data.length) {
-        list.innerHTML = data.map(p => {
+      var res = await client.from("payments").select("*").order("created_at", { ascending: false });
+      var list = document.getElementById("paymentsList");
+      var total = 0;
+      if (res.data && res.data.length) {
+        list.innerHTML = res.data.map(function(p) {
           total += Number(p.amount || 0);
-          return `<div class="bg-white p-2.5 rounded-xl border border-slate-200 flex justify-between">
-            <span><b>${p.property_name || p.owner_phone}</b> (${p.tariff_id})</span>
-            <span class="font-bold text-emerald-700">${Number(p.amount || 0).toLocaleString('ru-RU')} сўм</span>
-          </div>`;
+          return '<div class="bg-white p-2.5 rounded-xl border border-slate-200 flex justify-between"><span><b>' + (p.property_name || p.owner_phone) + '</b> (' + p.tariff_id + ')</span><span class="font-bold text-emerald-700">' + Number(p.amount || 0).toLocaleString('ru-RU') + ' сўм</span></div>';
         }).join("");
       } else {
-        list.innerHTML = `<p class="text-slate-500">Тўловлар ҳали йўқ.</p>`;
+        list.innerHTML = '<p class="text-slate-500">Тўловлар ҳали йўқ.</p>';
       }
-      document.getElementById("totalRevenue").textContent = `Жами: ${total.toLocaleString('ru-RU')} сўм`;
+      document.getElementById("totalRevenue").textContent = "Жами: " + total.toLocaleString('ru-RU') + " сўм";
     }
 
     async function loadUsers() {
-      const client = getDb();
+      var client = _getDb();
       if (!client) return;
-      const { data } = await client.from("app_users").select("*").order("created_at", { ascending: false });
-      const list = document.getElementById("usersList");
-      document.getElementById("usersCount").textContent = `${(data || []).length} та`;
-      if (data && data.length) {
-        list.innerHTML = data.map(u => `
-          <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex justify-between">
-            <span class="font-bold">${u.full_name}</span>
-            <span class="text-slate-600">${u.phone}</span>
-          </div>
-        `).join("");
+      var res = await client.from("app_users").select("*").order("created_at", { ascending: false });
+      var list = document.getElementById("usersList");
+      document.getElementById("usersCount").textContent = (res.data || []).length + " та";
+      if (res.data && res.data.length) {
+        list.innerHTML = res.data.map(function(u) {
+          return '<div class="bg-white p-2.5 rounded-xl border border-slate-200 flex justify-between"><span class="font-bold">' + u.full_name + '</span><span class="text-slate-600">' + u.phone + '</span></div>';
+        }).join("");
       } else {
-        list.innerHTML = `<p class="text-slate-500">Фойдаланувчилар ҳали йўқ.</p>`;
+        list.innerHTML = '<p class="text-slate-500">Фойдаланувчилар ҳали йўқ.</p>';
       }
     }
 
     async function saveBanner() {
-      const client = getDb();
-      const slot = parseInt(document.getElementById("bSlot").value, 10);
-      const title = document.getElementById("bTitle").value.trim();
-      const link = document.getElementById("bExtLink").value.trim() || document.getElementById("bPropLink").value;
-      const file = document.getElementById("bImage").files[0];
-      const status = document.getElementById("bannerStatus");
+      var client = _getDb();
+      var slot = parseInt(document.getElementById("bSlot").value, 10);
+      var title = document.getElementById("bTitle").value.trim();
+      var link = document.getElementById("bExtLink").value.trim() || document.getElementById("bPropLink").value;
+      var file = document.getElementById("bImage").files[0];
+      var status = document.getElementById("bannerStatus");
       status.classList.remove("hidden", "text-red-600", "text-emerald-700");
 
       try {
-        let imageUrl = "";
+        var imageUrl = "";
         if (file) imageUrl = await uploadFileToStorage(file, "banners");
-        const exp = new Date();
+        var exp = new Date();
         exp.setMonth(exp.getMonth() + 1);
-        const payload = { slot_number: slot, title, link, expires_at: exp.toISOString() };
+        var payload = { slot_number: slot, title: title, link: link, expires_at: exp.toISOString() };
         if (imageUrl) payload.image_url = imageUrl;
-
-        const { error } = await client.from("banner_ads").upsert(payload, { onConflict: "slot_number" });
-        if (error) throw error;
+        var res = await client.from("banner_ads").upsert(payload, { onConflict: "slot_number" });
+        if (res.error) throw res.error;
         status.textContent = "✅ Баннер сақланди!";
         status.classList.add("text-emerald-700");
         loadBanners();
@@ -659,46 +628,40 @@
     }
 
     async function loadBanners() {
-      const client = getDb();
+      var client = _getDb();
       if (!client) return;
-      const { data } = await client.from("banner_ads").select("*").order("slot_number");
-      const list = document.getElementById("bannersList");
-      if (!data || !data.length) {
-        list.innerHTML = `<p class="text-xs text-slate-500">Баннерлар йўқ.</p>`;
+      var res = await client.from("banner_ads").select("*").order("slot_number");
+      var list = document.getElementById("bannersList");
+      if (!res.data || !res.data.length) {
+        list.innerHTML = '<p class="text-xs text-slate-500">Баннерлар йўқ.</p>';
         return;
       }
-      list.innerHTML = data.map(b => `
-        <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200 text-xs">
-          <span><b>${b.slot_number}-слот:</b> ${b.title || "Сарлавҳасиз"}</span>
-          <button type="button" onclick="deleteBanner(${b.slot_number})" class="text-red-600 font-bold">Ўчириш</button>
-        </div>
-      `).join("");
+      list.innerHTML = res.data.map(function(b) {
+        return '<div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200 text-xs"><span><b>' + b.slot_number + '-слот:</b> ' + (b.title || "Сарлавҳасиз") + '</span><button type="button" onclick="deleteBanner(' + b.slot_number + ')" class="text-red-600 font-bold">Ўчириш</button></div>';
+      }).join("");
     }
 
     async function deleteBanner(slot) {
-      await getDb().from("banner_ads").delete().eq("slot_number", slot);
+      await _getDb().from("banner_ads").delete().eq("slot_number", slot);
       loadBanners();
     }
 
     async function loadReviews() {
-      const client = getDb();
+      var client = _getDb();
       if (!client) return;
-      const { data } = await client.from("reviews").select("*").order("created_at", { ascending: false });
-      const list = document.getElementById("reviewsList");
-      if (!data || !data.length) {
-        list.innerHTML = `<p class="text-slate-500">Изоҳлар йўқ.</p>`;
+      var res = await client.from("reviews").select("*").order("created_at", { ascending: false });
+      var list = document.getElementById("reviewsList");
+      if (!res.data || !res.data.length) {
+        list.innerHTML = '<p class="text-slate-500">Изоҳлар йўқ.</p>';
         return;
       }
-      list.innerHTML = data.map(r => `
-        <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex justify-between items-center gap-2">
-          <div><b>${r.author_name || "Меҳмон"}:</b> ${r.comment}</div>
-          <button type="button" onclick="deleteReview('${r.id}')" class="text-red-600 font-bold shrink-0">Ўчириш</button>
-        </div>
-      `).join("");
+      list.innerHTML = res.data.map(function(r) {
+        return '<div class="bg-white p-2.5 rounded-xl border border-slate-200 flex justify-between items-center gap-2"><div><b>' + (r.author_name || "Меҳмон") + ':</b> ' + r.comment + '</div><button type="button" onclick="deleteReview(\'' + r.id + '\')" class="text-red-600 font-bold shrink-0">Ўчириш</button></div>';
+      }).join("");
     }
 
     async function deleteReview(id) {
-      await getDb().from("reviews").delete().eq("id", id);
+      await _getDb().from("reviews").delete().eq("id", id);
       loadReviews();
     }
 
