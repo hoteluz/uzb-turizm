@@ -14,7 +14,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: #e6f4f5;
       color: #0f2e33;
-      padding-bottom: 84px;
+      padding-bottom: 88px;
       -webkit-tap-highlight-color: transparent;
     }
     .bg-fixed-layer {
@@ -37,9 +37,9 @@
       box-shadow: 0 8px 24px rgba(15, 76, 86, 0.08);
     }
     .glass-bar {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-color: rgba(15, 76, 86, 0.09);
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -62,7 +62,9 @@
   <!-- Top Bar -->
   <header class="glass-bar border-b sticky top-0 z-30 px-4 py-2.5 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center text-lg shadow-sm">🏨</div>
+      <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/></svg>
+      </div>
       <div>
         <div class="text-base font-extrabold leading-tight text-teal-950">Hotel.uz</div>
         <div id="headerSub" class="text-[10px] font-semibold text-teal-700 leading-tight">Ўзбекистон дам олиш масканлари</div>
@@ -86,7 +88,9 @@
 
     <!-- Search + Filter + Search Button -->
     <div class="glass-card rounded-2xl p-1.5 flex items-center gap-1.5">
-      <span class="pl-2 text-teal-700 text-sm">🔍</span>
+      <span class="pl-2 text-teal-700">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </span>
       <input id="searchInput" oninput="applyFilters()" type="text" placeholder="Номи, шаҳар ёки..." class="flex-1 min-w-0 bg-transparent text-xs outline-none py-2" />
       <button onclick="openFilterModal()" id="inlineFilterBtn" class="px-2.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-extrabold shrink-0">▽ Фильтр</button>
       <button onclick="applyFilters()" id="inlineSearchBtn" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-extrabold shrink-0">Қидириш</button>
@@ -155,6 +159,12 @@
         <div id="filterCategoriesGrid" class="flex flex-wrap gap-1.5"></div>
       </div>
 
+      <!-- Room Tier inside Filter: Барчаси / Стандарт / Комфорт / Люкс -->
+      <div>
+        <label id="lblRoomTierFilter" class="block text-xs font-bold text-slate-600 mb-1.5">Хона тарифи</label>
+        <div id="filterRoomTierGrid" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1.5"><span id="lblCurrency">Валюта</span> (<span id="lblRate">МБ курси</span>: <span id="cbuRateBadge">12 850</span>)</label>
         <div class="grid grid-cols-2 gap-2">
@@ -163,9 +173,15 @@
         </div>
       </div>
 
-      <div>
-        <label id="lblRegion" class="block text-xs font-bold text-slate-600 mb-1.5">Ҳудуд</label>
-        <select id="filterRegion" onchange="applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"></select>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label id="lblRegion" class="block text-xs font-bold text-slate-600 mb-1.5">Вилоят / Ҳудуд</label>
+          <select id="filterRegion" onchange="onFilterRegionChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"></select>
+        </div>
+        <div>
+          <label id="lblCity" class="block text-xs font-bold text-slate-600 mb-1.5">Туман / Шаҳар</label>
+          <select id="filterCity" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"></select>
+        </div>
       </div>
 
       <div>
@@ -217,22 +233,27 @@
     <div id="lbThumbs" class="flex gap-2 overflow-x-auto no-scrollbar px-4 py-3 bg-black/80"></div>
   </div>
 
-  <!-- BOTTOM NAVIGATION -->
+  <!-- MODERN SVG BOTTOM NAVIGATION -->
   <nav class="glass-bar border-t fixed bottom-0 inset-x-0 z-30 px-2 py-2 flex items-center justify-around">
-    <button onclick="switchTab('home')" id="nav_home" class="flex flex-col items-center gap-0.5 text-[11px] font-bold text-teal-700">
-      <span class="text-lg">🏠</span><span id="navLblHome">Асосий</span>
+    <button onclick="switchTab('home')" id="nav_home" class="flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-[11px] font-bold text-teal-700 bg-teal-50/90 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+      <span id="navLblHome">Асосий</span>
     </button>
-    <button onclick="openFilterModal()" class="flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-500">
-      <span class="text-lg">⚙️</span><span id="navLblFilter">Фильтр</span>
+    <button onclick="openFilterModal()" class="flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-[11px] font-bold text-slate-500 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M7 12h10m-7 6h4"/></svg>
+      <span id="navLblFilter">Фильтр</span>
     </button>
-    <button onclick="switchTab('favorites')" id="nav_favorites" class="flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-500">
-      <span class="text-lg">❤️</span><span id="navLblFav">Севимли</span>
+    <button onclick="switchTab('favorites')" id="nav_favorites" class="flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-[11px] font-bold text-slate-500 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12c-2.5 4.5-9.5 9-9.5 9Z"/></svg>
+      <span id="navLblFav">Севимли</span>
     </button>
-    <a href="partner.html" class="flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-500">
-      <span class="text-lg">💼</span><span id="navLblPartner">Ҳамкор</span>
+    <a href="partner.html" class="flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-[11px] font-bold text-slate-500 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-12 0h16a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1Zm6 6h4"/></svg>
+      <span id="navLblPartner">Ҳамкор</span>
     </a>
-    <button onclick="switchTab('profile')" id="nav_profile" class="flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-500">
-      <span class="text-lg">👤</span><span id="navLblProfile">Профил</span>
+    <button onclick="switchTab('profile')" id="nav_profile" class="flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-[11px] font-bold text-slate-500 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 8 0 0 1 16 0"/></svg>
+      <span id="navLblProfile">Профил</span>
     </button>
   </nav>
 
@@ -260,6 +281,7 @@
     var favorites = [];
     try { favorites = JSON.parse(localStorage.getItem("hoteluz_favs") || "[]") || []; } catch (e) { favorites = []; }
     var currentCategory = "all";
+    var currentRoomTier = "all";
     var selectedFilterAmenities = [];
     var activeDetailPhotos = [];
     var bannerList = [];
@@ -282,9 +304,11 @@
         coopTitle: "🤝 Ҳамкорлик ва таклифлар",
         coopDesc: "Савол, таклиф ёки ҳамкорлик бўйича админ билан бевосита боғланинг:",
         callBtn: "📞 Қўнғироқ қилиш", tgBtn: "✈️ Telegram орқали",
-        filterTitle: "⚙️ Фильтр ва Валюта", lblCategory: "Объект тоифаси",
+        filterTitle: "⚙️ Фильтр ва Валюта", lblCategory: "Объект тоифаси", lblRoomTier: "Хона тарифи",
+        tierAll: "Барчаси",
         lblCurrency: "Валюта", lblRate: "МБ курси",
-        lblRegion: "Ҳудуд", allRegions: "Барча ҳудудлар",
+        lblRegion: "Вилоят / Ҳудуд", allRegions: "Барча ҳудудлар",
+        lblCity: "Туман / Шаҳар", allCities: "Барча туман/шаҳарлар",
         lblPrice: "Нарх оралиғи (сўм/сутка)", priceFrom: "Дан", priceTo: "Гача",
         lblGuests: "Нечта одам (камида)", guestsAny: "Исталган", guestsUnit: "киши",
         lblAmenities: "Қулайликлар",
@@ -309,9 +333,11 @@
         coopTitle: "🤝 Сотрудничество и предложения",
         coopDesc: "Свяжитесь с администратором по вопросам сотрудничества и предложений:",
         callBtn: "📞 Позвонить", tgBtn: "✈️ Написать в Telegram",
-        filterTitle: "⚙️ Фильтр и Валюта", lblCategory: "Категория объекта",
+        filterTitle: "⚙️ Фильтр и Валюта", lblCategory: "Категория объекта", lblRoomTier: "Тариф номера",
+        tierAll: "Все",
         lblCurrency: "Валюта", lblRate: "Курс ЦБ",
-        lblRegion: "Регион", allRegions: "Все регионы",
+        lblRegion: "Область / Регион", allRegions: "Все регионы",
+        lblCity: "Город / Район", allCities: "Все города и районы",
         lblPrice: "Диапазон цен (сум/сутки)", priceFrom: "От", priceTo: "До",
         lblGuests: "Количество гостей (мин.)", guestsAny: "Любое", guestsUnit: "чел.",
         lblAmenities: "Удобства",
@@ -336,9 +362,11 @@
         coopTitle: "🤝 Partnership & Suggestions",
         coopDesc: "Contact the admin directly for partnership or suggestions:",
         callBtn: "📞 Call Admin", tgBtn: "✈️ Telegram",
-        filterTitle: "⚙️ Filter & Currency", lblCategory: "Property Category",
+        filterTitle: "⚙️ Filter & Currency", lblCategory: "Property Category", lblRoomTier: "Room Tier",
+        tierAll: "All",
         lblCurrency: "Currency", lblRate: "CBU Rate",
         lblRegion: "Region", allRegions: "All regions",
+        lblCity: "City / District", allCities: "All cities & districts",
         lblPrice: "Price range (UZS/night)", priceFrom: "From", priceTo: "To",
         lblGuests: "Guests (min.)", guestsAny: "Any", guestsUnit: "guests",
         lblAmenities: "Amenities",
@@ -377,6 +405,23 @@
       { id: "navoi", uz_cyrl: "Навоий вилояти", ru: "Навоийская область", en: "Navoi Region" },
       { id: "karakalpakstan", uz_cyrl: "Қорақалпоғистон Республикаси", ru: "Республика Каракалпакстан", en: "Republic of Karakalpakstan" }
     ];
+
+    var REGION_CITIES = {
+      tashkent_city: ["Бектемир тумани", "Миробод тумани", "Мирзо Улуғбек тумани", "Олмазор тумани", "Сергели тумани", "Учтепа тумани", "Чилонзор тумани", "Шайхонтоҳур тумани", "Юнусобод тумани", "Яккасарой тумани", "Яшнобод тумани", "Янгиҳаёт тумани"],
+      tashkent_region: ["Бўстонлиқ (Чорвоқ/Чимён)", "Паркент тумани", "Ангрен шаҳри", "Олмалиқ шаҳри", "Чирчиқ шаҳри", "Нурафшон шаҳри", "Янгийўл", "Оҳангарон", "Зангиота тумани", "Қибрай тумани", "Тошкент тумани", "Бекобод", "Бўка тумани", "Оққўрғон тумани", "Пискент тумани", "Ўртачирчиқ тумани", "Қуйичирчиқ тумани", "Юқоричирчиқ тумани", "Чиноз тумани"],
+      samarkand: ["Самарқанд шаҳри", "Самарқанд тумани", "Ургут тумани", "Булунғур тумани", "Жомбой тумани", "Иштихон тумани", "Каттақўрғон", "Қўшработ тумани", "Нарпай тумани", "Нуробод тумани", "Оқдарё тумани", "Пастдарғом тумани", "Пахтачи тумани", "Пайариқ тумани", "Тойлоқ тумани"],
+      bukhara: ["Бухоро шаҳри", "Бухоро тумани", "Когон", "Ғиждувон тумани", "Вобкент тумани", "Жондор тумани", "Қоракўл тумани", "Қоровулбозор тумани", "Олот тумани", "Пешку тумани", "Ромитан тумани", "Шофиркон тумани"],
+      khorezm: ["Урганч шаҳри", "Хива шаҳри", "Урганч тумани", "Хива тумани", "Боғот тумани", "Гурлан тумани", "Қўшкўпир тумани", "Тупроққалъа тумани", "Хазорасп тумани", "Хонқа тумани", "Шовот тумани", "Янгиариқ тумани", "Янгибозор тумани"],
+      fergana: ["Фарғона шаҳри", "Қўқон шаҳри", "Марғилон шаҳри", "Қувасой шаҳри", "Бешариқ тумани", "Боғдод тумани", "Бувайда тумани", "Данғара тумани", "Ёзёвон тумани", "Олтиариқ тумани", "Қува тумани", "Қўштепа тумани", "Риштон тумани", "Сўх тумани", "Тошлоқ тумани", "Учкўприк тумани", "Фурқат тумани", "Ўзбекистон тумани"],
+      andijan: ["Андижон шаҳри", "Хонобод шаҳри", "Асака тумани", "Балиқчи тумани", "Бўстон тумани", "Булоқбоши тумани", "Жалақудуқ тумани", "Избоскан тумани", "Қўрғонтепа тумани", "Марҳамат тумани", "Олтинкўл тумани", "Пахтаобод тумани", "Улуғнор тумани", "Хўжаобод тумани", "Шаҳрихон тумани"],
+      namangan: ["Наманган шаҳри", "Косонсой тумани", "Мингбулоқ тумани", "Норин тумани", "Поп тумани", "Тўрақўрғон тумани", "Уйчи тумани", "Учқўрғон тумани", "Чортоқ тумани", "Чуст тумани", "Янгиқўрғон тумани"],
+      kashkadarya: ["Қарши шаҳри", "Шаҳрисабз шаҳри", "Ғузор тумани", "Деҳқонобод тумани", "Касби тумани", "Китоб тумани", "Косон тумани", "Кўкдала тумани", "Миришкор тумани", "Муборак тумани", "Нишон тумани", "Чироқчи тумани", "Яккабоғ тумани", "Қамаши тумани"],
+      surkhandarya: ["Термиз шаҳри", "Термиз тумани", "Бойсун тумани", "Денов тумани", "Ангор тумани", "Бандихон тумани", "Жарқўрғон тумани", "Қизириқ тумани", "Қумқўрғон тумани", "Музработ тумани", "Олтинсой тумани", "Сариосиё тумани", "Узун тумани", "Шеробод тумани", "Шўрчи тумани"],
+      jizzakh: ["Жиззах шаҳри", "Зомин тумани", "Арнасой тумани", "Бахмал тумани", "Дўстлик тумани", "Зафаробод тумани", "Мирзачўл тумани", "Пахтакор тумани", "Фориш тумани", "Ғаллаорол тумани", "Шароф Рашидов тумани", "Янгиобод тумани"],
+      syrdarya: ["Гулистон шаҳри", "Ширин шаҳри", "Янгиер шаҳри", "Боёвут тумани", "Гулистон тумани", "Мирзаобод тумани", "Оқолтин тумани", "Сайхунобод тумани", "Сардоба тумани", "Сирдарё тумани", "Ховос тумани"],
+      navoi: ["Навоий шаҳри", "Зарафшон шаҳри", "Ғозғон шаҳри", "Кармана тумани", "Конимех тумани", "Навбаҳор тумани", "Нурота тумани", "Томди тумани", "Учқудуқ тумани", "Хатирчи тумани", "Қизилтепа тумани"],
+      karakalpakstan: ["Нукус шаҳри", "Мўйноқ тумани", "Амударё тумани", "Беруний тумани", "Бўзатов тумани", "Кегейли тумани", "Қонликўл тумани", "Қораўзак тумани", "Қўнғирот тумани", "Нукус тумани", "Тахиатош тумани", "Тахтакўпир тумани", "Тўрткўл тумани", "Хўжайли тумани", "Чимбой тумани", "Шуманай тумани", "Элликқалъа тумани"]
+    };
 
     var AMENITY_I18N = {
       wifi: { uz_cyrl: "Wi-Fi", ru: "Wi-Fi", en: "Wi-Fi" },
@@ -496,6 +541,27 @@
       });
       sel.innerHTML = html;
       sel.value = prev;
+      renderCitiesSelect();
+    }
+
+    function onFilterRegionChange() {
+      renderCitiesSelect();
+      applyFilters();
+    }
+
+    function renderCitiesSelect() {
+      var reg = document.getElementById("filterRegion").value;
+      var sel = document.getElementById("filterCity");
+      if (!sel) return;
+      var prev = sel.value;
+      var html = '<option value="">' + t("allCities") + '</option>';
+      var list = reg ? (REGION_CITIES[reg] || []) : [];
+      list.forEach(function(c) {
+        var label = currentLang === "uz_lat" ? cyrToLat(c) : c;
+        html += '<option value="' + c + '">' + label + '</option>';
+      });
+      sel.innerHTML = html;
+      sel.value = list.indexOf(prev) >= 0 ? prev : "";
     }
 
     function renderGuestsSelect() {
@@ -508,6 +574,27 @@
       });
       sel.innerHTML = html;
       sel.value = prev;
+    }
+
+    function renderRoomTierFilter() {
+      var grid = document.getElementById("filterRoomTierGrid");
+      if (!grid) return;
+      var tiers = [
+        { id: "all", label: t("tierAll") },
+        { id: "standard", label: t("tierStandard") },
+        { id: "comfort", label: t("tierComfort") },
+        { id: "lux", label: t("tierLux") }
+      ];
+      grid.innerHTML = tiers.map(function(tr) {
+        var active = currentRoomTier === tr.id;
+        return '<button type="button" onclick="selectRoomTier(\'' + tr.id + '\')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ' + (active ? "bg-teal-600 text-white border-teal-600" : "bg-white text-slate-700 border-slate-200") + '">' + tr.label + '</button>';
+      }).join("");
+    }
+
+    function selectRoomTier(tier) {
+      currentRoomTier = tier;
+      renderRoomTierFilter();
+      applyFilters();
     }
 
     function setLang(lang) {
@@ -536,9 +623,11 @@
 
       document.getElementById("filterModalTitle").textContent = t("filterTitle");
       document.getElementById("lblCategoryFilter").textContent = t("lblCategory");
+      document.getElementById("lblRoomTierFilter").textContent = t("lblRoomTier");
       document.getElementById("lblCurrency").textContent = t("lblCurrency");
       document.getElementById("lblRate").textContent = t("lblRate");
       document.getElementById("lblRegion").textContent = t("lblRegion");
+      document.getElementById("lblCity").textContent = t("lblCity");
       document.getElementById("lblPriceRange").textContent = t("lblPrice");
       document.getElementById("filterMinPrice").placeholder = t("priceFrom");
       document.getElementById("filterMaxPrice").placeholder = t("priceTo");
@@ -557,6 +646,7 @@
       renderRegionsSelect();
       renderGuestsSelect();
       renderCategories();
+      renderRoomTierFilter();
       renderFilterAmenities();
       renderDestinations();
       applyFilters();
@@ -576,19 +666,20 @@
     function switchTab(tab) {
       ["homeView", "favoritesView", "profileView"].forEach(function(id) { document.getElementById(id).classList.add("hidden"); });
       ["nav_home", "nav_favorites", "nav_profile"].forEach(function(id) {
-        document.getElementById(id).classList.remove("text-teal-700");
-        document.getElementById(id).classList.add("text-slate-500");
+        var el = document.getElementById(id);
+        el.classList.remove("text-teal-700", "bg-teal-50/90");
+        el.classList.add("text-slate-500");
       });
       if (tab === "home") {
         document.getElementById("homeView").classList.remove("hidden");
-        document.getElementById("nav_home").classList.add("text-teal-700");
+        document.getElementById("nav_home").classList.add("text-teal-700", "bg-teal-50/90");
       } else if (tab === "favorites") {
         document.getElementById("favoritesView").classList.remove("hidden");
-        document.getElementById("nav_favorites").classList.add("text-teal-700");
+        document.getElementById("nav_favorites").classList.add("text-teal-700", "bg-teal-50/90");
         renderFavorites();
       } else if (tab === "profile") {
         document.getElementById("profileView").classList.remove("hidden");
-        document.getElementById("nav_profile").classList.add("text-teal-700");
+        document.getElementById("nav_profile").classList.add("text-teal-700", "bg-teal-50/90");
       }
     }
 
@@ -614,12 +705,15 @@
 
     function resetFilters() {
       currentCategory = "all";
+      currentRoomTier = "all";
       document.getElementById("filterRegion").value = "";
+      renderCitiesSelect();
       document.getElementById("filterMinPrice").value = "";
       document.getElementById("filterMaxPrice").value = "";
       document.getElementById("filterGuests").value = "0";
       selectedFilterAmenities = [];
       renderCategories();
+      renderRoomTierFilter();
       renderFilterAmenities();
       applyFilters();
     }
@@ -629,16 +723,16 @@
         ? Object.fromEntries(Object.entries(I18N.uz_cyrl.cats).map(function(e) { return [e[0], cyrToLat(e[1])]; }))
         : (I18N[currentLang] ? I18N[currentLang].cats : I18N.uz_cyrl.cats);
 
-      var homeHtml = Object.entries(cats).map(function(e) {
+      document.getElementById("categoriesRow").innerHTML = Object.entries(cats).map(function(e) {
         return '<button onclick="selectCategory(\'' + e[0] + '\')" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap transition ' + (currentCategory === e[0] ? "bg-teal-600 text-white shadow" : "glass-card text-teal-900") + '">' + e[1] + '</button>';
       }).join("");
-      document.getElementById("categoriesRow").innerHTML = homeHtml;
 
-      var filterHtml = Object.entries(cats).map(function(e) {
-        return '<button type="button" onclick="selectCategory(\'' + e[0] + '\')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ' + (currentCategory === e[0] ? "bg-teal-600 text-white border-teal-600" : "bg-white text-slate-700 border-slate-200") + '">' + e[1] + '</button>';
-      }).join("");
       var fGrid = document.getElementById("filterCategoriesGrid");
-      if (fGrid) fGrid.innerHTML = filterHtml;
+      if (fGrid) {
+        fGrid.innerHTML = Object.entries(cats).map(function(e) {
+          return '<button type="button" onclick="selectCategory(\'' + e[0] + '\')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ' + (currentCategory === e[0] ? "bg-teal-600 text-white border-teal-600" : "bg-white text-slate-700 border-slate-200") + '">' + e[1] + '</button>';
+        }).join("");
+      }
     }
 
     function selectCategory(cat) {
@@ -657,6 +751,7 @@
 
     function filterByRegion(reg) {
       document.getElementById("filterRegion").value = reg;
+      renderCitiesSelect();
       applyFilters();
     }
 
@@ -664,6 +759,7 @@
       var img = (p.photos && p.photos[0]) ? p.photos[0] : "https://via.placeholder.com/400x260";
       var isFav = favorites.indexOf(p.id) >= 0;
       var title = currentLang === "uz_lat" ? cyrToLat(p.title_uz) : (p.title_uz || p.title_ru);
+      var cityText = p.city_id ? (currentLang === "uz_lat" ? cyrToLat(p.city_id) : p.city_id) + " • " : "";
       return '<article onclick="openDetail(\'' + p.id + '\')" class="glass-card rounded-3xl overflow-hidden cursor-pointer active:scale-[0.99] transition">' +
         '<div class="relative h-52 bg-slate-200">' +
         '<img src="' + img + '" class="w-full h-full object-cover" />' +
@@ -673,7 +769,7 @@
         '<div class="p-4 flex items-center justify-between gap-2">' +
         '<div class="min-w-0">' +
         '<h3 class="text-base font-extrabold text-teal-950 truncate">' + title + '</h3>' +
-        '<p class="text-xs text-slate-500">🕒 ' + t("checkin") + ': ' + (p.checkin_time || "14:00") + ' • ' + t("checkout") + ': ' + (p.checkout_time || "12:00") + '</p>' +
+        '<p class="text-xs text-slate-500 truncate">' + cityText + '🕒 ' + t("checkin") + ': ' + (p.checkin_time || "14:00") + ' • ' + t("checkout") + ': ' + (p.checkout_time || "12:00") + '</p>' +
         '</div>' +
         '<div class="text-right shrink-0">' +
         '<p class="text-sm font-extrabold text-teal-700">' + formatMoney(p.price_uzs, p.price_usd) + '</p>' +
@@ -691,6 +787,7 @@
       }
       var q = document.getElementById("searchInput").value.trim().toLowerCase();
       var reg = document.getElementById("filterRegion").value;
+      var city = document.getElementById("filterCity").value;
       var minP = parseInt(document.getElementById("filterMinPrice").value || "0", 10);
       var maxP = parseInt(document.getElementById("filterMaxPrice").value || "0", 10);
       var minG = parseInt(document.getElementById("filterGuests").value || "0", 10);
@@ -698,6 +795,11 @@
       var filtered = allProperties.filter(function(p) {
         if (currentCategory !== "all" && p.category !== currentCategory) return false;
         if (reg && p.region_id !== reg) return false;
+        if (city && p.city_id !== city) return false;
+        if (currentRoomTier !== "all") {
+          var rp = p.room_prices && p.room_prices[currentRoomTier];
+          if (!rp || typeof rp !== "object" || !Object.values(rp).some(function(v) { return Number(v) > 0; })) return false;
+        }
         var pUzs = Number(p.price_uzs || 0) || Math.round(Number(p.price_usd || 0) * usdRate);
         if (minP > 0 && pUzs < minP) return false;
         if (maxP > 0 && pUzs > maxP) return false;
@@ -708,7 +810,7 @@
             if (pAm.indexOf(selectedFilterAmenities[i]) < 0) return false;
           }
         }
-        if (q && !(p.title_uz || "").toLowerCase().includes(q) && !(p.description_uz || "").toLowerCase().includes(q)) return false;
+        if (q && !(p.title_uz || "").toLowerCase().includes(q) && !(p.description_uz || "").toLowerCase().includes(q) && !(p.city_id || "").toLowerCase().includes(q)) return false;
         return true;
       });
       if (countEl) countEl.textContent = filtered.length + " та";
