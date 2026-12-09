@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Hotel.uz — Ўзбекистон бўйлаб дам олиш ва меҳмонхоналар</title>
+  <title>Hotel.uz — O'zbekiston bo'ylab dam olish va mehmonxonalar</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -104,12 +104,12 @@
         <input id="uName" type="text" placeholder="Исмингиз" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
         <input id="uPhone" type="tel" placeholder="+998901234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
         <input id="uPass" type="password" placeholder="Парол" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
-        <button onclick="registerOrLoginUser()" class="w-full py-3 rounded-2xl bg-teal-600 text-white font-bold shadow">Кириш / Рўйхатдан ўтиш</button>
+        <button onclick="registerOrLoginUser()" id="uSubmitBtn" class="w-full py-3 rounded-2xl bg-teal-600 text-white font-bold shadow">Кириш / Рўйхатдан ўтиш</button>
       </div>
       <div id="profileLoggedBox" class="hidden space-y-2">
         <p class="text-sm font-bold text-teal-900" id="loggedUserName"></p>
         <p class="text-xs text-slate-600" id="loggedUserPhone"></p>
-        <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold">Чиқиш</button>
+        <button onclick="logoutUser()" id="logoutBtn" class="px-4 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold">Чиқиш</button>
       </div>
     </div>
 
@@ -129,7 +129,7 @@
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1.5">Валюта (МБ курси: <span id="cbuRateBadge">12 850</span> сўм)</label>
+        <label class="block text-xs font-bold text-slate-600 mb-1.5"><span id="lblCurrency">Валюта</span> (<span id="lblRate">МБ</span>: <span id="cbuRateBadge">12 850</span>)</label>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="setCurrency('UZS')" id="cur_UZS" class="py-2.5 rounded-xl font-bold text-xs border">🇺🇿 Сўм (UZS)</button>
           <button onclick="setCurrency('USD')" id="cur_USD" class="py-2.5 rounded-xl font-bold text-xs border">🇺🇸 Доллар (USD)</button>
@@ -138,41 +138,25 @@
 
       <div>
         <label id="lblRegion" class="block text-xs font-bold text-slate-600 mb-1.5">Ҳудуд</label>
-        <select id="filterRegion" onchange="applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm">
-          <option value="">Барча ҳудудлар</option>
-          <option value="tashkent_city">Тошкент ш.</option>
-          <option value="tashkent_region">Тошкент вил.</option>
-          <option value="samarkand">Самарқанд</option>
-          <option value="bukhara">Бухоро</option>
-          <option value="khorezm">Хоразм</option>
-          <option value="fergana">Фарғона</option>
-          <option value="andijan">Андижон</option>
-          <option value="namangan">Наманган</option>
-          <option value="kashkadarya">Қашқадарё</option>
-          <option value="surkhandarya">Сурхондарё</option>
-          <option value="jizzakh">Жиззах</option>
-          <option value="syrdarya">Сирдарё</option>
-          <option value="navoi">Навоий</option>
-          <option value="karakalpakstan">Қорақалпоғистон</option>
-        </select>
+        <select id="filterRegion" onchange="applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"></select>
       </div>
 
       <div>
         <label id="lblPriceRange" class="block text-xs font-bold text-slate-600 mb-1.5">Нарх оралиғи (сўм/сутка)</label>
         <div class="grid grid-cols-2 gap-2">
-          <input id="filterMinPrice" oninput="applyFilters()" type="number" placeholder="Дан (мис: 200000)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-          <input id="filterMaxPrice" oninput="applyFilters()" type="number" placeholder="Гача (мис: 2000000)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          <input id="filterMinPrice" oninput="applyFilters()" type="number" placeholder="200000" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          <input id="filterMaxPrice" oninput="applyFilters()" type="number" placeholder="2000000" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
         </div>
       </div>
 
       <div>
-        <label id="lblGuests" class="block text-xs font-bold text-slate-600 mb-1.5">Меҳмонлар сони (камида)</label>
+        <label id="lblGuests" class="block text-xs font-bold text-slate-600 mb-1.5">Меҳмонлар сони</label>
         <select id="filterGuests" onchange="applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm">
-          <option value="0">Исталган</option>
-          <option value="2">2+ киши</option>
-          <option value="4">4+ киши</option>
-          <option value="6">6+ киши</option>
-          <option value="10">10+ киши</option>
+          <option value="0">—</option>
+          <option value="2">2+</option>
+          <option value="4">4+</option>
+          <option value="6">6+</option>
+          <option value="10">10+</option>
         </select>
       </div>
 
@@ -254,6 +238,7 @@
     var activeDetailPhotos = [];
     var adminPhone = "";
     var adminTelegram = "@Uzhoteltop_bot";
+    var dbLoadError = "";
 
     var I18N = {
       uz_cyrl: {
@@ -261,23 +246,20 @@
         destinations: "Машҳур туристик манзиллар",
         favTitle: "❤️ Севимли объектлар",
         profileTitle: "👤 Менинг профилим",
+        uName: "Исмингиз", uPass: "Парол", uSubmit: "Кириш / Рўйхатдан ўтиш", logout: "Чиқиш",
         coopTitle: "🤝 Ҳамкорлик ва таклифлар",
         coopDesc: "Савол, таклиф ёки ҳамкорлик бўйича админ билан бевосита боғланинг:",
-        callBtn: "📞 Қўнғироқ қилиш",
-        tgBtn: "✈️ Telegram орқали",
-        perNight: "суткасига",
-        checkin: "Кириш",
-        checkout: "Чиқиш",
-        roomPrices: "Хона тарифлари",
-        tierStandard: "Стандарт",
-        tierComfort: "Комфорт",
-        tierLux: "Люкс",
-        person: "кишилик",
-        callOwner: "📞 Эгасига қўнғироқ қилиш",
-        reviews: "💬 Меҳмонлар изоҳлари",
-        leaveReview: "Изоҳ қолдириш...",
-        sendReview: "Юбориш",
-        noFavs: "Севимлиларга ҳали объект қўшилмаган.",
+        callBtn: "📞 Қўнғироқ қилиш", tgBtn: "✈️ Telegram орқали",
+        filterTitle: "⚙️ Фильтр ва Валюта", lblCurrency: "Валюта", lblRate: "МБ курси",
+        lblRegion: "Ҳудуд", allRegions: "Барча ҳудудлар",
+        lblPrice: "Нарх оралиғи (сўм/сутка)", priceFrom: "Дан", priceTo: "Гача",
+        lblGuests: "Меҳмонлар сони (камида)", lblAmenities: "Қулайликлар",
+        reset: "Тозалаш", apply: "Қўллаш",
+        perNight: "суткасига", checkin: "Кириш", checkout: "Чиқиш",
+        roomPrices: "Хона тарифлари", tierStandard: "Стандарт", tierComfort: "Комфорт", tierLux: "Люкс",
+        person: "кишилик", callOwner: "📞 Эгасига қўнғироқ қилиш",
+        reviews: "💬 Меҳмонлар изоҳлари", leaveReview: "Изоҳ қолдириш...", sendReview: "Юбориш",
+        noFavs: "Севимлиларга ҳали объект қўшилмаган.", notFound: "Объект топилмади.",
         navHome: "Асосий", navFilter: "Фильтр", navFav: "Севимли", navPartner: "Ҳамкор", navProfile: "Профил",
         cats: { all: "Барчаси", hotel: "Меҳмонхона", hostel: "Хостел", dacha: "Дача", resort: "Курорт", sanatorium: "Санаторий", guesthouse: "Меҳмон уйи" }
       },
@@ -286,23 +268,20 @@
         destinations: "Популярные туристические места",
         favTitle: "❤️ Избранное",
         profileTitle: "👤 Мой профиль",
+        uName: "Ваше имя", uPass: "Пароль", uSubmit: "Войти / Регистрация", logout: "Выйти",
         coopTitle: "🤝 Сотрудничество и предложения",
         coopDesc: "Свяжитесь с администратором по вопросам сотрудничества и предложений:",
-        callBtn: "📞 Позвонить",
-        tgBtn: "✈️ Написать в Telegram",
-        perNight: "за сутки",
-        checkin: "Заезд",
-        checkout: "Выезд",
-        roomPrices: "Тарифы номеров",
-        tierStandard: "Стандарт",
-        tierComfort: "Комфорт",
-        tierLux: "Люкс",
-        person: "местн.",
-        callOwner: "📞 Позвонить владельцу",
-        reviews: "💬 Отзывы гостей",
-        leaveReview: "Оставить отзыв...",
-        sendReview: "Отправить",
-        noFavs: "В избранном пока нет объектов.",
+        callBtn: "📞 Позвонить", tgBtn: "✈️ Написать в Telegram",
+        filterTitle: "⚙️ Фильтр и Валюта", lblCurrency: "Валюта", lblRate: "Курс ЦБ",
+        lblRegion: "Регион", allRegions: "Все регионы",
+        lblPrice: "Диапазон цен (сум/сутки)", priceFrom: "От", priceTo: "До",
+        lblGuests: "Количество гостей (мин.)", lblAmenities: "Удобства",
+        reset: "Сбросить", apply: "Применить",
+        perNight: "за сутки", checkin: "Заезд", checkout: "Выезд",
+        roomPrices: "Тарифы номеров", tierStandard: "Стандарт", tierComfort: "Комфорт", tierLux: "Люкс",
+        person: "местн.", callOwner: "📞 Позвонить владельцу",
+        reviews: "💬 Отзывы гостей", leaveReview: "Оставить отзыв...", sendReview: "Отправить",
+        noFavs: "В избранном пока нет объектов.", notFound: "Объекты не найдены.",
         navHome: "Главная", navFilter: "Фильтр", navFav: "Избранное", navPartner: "Партнёр", navProfile: "Профиль",
         cats: { all: "Все", hotel: "Отели", hostel: "Хостелы", dacha: "Дачи", resort: "Курорты", sanatorium: "Санатории", guesthouse: "Гостевые дома" }
       },
@@ -311,27 +290,41 @@
         destinations: "Popular Destinations",
         favTitle: "❤️ Favorites",
         profileTitle: "👤 My Profile",
+        uName: "Your name", uPass: "Password", uSubmit: "Sign In / Register", logout: "Log out",
         coopTitle: "🤝 Partnership & Suggestions",
         coopDesc: "Contact the admin directly for partnership or suggestions:",
-        callBtn: "📞 Call Admin",
-        tgBtn: "✈️ Telegram",
-        perNight: "per night",
-        checkin: "Check-in",
-        checkout: "Check-out",
-        roomPrices: "Room Rates",
-        tierStandard: "Standard",
-        tierComfort: "Comfort",
-        tierLux: "Lux",
-        person: "person",
-        callOwner: "📞 Call Owner",
-        reviews: "💬 Guest Reviews",
-        leaveReview: "Write a review...",
-        sendReview: "Send",
-        noFavs: "No favorites added yet.",
+        callBtn: "📞 Call Admin", tgBtn: "✈️ Telegram",
+        filterTitle: "⚙️ Filter & Currency", lblCurrency: "Currency", lblRate: "CBU Rate",
+        lblRegion: "Region", allRegions: "All regions",
+        lblPrice: "Price range (UZS/night)", priceFrom: "From", priceTo: "To",
+        lblGuests: "Guests (min.)", lblAmenities: "Amenities",
+        reset: "Reset", apply: "Apply",
+        perNight: "per night", checkin: "Check-in", checkout: "Check-out",
+        roomPrices: "Room Rates", tierStandard: "Standard", tierComfort: "Comfort", tierLux: "Lux",
+        person: "person", callOwner: "📞 Call Owner",
+        reviews: "💬 Guest Reviews", leaveReview: "Write a review...", sendReview: "Send",
+        noFavs: "No favorites added yet.", notFound: "No properties found.",
         navHome: "Home", navFilter: "Filter", navFav: "Favorites", navPartner: "Partner", navProfile: "Profile",
         cats: { all: "All", hotel: "Hotels", hostel: "Hostels", dacha: "Cottages", resort: "Resorts", sanatorium: "Sanatoriums", guesthouse: "Guesthouses" }
       }
     };
+
+    var REGIONS = [
+      { id: "tashkent_city", uz_cyrl: "Тошкент ш.", ru: "г. Ташкент", en: "Tashkent City" },
+      { id: "tashkent_region", uz_cyrl: "Тошкент вил.", ru: "Ташкентская обл.", en: "Tashkent Region" },
+      { id: "samarkand", uz_cyrl: "Самарқанд", ru: "Самарканд", en: "Samarkand" },
+      { id: "bukhara", uz_cyrl: "Бухоро", ru: "Бухара", en: "Bukhara" },
+      { id: "khorezm", uz_cyrl: "Хоразм", ru: "Хорезм", en: "Khorezm" },
+      { id: "fergana", uz_cyrl: "Фарғона", ru: "Фергана", en: "Fergana" },
+      { id: "andijan", uz_cyrl: "Андижон", ru: "Андижан", en: "Andijan" },
+      { id: "namangan", uz_cyrl: "Наманган", ru: "Наманган", en: "Namangan" },
+      { id: "kashkadarya", uz_cyrl: "Қашқадарё", ru: "Кашкадарья", en: "Kashkadarya" },
+      { id: "surkhandarya", uz_cyrl: "Сурхондарё", ru: "Сурхандарья", en: "Surkhandarya" },
+      { id: "jizzakh", uz_cyrl: "Жиззах", ru: "Джизак", en: "Jizzakh" },
+      { id: "syrdarya", uz_cyrl: "Сирдарё", ru: "Сырдарья", en: "Syrdarya" },
+      { id: "navoi", uz_cyrl: "Навоий", ru: "Навои", en: "Navoi" },
+      { id: "karakalpakstan", uz_cyrl: "Қорақалпоғистон", ru: "Каракалпакстан", en: "Karakalpakstan" }
+    ];
 
     var AMENITY_I18N = {
       wifi: { uz_cyrl: "Wi-Fi", ru: "Wi-Fi", en: "Wi-Fi" },
@@ -404,6 +397,18 @@
       } catch (e) {}
     }
 
+    function renderRegionsSelect() {
+      var sel = document.getElementById("filterRegion");
+      var prev = sel.value;
+      var html = '<option value="">' + t("allRegions") + '</option>';
+      REGIONS.forEach(function(r) {
+        var name = currentLang === "uz_lat" ? cyrToLat(r.uz_cyrl) : (r[currentLang] || r.uz_cyrl);
+        html += '<option value="' + r.id + '">' + name + '</option>';
+      });
+      sel.innerHTML = html;
+      sel.value = prev;
+    }
+
     function setLang(lang) {
       currentLang = lang;
       localStorage.setItem("hoteluz_lang", lang);
@@ -414,14 +419,32 @@
       document.getElementById("destinationsTitle").textContent = t("destinations");
       document.getElementById("favTitle").textContent = t("favTitle");
       document.getElementById("profileTitle").textContent = t("profileTitle");
+      document.getElementById("uName").placeholder = t("uName");
+      document.getElementById("uPass").placeholder = t("uPass");
+      document.getElementById("uSubmitBtn").textContent = t("uSubmit");
+      document.getElementById("logoutBtn").textContent = t("logout");
       document.getElementById("coopTitle").textContent = t("coopTitle");
       document.getElementById("coopDesc").textContent = t("coopDesc");
+
+      document.getElementById("filterModalTitle").textContent = t("filterTitle");
+      document.getElementById("lblCurrency").textContent = t("lblCurrency");
+      document.getElementById("lblRate").textContent = t("lblRate");
+      document.getElementById("lblRegion").textContent = t("lblRegion");
+      document.getElementById("lblPriceRange").textContent = t("lblPrice");
+      document.getElementById("filterMinPrice").placeholder = t("priceFrom");
+      document.getElementById("filterMaxPrice").placeholder = t("priceTo");
+      document.getElementById("lblGuests").textContent = t("lblGuests");
+      document.getElementById("lblAmenitiesFilter").textContent = t("lblAmenities");
+      document.getElementById("resetFilterBtn").textContent = t("reset");
+      document.getElementById("applyFilterBtn").textContent = t("apply");
+
       document.getElementById("navLblHome").textContent = t("navHome");
       document.getElementById("navLblFilter").textContent = t("navFilter");
       document.getElementById("navLblFav").textContent = t("navFav");
       document.getElementById("navLblPartner").textContent = t("navPartner");
       document.getElementById("navLblProfile").textContent = t("navProfile");
 
+      renderRegionsSelect();
       renderCategories();
       renderFilterAmenities();
       renderDestinations();
@@ -540,6 +563,11 @@
     }
 
     function applyFilters() {
+      var feed = document.getElementById("propertiesFeed");
+      if (dbLoadError && allProperties.length === 0) {
+        feed.innerHTML = '<div class="glass-card rounded-2xl p-4 text-xs text-red-600 font-bold text-center">Baza xatoligi: ' + dbLoadError + '</div>';
+        return;
+      }
       var q = document.getElementById("searchInput").value.trim().toLowerCase();
       var reg = document.getElementById("filterRegion").value;
       var minP = parseInt(document.getElementById("filterMinPrice").value || "0", 10);
@@ -562,7 +590,7 @@
         if (q && !(p.title_uz || "").toLowerCase().includes(q) && !(p.description_uz || "").toLowerCase().includes(q)) return false;
         return true;
       });
-      document.getElementById("propertiesFeed").innerHTML = filtered.map(propertyCardHTML).join("") || '<p class="text-center text-sm text-slate-600 py-6">Объект топилмади.</p>';
+      feed.innerHTML = filtered.map(propertyCardHTML).join("") || '<p class="text-center text-sm text-slate-600 py-6">' + t("notFound") + '</p>';
     }
 
     function toggleFav(id) {
@@ -662,11 +690,11 @@
       var box = document.getElementById("detailReviewsList");
       if (!box) return;
       if (!res.data || !res.data.length) {
-        box.innerHTML = '<p class="text-slate-400">Ҳали изоҳлар йўқ.</p>';
+        box.innerHTML = '<p class="text-slate-400">—</p>';
         return;
       }
       box.innerHTML = res.data.map(function(r) {
-        return '<div class="bg-slate-50 p-2 rounded-xl"><b>' + (r.author_name || "Меҳмон") + ':</b> ' + r.comment + '</div>';
+        return '<div class="bg-slate-50 p-2 rounded-xl"><b>' + (r.author_name || "Guest") + ':</b> ' + r.comment + '</div>';
       }).join("");
     }
 
@@ -674,7 +702,7 @@
       var txt = document.getElementById("newReviewText").value.trim();
       if (!txt) return;
       var u = JSON.parse(localStorage.getItem("hoteluz_user") || "null");
-      await _getDb().from("reviews").insert({ property_id: propId, author_name: (u && u.full_name) ? u.full_name : "Меҳмон", comment: txt });
+      await _getDb().from("reviews").insert({ property_id: propId, author_name: (u && u.full_name) ? u.full_name : "Mehmon", comment: txt });
       document.getElementById("newReviewText").value = "";
       loadPropertyReviews(propId);
     }
@@ -718,7 +746,7 @@
       var tgHandle = (adminTelegram || "@Uzhoteltop_bot").replace(/^@/, "").replace(/^https?:\/\/t\.me\//, "");
       var phoneHtml = adminPhone
         ? '<a href="tel:' + adminPhone + '" class="py-2.5 px-3 rounded-2xl bg-teal-600 text-white text-xs font-extrabold text-center shadow">' + t("callBtn") + '</a>'
-        : '<span class="py-2.5 px-3 rounded-2xl bg-slate-100 text-slate-400 text-xs font-bold text-center">Телефон киритилмаган</span>';
+        : '<span class="py-2.5 px-3 rounded-2xl bg-slate-100 text-slate-400 text-xs font-bold text-center">—</span>';
       document.getElementById("profileAdminContacts").innerHTML = phoneHtml +
         '<a href="https://t.me/' + tgHandle + '" target="_blank" class="py-2.5 px-3 rounded-2xl bg-sky-500 text-white text-xs font-extrabold text-center shadow">' + t("tgBtn") + '</a>';
     }
@@ -727,9 +755,9 @@
       var full_name = document.getElementById("uName").value.trim();
       var phone = document.getElementById("uPhone").value.trim();
       var password = document.getElementById("uPass").value.trim();
-      if (!phone || !password) return alert("Телефон ва паролни киритинг!");
-      await _getDb().from("app_users").upsert({ full_name: full_name || "Меҳмон", phone: phone, password: password });
-      localStorage.setItem("hoteluz_user", JSON.stringify({ full_name: full_name || "Меҳмон", phone: phone }));
+      if (!phone || !password) return alert("Telefon va parolni kiriting!");
+      await _getDb().from("app_users").upsert({ full_name: full_name || "Mehmon", phone: phone, password: password });
+      localStorage.setItem("hoteluz_user", JSON.stringify({ full_name: full_name || "Mehmon", phone: phone }));
       checkUserSession();
     }
 
@@ -756,17 +784,26 @@
       checkUserSession();
       setCurrency(currentCurrency);
       var client = _getDb();
+      if (!client) {
+        dbLoadError = "Supabase ulanmadi";
+        setLang(currentLang);
+        return;
+      }
       var results = await Promise.all([
         client.from("properties").select("*").order("created_at", { ascending: false }),
         client.from("banner_ads").select("*").order("slot_number"),
         client.from("site_settings").select("*")
       ]);
-      allProperties = (results[0].data || []).filter(function(p) { return p.is_active !== false; });
-      allProperties.sort(function(a, b) {
-        if (a.tariff_id === "top_vip" && b.tariff_id !== "top_vip") return -1;
-        if (a.tariff_id !== "top_vip" && b.tariff_id === "top_vip") return 1;
-        return 0;
-      });
+      if (results[0].error) {
+        dbLoadError = results[0].error.message;
+      } else {
+        allProperties = (results[0].data || []).filter(function(p) { return p.is_active !== false; });
+        allProperties.sort(function(a, b) {
+          if (a.tariff_id === "top_vip" && b.tariff_id !== "top_vip") return -1;
+          if (a.tariff_id !== "top_vip" && b.tariff_id === "top_vip") return 1;
+          return 0;
+        });
+      }
       if (results[2].data) {
         results[2].data.forEach(function(s) {
           if (s.key === "admin_phone") adminPhone = s.value || "";
