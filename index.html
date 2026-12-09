@@ -9,23 +9,18 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="./config.js"></script>
   <style>
-    :root {
-      --samarkand: #0D6E8A;
-      --samarkand-dark: #084C61;
-      --gold: #D49A3A;
-    }
     * { -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #f6f1e7;
+      background-color: #0b4f63;
       color: #1e293b;
       min-height: 100vh;
     }
-    /* Barcha bo'limlar orqasidagi yagona tarixiy-sharqona fon */
+    /* Barcha bo'limlar orqasidagi yagona Samarqand feruzasi + tillarang tarixiy fon */
     .soft-arch-bg {
       background-image: url("https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg");
       background-size: cover;
-      background-position: center 32%;
+      background-position: center 35%;
       background-repeat: no-repeat;
     }
     .soft-arch-bg::after {
@@ -34,24 +29,23 @@
       inset: 0;
       background: linear-gradient(
         180deg,
-        rgba(13, 110, 138, 0.16) 0%,
-        rgba(252, 248, 240, 0.56) 45%,
-        rgba(246, 238, 222, 0.68) 100%
+        rgba(8, 76, 97, 0.44) 0%,
+        rgba(13, 110, 138, 0.24) 48%,
+        rgba(212, 154, 58, 0.30) 100%
       );
-      backdrop-filter: blur(1.5px);
     }
     .glass-bar {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border-color: rgba(212, 154, 58, 0.30);
+      border-color: rgba(212, 154, 58, 0.35);
     }
     .glass-card {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.90);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(212, 154, 58, 0.28);
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(212, 154, 58, 0.32);
+      box-shadow: 0 8px 24px rgba(8, 35, 48, 0.14);
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -65,8 +59,8 @@
   <!-- Tepa menyu (toza oq shaffof) -->
   <header class="sticky top-0 z-30 glass-bar border-b shadow-sm">
     <div class="max-w-3xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5" onclick="switchTab('home')">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0D6E8A] to-[#084C61] border border-[#D49A3A]/70 flex items-center justify-center shadow-sm">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('home')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0D6E8A] to-[#084C61] border border-[#D49A3A]/80 flex items-center justify-center shadow-sm">
           <svg class="w-5 h-5 text-[#F7D794]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6" />
           </svg>
@@ -77,7 +71,7 @@
         </div>
       </div>
 
-      <div class="flex items-center bg-slate-100/90 border border-[#D49A3A]/30 rounded-xl p-0.5 text-[11px] font-bold">
+      <div class="flex items-center bg-slate-100/90 border border-[#D49A3A]/35 rounded-xl p-0.5 text-[11px] font-bold">
         <button onclick="setLang('uz_lat')" id="lang-uz_lat" class="lang-btn px-2 py-1 rounded-lg transition">O'Z</button>
         <button onclick="setLang('uz_cyr')" id="lang-uz_cyr" class="lang-btn px-2 py-1 rounded-lg transition">ЎЗ</button>
         <button onclick="setLang('ru')" id="lang-ru" class="lang-btn px-2 py-1 rounded-lg transition">РУ</button>
@@ -86,13 +80,12 @@
     </div>
   </header>
 
-  <!-- Asosiy sahifa -->
+  <!-- 1. ASOSIY SAHIFA -->
   <main id="homeView" class="max-w-3xl mx-auto px-3.5 pt-3 space-y-4">
-
     <!-- 5-slaydli reklama banneri -->
-    <section class="relative rounded-2xl overflow-hidden shadow-md border border-[#D49A3A]/40 bg-slate-900 h-44 sm:h-52">
+    <section class="relative rounded-2xl overflow-hidden shadow-lg border border-[#D49A3A]/50 bg-slate-900 h-44 sm:h-52">
       <div id="bannerTrack" class="w-full h-full flex transition-transform duration-500 ease-out"></div>
-      <div id="bannerCounter" class="absolute bottom-2.5 right-3 bg-black/55 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-white/20">1 / 5</div>
+      <div id="bannerCounter" class="absolute bottom-2.5 right-3 bg-black/60 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-white/25">1 / 5</div>
     </section>
 
     <!-- Qidiruv va Filtr -->
@@ -101,9 +94,9 @@
         <svg class="w-4 h-4 text-[#0D6E8A] absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
         </svg>
-        <input id="searchInput" type="text" oninput="applyFilters()" class="w-full bg-white/80 text-sm text-slate-800 placeholder-slate-400 pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0D6E8A]" placeholder="Nomi, shahar yoki tuman..." />
+        <input id="searchInput" type="text" oninput="applyFilters()" class="w-full bg-white text-sm text-slate-800 placeholder-slate-400 pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0D6E8A]" placeholder="Nomi, shahar yoki tuman..." />
       </div>
-      <button onclick="openFilterModal()" class="px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#9A6715] border border-[#D49A3A]/40 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+      <button onclick="openFilterModal()" class="px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#9A6715] border border-[#D49A3A]/45 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18l-7 8v6l-4 2v-8L3 4z" />
         </svg>
@@ -118,8 +111,8 @@
     <!-- 12 ta tarixiy va mashhur manzillar -->
     <section class="space-y-2">
       <div class="flex items-center justify-between px-1">
-        <h2 class="text-sm font-extrabold text-slate-900 bg-white/75 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-[#D49A3A]/25" data-i18n="historicTitle">Тарихий ва машҳур манзиллар</h2>
-        <button id="clearDestBtn" onclick="selectDestination('')" class="hidden text-xs font-bold text-[#0D6E8A] bg-white/85 px-2.5 py-1 rounded-lg border border-[#0D6E8A]/25" data-i18n="showAll">Барчаси</button>
+        <h2 class="text-sm font-extrabold text-slate-900 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-xl border border-[#D49A3A]/35 shadow-sm" data-i18n="historicTitle">Тарихий ва машҳур манзиллар</h2>
+        <button id="clearDestBtn" onclick="selectDestination('')" class="hidden text-xs font-bold text-[#0D6E8A] bg-white/90 px-2.5 py-1 rounded-xl border border-[#0D6E8A]/30 shadow-sm" data-i18n="showAll">Барчаси</button>
       </div>
       <div id="destinationsStrip" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
     </section>
@@ -127,54 +120,46 @@
     <!-- Obyektlar ro'yxati -->
     <section class="space-y-2.5">
       <div class="flex items-center justify-between px-1">
-        <h2 class="text-sm font-extrabold text-slate-900 bg-white/75 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-[#D49A3A]/25" data-i18n="placesTitle">Дам олиш масканлари</h2>
-        <span id="resultsCount" class="text-xs font-bold text-[#9A6715] bg-white/85 px-2.5 py-1 rounded-full border border-[#D49A3A]/35">0 та</span>
+        <h2 class="text-sm font-extrabold text-slate-900 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-xl border border-[#D49A3A]/35 shadow-sm" data-i18n="placesTitle">Дам олиш масканлари</h2>
+        <span id="resultsCount" class="text-xs font-bold text-[#9A6715] bg-white/90 px-2.5 py-1 rounded-full border border-[#D49A3A]/40 shadow-sm">0 та</span>
       </div>
       <div id="propertiesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
     </section>
   </main>
 
-  <!-- Sevimlilar bo'limi (z-35, pastki menyu ko'rinib turadi) -->
-  <div id="favoritesModal" class="hidden fixed inset-0 z-[35] pb-20 overflow-y-auto">
-    <div class="sticky top-0 z-10 glass-bar border-b px-4 py-3 flex items-center justify-between shadow-sm">
+  <!-- 2. SEVIMLILAR BO'LIMI (Alohida bo'lim, homeView yopiladi) -->
+  <section id="favoritesView" class="hidden max-w-3xl mx-auto px-3.5 pt-3 space-y-4">
+    <div class="glass-card rounded-2xl px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <button onclick="switchTab('home')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold">←</button>
         <h2 class="text-base font-extrabold text-slate-900">❤️ <span data-i18n="favoritesTitle">Севимли масканлар</span></h2>
       </div>
       <span id="favCountBadge" class="text-xs font-bold bg-amber-50 text-[#9A6715] border border-[#D49A3A]/40 px-2.5 py-1 rounded-full">0 та</span>
     </div>
-    <div class="max-w-3xl mx-auto p-3.5">
-      <div id="favoritesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
-    </div>
-  </div>
+    <div id="favoritesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+  </section>
 
-  <!-- Profil bo'limi (z-35, pastki menyu ko'rinib turadi) -->
-  <div id="profileModal" class="hidden fixed inset-0 z-[35] pb-20 overflow-y-auto">
-    <div class="sticky top-0 z-10 glass-bar border-b px-4 py-3 flex items-center justify-between shadow-sm">
-      <div class="flex items-center gap-2.5">
-        <button onclick="switchTab('home')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold">←</button>
-        <h2 class="text-base font-extrabold text-slate-900">👤 <span data-i18n="profileTitle">Менинг профилим</span></h2>
-      </div>
+  <!-- 3. PROFIL BO'LIMI (Alohida bo'lim, homeView yopiladi) -->
+  <section id="profileView" class="hidden max-w-md mx-auto px-3.5 pt-3 space-y-4">
+    <div class="glass-card rounded-2xl px-4 py-3 flex items-center gap-2.5">
+      <button onclick="switchTab('home')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold">←</button>
+      <h2 class="text-base font-extrabold text-slate-900">👤 <span data-i18n="profileTitle">Менинг профилим</span></h2>
     </div>
-    <div class="max-w-md mx-auto p-4 mt-4">
-      <div id="profileContent" class="glass-card rounded-2xl p-5"></div>
-    </div>
-  </div>
+    <div id="profileContent" class="glass-card rounded-2xl p-5"></div>
+  </section>
 
   <!-- Filtr modali -->
   <div id="filterModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center">
-    <div class="bg-[#fcfaf5] w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col shadow-2xl border border-[#D49A3A]/35">
+    <div class="bg-[#fcfaf5] w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col shadow-2xl border border-[#D49A3A]/40">
       <div class="px-5 py-3.5 border-b border-[#D49A3A]/20 flex items-center justify-between">
         <h3 class="text-base font-extrabold text-slate-900" data-i18n="filterTitle">Кенгайтирилган фильтр</h3>
         <button onclick="closeFilterModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
       <div class="p-4 overflow-y-auto space-y-4">
-        <!-- Toifa -->
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1.5" data-i18n="categoryLabel">Тоифа</label>
           <div id="filterCategoryChips" class="flex flex-wrap gap-1.5"></div>
         </div>
-        <!-- Valyuta va Saralash -->
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1.5" data-i18n="currencyLabel">Валюта</label>
@@ -193,7 +178,6 @@
             </select>
           </div>
         </div>
-        <!-- Viloyat va Shahar/Tuman -->
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1.5" data-i18n="regionLabel">Вилоят</label>
@@ -204,12 +188,10 @@
             <select id="citySelect" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-800"></select>
           </div>
         </div>
-        <!-- Mehmonlar soni -->
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1.5" data-i18n="guestsLabel">Меҳмонлар сони</label>
           <div id="guestChips" class="flex flex-wrap gap-2"></div>
         </div>
-        <!-- Narx oralig'i -->
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1.5" data-i18n="minPrice">Мин. нарх</label>
@@ -220,7 +202,6 @@
             <input id="maxPriceInput" type="number" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="∞" />
           </div>
         </div>
-        <!-- Qulayliklar -->
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1.5" data-i18n="amenitiesLabel">Қулайликлар</label>
           <div id="amenityChips" class="flex flex-wrap gap-1.5"></div>
@@ -241,7 +222,7 @@
   </div>
 
   <!-- Pastki menyu (toza oq shaffof, z-40) -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 glass-bar border-t shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+  <nav class="fixed bottom-0 inset-x-0 z-40 glass-bar border-t shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
     <div class="max-w-3xl mx-auto grid grid-cols-5 h-16">
       <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
@@ -344,7 +325,7 @@
         profileHint: 'Рўйхатдан ўтиб кирганингиздан сўнг объектларга баҳо қўйишингиз ва изоҳ ёзишингиз мумкин.',
         reviewsTitle: 'Изоҳлар ва баҳолар', leaveReview: 'Изоҳ қолдириш',
         needLoginReview: 'Баҳо қўйиш ва изоҳ ёзиш учун Профил орқали киринг.',
-        submitReview: 'Юбориш', callOwner: 'Қўнғироқ қилиш', videoTour: 'Видео-тур'
+        submitReview: 'Юбориш', callOwner: 'Қўнғироқ қилиш'
       },
       ru: {
         tagline: 'Места отдыха Узбекистана', filter: 'Фильтр', searchBtn: 'Поиск',
@@ -365,7 +346,7 @@
         profileHint: 'После входа вы сможете оценивать объекты и оставлять отзывы.',
         reviewsTitle: 'Отзывы и оценки', leaveReview: 'Оставить отзыв',
         needLoginReview: 'Войдите через Профиль, чтобы оставить отзыв.',
-        submitReview: 'Отправить', callOwner: 'Позвонить', videoTour: 'Видео-тур'
+        submitReview: 'Отправить', callOwner: 'Позвонить'
       },
       en: {
         tagline: 'Resorts & stays in Uzbekistan', filter: 'Filter', searchBtn: 'Search',
@@ -386,7 +367,7 @@
         profileHint: 'Sign in to rate properties and write reviews.',
         reviewsTitle: 'Reviews & Ratings', leaveReview: 'Leave a review',
         needLoginReview: 'Please sign in via Profile to rate and review.',
-        submitReview: 'Submit', callOwner: 'Call Owner', videoTour: 'Video Tour'
+        submitReview: 'Submit', callOwner: 'Call Owner'
       }
     };
 
@@ -438,8 +419,10 @@
 
     function switchTab(tab) {
       activeTab = tab;
-      document.getElementById('favoritesModal').classList.toggle('hidden', tab !== 'favorites');
-      document.getElementById('profileModal').classList.toggle('hidden', tab !== 'profile');
+      document.getElementById('homeView').classList.toggle('hidden', tab !== 'home');
+      document.getElementById('favoritesView').classList.toggle('hidden', tab !== 'favorites');
+      document.getElementById('profileView').classList.toggle('hidden', tab !== 'profile');
+
       document.querySelectorAll('.nav-btn').forEach(b => {
         b.classList.remove('text-[#0D6E8A]');
         b.classList.add('text-slate-500');
@@ -449,6 +432,7 @@
         activeNav.classList.remove('text-slate-500');
         activeNav.classList.add('text-[#0D6E8A]');
       }
+      window.scrollTo({ top: 0, behavior: 'instant' });
       if (tab === 'favorites') renderFavorites();
       if (tab === 'profile') renderProfile();
     }
@@ -457,12 +441,11 @@
     function closeFilterModal() { document.getElementById('filterModal').classList.add('hidden'); }
 
     function renderCategories() {
-      const stripHtml = CATEGORIES.map(c => {
+      document.getElementById('categoryStrip').innerHTML = CATEGORIES.map(c => {
         const active = currentCategory === c.id;
         const label = locText(c.uz, c.ru, c.en);
-        return `<button onclick="selectCategory('${c.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1.5 transition border ${active ? 'bg-[#0D6E8A] text-white border-[#0D6E8A] shadow-sm' : 'bg-white/85 text-slate-700 border-[#D49A3A]/30 hover:bg-white'}"><span>${c.icon}</span><span>${label}</span></button>`;
+        return `<button onclick="selectCategory('${c.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1.5 transition border ${active ? 'bg-[#0D6E8A] text-white border-[#0D6E8A] shadow-sm' : 'bg-white/90 text-slate-700 border-[#D49A3A]/35 hover:bg-white'}"><span>${c.icon}</span><span>${label}</span></button>`;
       }).join('');
-      document.getElementById('categoryStrip').innerHTML = stripHtml;
       document.getElementById('filterCategoryChips').innerHTML = CATEGORIES.map(c => {
         const active = currentCategory === c.id;
         const label = locText(c.uz, c.ru, c.en);
@@ -481,7 +464,7 @@
         const active = currentDestination === d.query;
         const name = locText(d.name_uz, d.name_ru, d.name_en);
         return `
-          <button onclick="selectDestination('${d.query}')" class="relative w-36 h-24 rounded-2xl overflow-hidden shrink-0 border-2 transition shadow-sm ${active ? 'border-[#D49A3A] ring-2 ring-[#D49A3A]/40' : 'border-white/80'}">
+          <button onclick="selectDestination('${d.query}')" class="relative w-36 h-24 rounded-2xl overflow-hidden shrink-0 border-2 transition shadow-md ${active ? 'border-[#D49A3A] ring-2 ring-[#D49A3A]/50' : 'border-white/90'}">
             <img src="${d.img}" alt="${name}" class="w-full h-full object-cover" loading="lazy" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-2">
               <span class="text-[11px] font-bold text-white text-left leading-tight line-clamp-2">📍 ${name}</span>
@@ -583,9 +566,9 @@
             <img src="${img}" alt="${title}" class="w-full h-full object-cover" loading="lazy" />
             <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
               ${isTop ? `<span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#D49A3A] to-[#B07A22] text-white text-[10px] font-extrabold shadow">★ TOP VIP</span>` : ''}
-              <span class="px-2.5 py-0.5 rounded-full bg-white/90 text-slate-800 text-[10px] font-bold shadow">${cat.icon} ${catName}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-slate-800 text-[10px] font-bold shadow">${cat.icon} ${catName}</span>
             </div>
-            <button onclick="event.stopPropagation(); toggleFavorite('${p.id}')" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center shadow text-sm">
+            <button onclick="event.stopPropagation(); toggleFavorite('${p.id}')" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 flex items-center justify-center shadow text-sm">
               ${isFav ? '❤️' : '🤍'}
             </button>
           </div>
