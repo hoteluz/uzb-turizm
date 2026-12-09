@@ -3,568 +3,583 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Hotel.uz — Ўзбекистон Меҳмонхона ва Дам олиш масканлари</title>
+  <title>Hotel.uz — Ўзбекистон меҳмонхона ва дачалари</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <style>
-    html, body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
-      padding-bottom: 76px;
-      background-color: #FAF7F2;
-      background-image: linear-gradient(rgba(250, 247, 242, 0.88), rgba(250, 247, 242, 0.92)), url('https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg');
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-    }
+    html, body { overflow-x: hidden; background: #FAF7F2; font-family: system-ui, -apple-system, sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-slate-800 min-h-screen w-full">
+<body class="text-slate-800 pb-20">
 
-  <header class="bg-white/95 backdrop-blur sticky top-0 z-30 border-b border-amber-200/70 shadow-sm w-full">
-    <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
-      <div onclick="showHome()" class="cursor-pointer flex items-center gap-2 shrink-0">
-        <div class="w-8 h-8 rounded-xl bg-[#0D6E8A] text-white flex items-center justify-center shadow-sm">
-          <i data-lucide="landmark" class="w-4 h-4"></i>
-        </div>
-        <span id="ui-brand" class="font-extrabold text-base tracking-tight text-[#0D6E8A]">Hotel.uz</span>
+  <!-- Тепа панель -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-amber-200/70 px-3 py-2.5 flex items-center justify-between gap-2">
+    <div onclick="goHome()" class="flex items-center gap-2 cursor-pointer">
+      <div class="w-8 h-8 rounded-xl bg-[#0D6E8A] text-white flex items-center justify-center font-bold shadow-sm">
+        <i data-lucide="landmark" class="w-4 h-4"></i>
       </div>
-      <div class="flex bg-slate-100 rounded-lg p-0.5 text-[10px] font-bold">
-        <button onclick="changeLang('uz_lat')" id="btn-uz_lat" class="px-2 py-1 rounded-md text-slate-600">O'Z</button>
-        <button onclick="changeLang('uz_cyr')" id="btn-uz_cyr" class="px-2 py-1 rounded-md bg-[#0D6E8A] text-white">ЎЗ</button>
-        <button onclick="changeLang('ru')" id="btn-ru" class="px-2 py-1 rounded-md text-slate-600">РУ</button>
-        <button onclick="changeLang('en')" id="btn-en" class="px-2 py-1 rounded-md text-slate-600">EN</button>
-      </div>
+      <span class="font-extrabold text-lg text-[#0D6E8A] tracking-tight">Hotel.uz</span>
+    </div>
+
+    <div class="flex items-center bg-slate-100 rounded-xl p-0.5 text-[11px] font-bold">
+      <button onclick="setLang('uz_lat')" data-lang="uz_lat" class="lang-btn px-2 py-1 rounded-lg">O'Z</button>
+      <button onclick="setLang('uz_cyr')" data-lang="uz_cyr" class="lang-btn px-2 py-1 rounded-lg bg-[#0D6E8A] text-white">ЎЗ</button>
+      <button onclick="setLang('ru')" data-lang="ru" class="lang-btn px-2 py-1 rounded-lg">РУ</button>
+      <button onclick="setLang('en')" data-lang="en" class="lang-btn px-2 py-1 rounded-lg">EN</button>
     </div>
   </header>
 
-  <section id="heroSection" class="relative text-white pt-4 pb-10 px-3 bg-cover bg-center w-full" style="background-image: linear-gradient(rgba(10, 40, 58, 0.25), rgba(10, 35, 50, 0.55)), url('https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg');">
-    <div class="max-w-3xl mx-auto">
-      <div onclick="onBannerClick()" class="cursor-pointer relative w-full h-36 sm:h-48 rounded-2xl overflow-hidden shadow-xl border border-white/40 mb-3.5 bg-slate-900/30">
-        <img id="bannerImg" src="https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg" class="w-full h-full object-cover transition-opacity duration-500" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent flex items-end justify-between p-3.5">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="bg-[#D49A3A] text-white text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0">AD</span>
-            <span id="bannerTitle" class="text-white font-bold text-xs sm:text-sm truncate drop-shadow">Самарқанд — Шарқ дурдонаси</span>
-          </div>
-          <span id="bannerCounter" class="text-[10px] font-semibold bg-black/60 backdrop-blur px-2 py-0.5 rounded-full text-white shrink-0">1 / 5</span>
+  <!-- Hero + Баннер + Қидирув -->
+  <section class="relative pb-4 pt-3 px-3" style="background-image: linear-gradient(rgba(13,110,138,0.35), rgba(250,247,242,1)), url('https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg'); background-size: cover; background-position: center;">
+    <!-- 5 тали Реклама баннери -->
+    <div class="relative rounded-2xl overflow-hidden shadow-md h-40 sm:h-52 mb-3 bg-slate-900 cursor-pointer" onclick="handleBannerClick()">
+      <img id="bannerImg" src="https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg" class="w-full h-full object-cover transition-opacity duration-500" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent flex items-end justify-between p-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="bannerAdBadge" class="bg-[#D49A3A] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md">AD</span>
+          <p id="bannerTitle" class="text-white font-bold text-xs sm:text-sm truncate">Hotel.uz — Ўзбекистон бўйлаб саёҳат</p>
         </div>
-        <div id="bannerDots" class="absolute top-2.5 right-2.5 flex gap-1.5"></div>
-      </div>
-
-      <div class="bg-white/95 backdrop-blur rounded-2xl p-2 shadow-xl border border-amber-300/60 w-full">
-        <div class="flex items-center gap-1.5 w-full">
-          <div class="flex items-center flex-1 min-w-0 pl-2 gap-1.5">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 shrink-0"></i>
-            <input id="searchInput" type="text" placeholder="Номи, шаҳар ёки туман..." class="w-full min-w-0 text-slate-800 py-2 text-sm focus:outline-none bg-transparent" />
-          </div>
-          <button onclick="toggleFilterBox()" id="ui-filterBtn" class="flex items-center gap-1 bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-2 rounded-xl shrink-0">
-            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i><span>Фильтр</span>
-          </button>
-          <button onclick="loadProperties()" id="ui-btnSearch" class="bg-[#0D6E8A] text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0">Қидириш</button>
-        </div>
-
-        <div id="filterBox" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 text-slate-800 space-y-2.5 text-left">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <select id="regionFilter" onchange="onRegionChange()" class="w-full border rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
-            <select id="cityFilter" class="w-full border rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <select id="guestsFilter" class="w-full border rounded-xl px-2.5 py-2 text-xs sm:text-sm bg-slate-50">
-              <option value="">👥 Одам сони: Ҳаммаси</option>
-              <option value="2">2+ киши</option>
-              <option value="4">4+ киши</option>
-              <option value="6">6+ киши</option>
-              <option value="10">10+ киши</option>
-            </select>
-            <select id="sortFilter" class="w-full border rounded-xl px-2.5 py-2 text-xs sm:text-sm bg-slate-50">
-              <option value="default">↕️ Саралаш: Тавсия</option>
-              <option value="price_asc">Аввал арзонлари</option>
-              <option value="price_desc">Аввал қимматлари</option>
-              <option value="rating_desc">Юқори баҳоли (★)</option>
-            </select>
-          </div>
-          <div class="flex gap-2">
-            <select id="currencySelect" onchange="changeCurrency(this.value)" class="border border-amber-300 bg-amber-50 rounded-xl px-2.5 py-2 text-xs font-bold text-amber-900 shrink-0">
-              <option value="UZS">UZS (Сўм)</option>
-              <option value="USD">USD ($)</option>
-            </select>
-            <input id="priceMin" type="number" placeholder="Нархи: дан" class="w-full min-w-0 border rounded-xl px-2.5 py-2 text-sm bg-slate-50" />
-            <input id="priceMax" type="number" placeholder="гача" class="w-full min-w-0 border rounded-xl px-2.5 py-2 text-sm bg-slate-50" />
-          </div>
-          <div id="quickAmenities" class="flex flex-wrap gap-1.5"></div>
-          <div class="flex gap-2">
-            <button onclick="loadProperties(); toggleFilterBox();" id="ui-applyFilter" class="flex-1 bg-[#0D6E8A] text-white font-bold py-2 rounded-xl text-sm">✓ Қўллаш</button>
-            <button onclick="resetFilters()" id="ui-resetFilter" class="bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm">Тозалаш</button>
-          </div>
-        </div>
+        <span id="bannerCounter" class="bg-black/60 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full flex-shrink-0">1 / 5</span>
       </div>
     </div>
-  </section>
 
-  <section id="catSection" class="max-w-5xl mx-auto px-3 -mt-5 relative z-10">
-    <div id="categoryPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-2"></div>
-  </section>
-
-  <section id="historicSection" class="max-w-5xl mx-auto px-3 mt-4">
-    <h2 id="ui-historicTitle" class="font-extrabold text-sm sm:text-base text-slate-800 mb-2.5">Тарихий ва машҳур манзиллар</h2>
-    <div id="historicCards" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
-  </section>
-
-  <main class="max-w-5xl mx-auto px-3 mt-4">
-    <div class="flex items-center justify-between mb-3">
-      <h2 id="ui-listingsTitle" class="font-extrabold text-sm sm:text-base text-slate-800">Дам олиш масканлари</h2>
-      <button id="favBackBtn" onclick="showHome()" class="hidden text-xs font-bold text-[#0D6E8A] bg-white px-3 py-1.5 rounded-xl border border-amber-200 shadow-sm">← Орқага</button>
+    <!-- Қидирув қатори -->
+    <div class="bg-white rounded-2xl p-1.5 shadow-md border border-amber-200/80 flex items-center gap-1.5 max-w-full">
+      <div class="flex items-center gap-1.5 flex-1 min-w-0 pl-2">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
+        <input id="searchInput" type="text" oninput="applyFilters()" placeholder="Номи, шаҳар ёки туман..." class="w-full min-w-0 text-xs sm:text-sm outline-none bg-transparent py-1.5" />
+      </div>
+      <button onclick="openFilterModal()" class="bg-amber-100 text-amber-900 px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 flex-shrink-0">
+        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+        <span id="lblFilterBtn">Фильтр</span>
+      </button>
+      <button onclick="applyFilters()" class="bg-[#0D6E8A] text-white px-3 py-2 rounded-xl text-xs font-bold flex-shrink-0" id="lblSearchBtn">Қидириш</button>
     </div>
-    <div id="listingsGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4"></div>
-    <div id="emptyMsg" class="hidden bg-white/90 backdrop-blur rounded-2xl p-6 text-center border border-amber-200/70 shadow-sm">
-      <p class="text-slate-600 text-sm" id="ui-noResults"></p>
+  </section>
+
+  <!-- Категориялар -->
+  <section class="px-3 py-2">
+    <div id="categoryStrip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+  </section>
+
+  <!-- Тарихий ва машҳур манзиллар -->
+  <section class="px-3 py-2">
+    <h2 id="lblDestinations" class="font-bold text-sm sm:text-base text-slate-800 mb-2">Тарихий ва машҳур манзиллар</h2>
+    <div id="destinationsStrip" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+  </section>
+
+  <!-- Объектлар рўйхати -->
+  <main class="px-3 py-2">
+    <div class="flex items-center justify-between mb-2.5">
+      <h2 id="listHeading" class="font-bold text-sm sm:text-base text-slate-800">Дам олиш масканлари</h2>
+      <span id="resultsCount" class="text-xs text-slate-500 font-semibold"></span>
     </div>
+    <div id="propertiesGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
   </main>
 
-  <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-40 flex justify-around items-center py-2 text-[11px] font-semibold text-slate-500 shadow-lg">
-    <button onclick="showHome()" id="navBtnHome" class="flex flex-col items-center gap-0.5 text-[#0D6E8A]">
-      <i data-lucide="home" class="w-5 h-5"></i><span id="ui-navHome">Асосий</span>
+  <!-- Пастки 5 тали навигация (Админсиз) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 px-1 py-1.5 flex justify-around items-center text-[10px] font-semibold">
+    <button onclick="goHome()" id="navHome" class="nav-tab flex flex-col items-center gap-0.5 text-[#0D6E8A]">
+      <i data-lucide="home" class="w-5 h-5"></i>
+      <span id="lblNavHome">Асосий</span>
     </button>
-    <button onclick="showHome(); window.scrollTo({top:0, behavior:'smooth'}); document.getElementById('filterBox').classList.remove('hidden'); updateTgBack();" class="flex flex-col items-center gap-0.5">
-      <i data-lucide="search" class="w-5 h-5"></i><span id="ui-navSearch">Фильтр</span>
+    <button onclick="openFilterModal()" id="navFilter" class="nav-tab flex flex-col items-center gap-0.5 text-slate-500">
+      <i data-lucide="search" class="w-5 h-5"></i>
+      <span id="lblNavFilter">Фильтр</span>
     </button>
-    <button onclick="showFavorites()" id="navBtnFav" class="flex flex-col items-center gap-0.5">
-      <i data-lucide="heart" class="w-5 h-5"></i><span id="ui-navFav">Севимли</span>
+    <button onclick="toggleFavoritesView()" id="navFav" class="nav-tab flex flex-col items-center gap-0.5 text-slate-500">
+      <i data-lucide="heart" class="w-5 h-5"></i>
+      <span id="lblNavFav">Севимли</span>
     </button>
-    <a href="partner.html" class="flex flex-col items-center gap-0.5">
-      <i data-lucide="briefcase" class="w-5 h-5"></i><span id="ui-navPartner">Ҳамкор</span>
+    <a href="partner.html" class="nav-tab flex flex-col items-center gap-0.5 text-slate-500">
+      <i data-lucide="briefcase" class="w-5 h-5"></i>
+      <span id="lblNavPartner">Ҳамкор</span>
     </a>
+    <button onclick="openProfileModal()" id="navProfile" class="nav-tab flex flex-col items-center gap-0.5 text-slate-500">
+      <i data-lucide="user" class="w-5 h-5"></i>
+      <span id="lblNavProfile">Профил</span>
+    </button>
   </nav>
 
-  <div id="detailModal" class="fixed inset-0 bg-black/75 z-50 hidden overflow-y-auto p-3 sm:p-6">
-    <div class="bg-white max-w-2xl mx-auto rounded-2xl overflow-hidden shadow-2xl my-4">
-      <div class="flex justify-between items-center px-4 py-3 bg-[#0D6E8A] text-white">
-        <button onclick="closeModal()" class="flex items-center gap-1 text-xs font-bold bg-white/15 px-2.5 py-1 rounded-lg">← Орқага</button>
-        <h2 id="m-title" class="font-bold text-sm sm:text-base truncate mx-2"></h2>
-        <button onclick="closeModal()" class="p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <!-- Фильтр модали -->
+  <div id="filterModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-4 max-h-[88vh] overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <h3 id="lblFilterTitle" class="font-bold text-base text-[#0D6E8A]">Фильтр ва саралаш</h3>
+        <button onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold">×</button>
       </div>
-      <div class="p-4 space-y-4">
-        <div id="m-photos" class="flex gap-2 overflow-x-auto pb-2"></div>
-        <div id="m-videoBox" class="hidden">
-          <p id="ui-videoReview" class="text-xs font-bold uppercase text-[#0D6E8A] mb-1">Видео обзор (2 мин)</p>
-          <video id="m-video" controls class="w-full rounded-xl max-h-72 bg-black"></video>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 p-3 rounded-xl border border-amber-200">
-          <div>
-            <span id="m-location" class="text-xs text-slate-600 block"></span>
-            <span id="m-capacity" class="text-xs text-amber-800 font-semibold block mt-0.5"></span>
-            <span id="m-price" class="text-lg font-extrabold text-[#0D6E8A]"></span>
-          </div>
-          <a id="m-callBtn" href="#" class="flex items-center gap-1.5 bg-emerald-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm">
-            <i data-lucide="phone" class="w-4 h-4"></i><span id="m-callText">Боғланиш</span>
-          </a>
-        </div>
-        <p id="m-desc" class="text-sm text-slate-700 whitespace-pre-line"></p>
+
+      <div class="grid grid-cols-2 gap-2">
         <div>
-          <h3 id="ui-services" class="font-bold text-sm text-slate-800 mb-2">Хизмат турлари</h3>
-          <div id="m-amenities" class="flex flex-wrap gap-2"></div>
+          <label class="text-[11px] font-bold text-slate-500">Валюта</label>
+          <select id="filterCurrency" class="w-full border rounded-xl px-3 py-2 text-xs bg-white mt-1">
+            <option value="UZS">UZS (Сўм)</option>
+            <option value="USD">USD ($)</option>
+          </select>
         </div>
         <div>
-          <h3 id="ui-bookedDates" class="font-bold text-sm text-slate-800 mb-2">Банд қилинган кунлар</h3>
-          <div id="m-calendar" class="flex flex-wrap gap-1.5"></div>
+          <label class="text-[11px] font-bold text-slate-500">Саралаш</label>
+          <select id="filterSort" class="w-full border rounded-xl px-3 py-2 text-xs bg-white mt-1">
+            <option value="recommended">Тавсия</option>
+            <option value="price_asc">Аввал арзонлари</option>
+            <option value="price_desc">Аввал қимматлари</option>
+            <option value="rating_desc">Юқори баҳоли (★)</option>
+          </select>
         </div>
-        <div class="border-t pt-4">
-          <h3 id="ui-reviewsTitle" class="font-bold text-sm text-slate-800 mb-3">Меҳмонлар изоҳлари ва баҳоси</h3>
-          <div id="m-reviewsList" class="space-y-2 max-h-52 overflow-y-auto mb-3"></div>
-          <form onsubmit="submitReview(event)" class="bg-slate-50 p-3 rounded-xl space-y-2 border">
-            <p id="ui-writeReview" class="text-xs font-bold text-slate-700">Изоҳ қолдириш</p>
-            <div class="flex gap-2">
-              <input id="r-name" required type="text" placeholder="Исмингиз" class="flex-1 border rounded-lg px-3 py-1.5 text-sm" />
-              <select id="r-rating" class="border rounded-lg px-2 py-1.5 text-sm bg-white">
-                <option value="5">5 ★</option>
-                <option value="4">4 ★</option>
-                <option value="3">3 ★</option>
-                <option value="2">2 ★</option>
-                <option value="1">1 ★</option>
-              </select>
-            </div>
-            <textarea id="r-comment" required rows="2" placeholder="Таассуротларингизни ёзинг..." class="w-full border rounded-lg px-3 py-1.5 text-sm"></textarea>
-            <button id="ui-sendReview" type="submit" class="bg-[#0D6E8A] text-white text-sm font-bold px-4 py-2 rounded-lg">Юбориш</button>
-          </form>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[11px] font-bold text-slate-500">Вилоят</label>
+          <select id="filterRegion" onchange="populateFilterCities()" class="w-full border rounded-xl px-3 py-2 text-xs bg-white mt-1">
+            <option value="">Барча вилоятлар</option>
+          </select>
         </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-500">Шаҳар / Туман</label>
+          <select id="filterCity" class="w-full border rounded-xl px-3 py-2 text-xs bg-white mt-1">
+            <option value="">Барча шаҳарлар</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="text-[11px] font-bold text-slate-500">Меҳмон</label>
+          <select id="filterGuests" class="w-full border rounded-xl px-2 py-2 text-xs bg-white mt-1">
+            <option value="0">Фарқсиз</option>
+            <option value="2">2+</option>
+            <option value="4">4+</option>
+            <option value="6">6+</option>
+            <option value="10">10+</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-500">Мин. нарх</label>
+          <input id="filterMinPrice" type="number" placeholder="0" class="w-full border rounded-xl px-2.5 py-2 text-xs mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-500">Макс. нарх</label>
+          <input id="filterMaxPrice" type="number" placeholder="∞" class="w-full border rounded-xl px-2.5 py-2 text-xs mt-1" />
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[11px] font-bold text-slate-500 block mb-1.5">Қулайликлар:</label>
+        <div id="filterAmenities" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="resetFilters()" class="px-4 py-2.5 rounded-xl bg-slate-200 text-xs font-bold">Тозалаш</button>
+        <button onclick="applyFilters(); closeAllModals();" class="flex-1 py-2.5 rounded-xl bg-[#0D6E8A] text-white text-xs font-bold">Қўллаш</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Объект карточкаси модали -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 z-10 bg-white/95 backdrop-blur px-4 py-3 border-b flex items-center justify-between">
+        <h3 id="modalTitle" class="font-bold text-sm sm:text-base text-[#0D6E8A] truncate pr-2">Объект</h3>
+        <button onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold flex-shrink-0">×</button>
+      </div>
+      <div id="modalBody" class="p-4 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Профил (Рўйхатдан ўтиш / Кириш) модали -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <h3 class="font-bold text-base text-[#0D6E8A]">👤 Менинг профилим</h3>
+        <button onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold">×</button>
+      </div>
+
+      <!-- Кирмаган ҳолат -->
+      <div id="authFormsBox" class="space-y-3">
+        <div class="flex bg-slate-100 rounded-xl p-1 text-xs font-bold">
+          <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-lg bg-white shadow-sm text-[#0D6E8A]">Кириш</button>
+          <button id="tabRegBtn" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-lg text-slate-600">Рўйхатдан ўтиш</button>
+        </div>
+
+        <div id="regNameWrap" class="hidden">
+          <input id="authFullName" type="text" placeholder="Исмингиз" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <input id="authPhone" type="tel" placeholder="Телефон рақамингиз (+998901234567)" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        <input id="authPassword" type="password" placeholder="Парол" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+
+        <button id="authSubmitBtn" onclick="submitAuth()" class="w-full bg-[#0D6E8A] text-white font-bold py-3 rounded-xl text-sm">Кириш</button>
+        <p class="text-[11px] text-slate-500 text-center">Рўйхатдан ўтиб кирганингиздан сўнг объектларга баҳо қўйишингиз ва изоҳ ёзишингиз мумкин.</p>
+      </div>
+
+      <!-- Кирган ҳолат -->
+      <div id="loggedUserBox" class="hidden space-y-4 text-center py-2">
+        <div class="w-16 h-16 rounded-full bg-teal-100 text-[#0D6E8A] flex items-center justify-center mx-auto text-2xl font-bold">
+          <i data-lucide="user-check" class="w-8 h-8"></i>
+        </div>
+        <div>
+          <h4 id="userDisplayName" class="font-bold text-lg text-slate-900"></h4>
+          <p id="userDisplayPhone" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-800">
+          ✅ Сиз тизимга киргансиз. Энди барча меҳмонхона ва дачаларга баҳо қўйиб, изоҳ қолдиришингиз мумкин.
+        </div>
+        <button onclick="logoutUser()" class="w-full bg-rose-50 text-rose-700 border border-rose-200 font-bold py-2.5 rounded-xl text-sm">Профилдан чиқиш</button>
       </div>
     </div>
   </div>
 
   <script>
-    const tg = window.Telegram?.WebApp;
+    const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
       tg.BackButton.onClick(() => {
-        if (!document.getElementById('detailModal').classList.contains('hidden')) closeModal();
-        else if (!document.getElementById('filterBox').classList.contains('hidden')) toggleFilterBox();
-        else if (showingFavorites) showHome();
+        if (!document.getElementById('detailModal').classList.contains('hidden') ||
+            !document.getElementById('filterModal').classList.contains('hidden') ||
+            !document.getElementById('profileModal').classList.contains('hidden')) {
+          closeAllModals();
+        } else if (showingFavorites) {
+          goHome();
+        }
       });
     }
 
-    function updateTgBack() {
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentLang = localStorage.getItem('hoteluz_lang') || 'uz_cyr';
+    let currentCategory = 'all';
+    let showingFavorites = false;
+    let allProperties = [];
+    let allReviews = [];
+    let favorites = JSON.parse(localStorage.getItem('hoteluz_favs') || '[]');
+    let currentUser = JSON.parse(localStorage.getItem('hoteluz_user') || 'null');
+    let authMode = 'login';
+    let selectedAmenities = [];
+    let selectedDestCity = '';
+    let activeBanners = [];
+    let bannerIdx = 0;
+
+    const DESTINATIONS = [
+      { name_uz: 'Самарқанд (Регистон)', city: 'Самарқанд', img: 'https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg' },
+      { name_uz: 'Бухоро (Пои Калон)', city: 'Бухоро', img: 'https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg' },
+      { name_uz: 'Хива (Ичан Қалъа)', city: 'Хива', img: 'https://upload.wikimedia.org/wikipedia/commons/5/5b/Itchan_Kala_Khiva_World_Heritage_Site.jpg' },
+      { name_uz: 'Ислом цивилизацияси маркази', city: 'Тошкент', img: 'https://upload.wikimedia.org/wikipedia/commons/5/5e/Islom_sivilizatsiyasi_markazi.jpg' },
+      { name_uz: 'Амирсой', city: 'Бўстонлиқ', img: 'https://upload.wikimedia.org/wikipedia/commons/e/e7/%D0%90%D0%BC%D0%B8%D1%80%D1%81%D0%B0%D0%B9_%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD.jpg' },
+      { name_uz: 'Чорвоқ / Чимён', city: 'Чимён', img: 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Greater_Chimgan_Mountain.JPG' },
+      { name_uz: 'Шаҳрисабз (Оқсарой)', city: 'Шаҳрисабз', img: 'https://upload.wikimedia.org/wikipedia/commons/f/fd/Aq-Saray_Shahrisabz_2.JPG' },
+      { name_uz: 'Зомин', city: 'Зомин', img: 'https://upload.wikimedia.org/wikipedia/commons/3/31/Zaamin_National_Park%2C_Uzbekistan.jpg' },
+      { name_uz: 'Қўқон (Худоёрхон)', city: 'Қўқон', img: 'https://upload.wikimedia.org/wikipedia/commons/0/08/Khudayar_Khan_Palace%2C_Kokand%2C_Uzbekistan_%28%D0%94%D0%B2%D0%BE%D1%80%D0%B5%D1%86_%D0%A5%D1%83%D0%B4%D0%BE%D1%8F%D1%80-%D1%85%D0%B0%D0%BD%D0%B0%2C_%D0%9A%D0%BE%D0%BA%D0%B0%D0%BD%D0%B4%2C_%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD%29.jpg' },
+      { name_uz: 'Термиз (Султон Саодат)', city: 'Термиз', img: 'https://upload.wikimedia.org/wikipedia/commons/7/73/Termez_Sultan-Saodat.jpg' },
+      { name_uz: 'Нурота (Чашма)', city: 'Нурота', img: 'https://upload.wikimedia.org/wikipedia/commons/6/60/Nurota_Chashma_complex.jpg' },
+      { name_uz: 'Мўйноқ (Кемалар)', city: 'Мўйноқ', img: 'https://upload.wikimedia.org/wikipedia/commons/a/a4/Moynaq_Boats.jpg' }
+    ];
+
+    const CATEGORIES = [
+      { id: 'all', label: 'Ҳаммаси', icon: 'layout-grid' },
+      { id: 'hotel', label: 'Меҳмонхона', icon: 'building-2' },
+      { id: 'hostel', label: 'Хостел', icon: 'bed-double' },
+      { id: 'dacha', label: 'Дача', icon: 'home' },
+      { id: 'mountain', label: 'Тоғ курорти', icon: 'mountain' },
+      { id: 'sanatorium', label: 'Санаторий', icon: 'heart-pulse' },
+      { id: 'guesthouse', label: 'Меҳмон уйи', icon: 'door-open' }
+    ];
+
+    function tr(text) {
+      if (currentLang === 'uz_lat' && typeof cyrToLat === 'function') return cyrToLat(text);
+      return text;
+    }
+
+    function updateBackBtn() {
       if (!tg) return;
-      const modalOpen = !document.getElementById('detailModal').classList.contains('hidden');
-      const filterOpen = !document.getElementById('filterBox').classList.contains('hidden');
-      if (modalOpen || filterOpen || showingFavorites) tg.BackButton.show();
+      const modalOpen = !document.getElementById('detailModal').classList.contains('hidden') ||
+                        !document.getElementById('filterModal').classList.contains('hidden') ||
+                        !document.getElementById('profileModal').classList.contains('hidden');
+      if (modalOpen || showingFavorites) tg.BackButton.show();
       else tg.BackButton.hide();
     }
 
-    let currentLang = 'uz_cyr';
-    let currentCurrency = 'UZS';
-    let currentCategory = '';
-    let selectedAmenities = [];
-    let currentPropertyId = null;
-    let showingFavorites = false;
-    let allProperties = [];
-    let favorites = JSON.parse(localStorage.getItem('uzb_favs') || '[]');
-    let banners = [];
-    let bannerIdx = 0;
-
-    const HOSTEL_LABELS = { uz_cyr: 'Хостел', uz_lat: 'Xostel', ru: 'Хостел', en: 'Hostel' };
-
-    const CATS = [
-      { id: '', icon: 'layout-grid', key: 'cat_all' },
-      { id: 'hotel', icon: 'building-2', key: 'cat_hotel' },
-      { id: 'hostel', icon: 'bed-double', key: 'cat_hostel' },
-      { id: 'dacha', icon: 'home', key: 'cat_dacha' },
-      { id: 'resort', icon: 'mountain', key: 'cat_resort' },
-      { id: 'sanatorium', icon: 'trees', key: 'cat_sanatorium' },
-      { id: 'guesthouse', icon: 'landmark', key: 'cat_guesthouse' }
-    ];
-
-    const HISTORIC_PLACES = [
-      { reg: 'samarkand', city: '', img: 'https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg', uz: 'Самарқанд (Регистон)', ru: 'Самарканд (Регистан)', en: 'Samarkand (Registan)' },
-      { reg: 'bukhara', city: '', img: 'https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg', uz: 'Бухоро (Пои Калон)', ru: 'Бухара (Пои Калян)', en: 'Bukhara (Po-i-Kalyan)' },
-      { reg: 'khorezm', city: 'khiva_sh', img: 'https://upload.wikimedia.org/wikipedia/commons/5/5b/Itchan_Kala_Khiva_World_Heritage_Site.jpg', uz: 'Хива (Ичан-Қалъа)', ru: 'Хива (Ичан-Кала)', en: 'Khiva (Itchan Kala)' },
-      { reg: 'tashkent_city', city: '', img: 'https://upload.wikimedia.org/wikipedia/commons/5/5e/Islom_sivilizatsiyasi_markazi.jpg', uz: 'Ўзбекистон Ислом цивилизацияси маркази', ru: 'Центр исламской цивилизации Узбекистана', en: 'Center of Islamic Civilization of Uzbekistan' },
-      { reg: 'tashkent_reg', city: 'bostonliq', img: 'https://upload.wikimedia.org/wikipedia/commons/e/e7/%D0%90%D0%BC%D0%B8%D1%80%D1%81%D0%B0%D0%B9_%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD.jpg', uz: 'Амирсой (Тоғ курорти)', ru: 'Амирсой (Горный курорт)', en: 'Amirsoy (Ski Resort)' },
-      { reg: 'tashkent_reg', city: 'bostonliq', img: 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Greater_Chimgan_Mountain.JPG', uz: 'Чорвоқ / Чимён', ru: 'Чарвак / Чимган', en: 'Charvak / Chimgan' },
-      { reg: 'qashqadaryo', city: 'shahrisabz_sh', img: 'https://upload.wikimedia.org/wikipedia/commons/f/fd/Aq-Saray_Shahrisabz_2.JPG', uz: 'Шаҳрисабз (Оқсарой)', ru: 'Шахрисабз (Аксарай)', en: 'Shakhrisabz (Ak-Saray)' },
-      { reg: 'jizzakh', city: 'zomin', img: 'https://upload.wikimedia.org/wikipedia/commons/3/31/Zaamin_National_Park%2C_Uzbekistan.jpg', uz: 'Зомин (Миллий боғ)', ru: 'Заамин (Нац. парк)', en: 'Zaamin (National Park)' },
-      { reg: 'fergana', city: 'kokand_sh', img: 'https://upload.wikimedia.org/wikipedia/commons/0/08/Khudayar_Khan_Palace%2C_Kokand%2C_Uzbekistan_%28%D0%94%D0%B2%D0%BE%D1%80%D0%B5%D1%86_%D0%A5%D1%83%D0%B4%D0%BE%D1%8F%D1%80-%D1%85%D0%B0%D0%BD%D0%B0%2C_%D0%9A%D0%BE%D0%BA%D0%B0%D0%BD%D0%B4%2C_%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD%29.jpg', uz: 'Қўқон (Ўрда)', ru: 'Коканд (Дворец)', en: 'Kokand (Palace)' },
-      { reg: 'surxondaryo', city: 'termez_sh', img: 'https://upload.wikimedia.org/wikipedia/commons/7/73/Termez_Sultan-Saodat.jpg', uz: 'Термиз (Султон Саодат)', ru: 'Термез (Султан Саодат)', en: 'Termez (Sultan Saodat)' },
-      { reg: 'navoiy', city: 'nurota', img: 'https://upload.wikimedia.org/wikipedia/commons/6/60/Nurota_Chashma_complex.jpg', uz: 'Нурота (Чашма)', ru: 'Нурата (Чашма)', en: 'Nurata (Chashma)' },
-      { reg: 'karakalpakstan', city: 'moynoq', img: 'https://upload.wikimedia.org/wikipedia/commons/a/a4/Moynaq_Boats.jpg', uz: 'Мўйноқ (Орол)', ru: 'Муйнак (Арал)', en: 'Moynaq (Aral Sea)' }
-    ];
-
-    function renderQuickAmenities() {
-      const quickIds = ['pool', 'heated_pool', 'halal', 'family', 'mountain', 'breakfast'];
-      document.getElementById('quickAmenities').innerHTML = AMENITIES_LIST
-        .filter(a => quickIds.includes(a.id))
-        .map(a => `
-          <button type="button" onclick="toggleQuickAmenity('${a.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg border transition ${selectedAmenities.includes(a.id) ? 'bg-[#0D6E8A] text-white border-[#0D6E8A]' : 'bg-slate-50 text-slate-600 border-slate-200'}">
-            ${a.icon} ${getLocLabel(a, currentLang)}
-          </button>
-        `).join('');
-    }
-
-    function toggleQuickAmenity(id) {
-      if (selectedAmenities.includes(id)) selectedAmenities = selectedAmenities.filter(x => x !== id);
-      else selectedAmenities.push(id);
-      renderQuickAmenities();
-    }
-
-    function renderHistoricPlaces() {
-      document.getElementById('historicCards').innerHTML = HISTORIC_PLACES.map(h => `
-        <div onclick="quickRegion('${h.reg}', '${h.city}')" class="cursor-pointer shrink-0 w-40 h-24 rounded-2xl overflow-hidden relative shadow-md border border-amber-300/60">
-          <img src="${h.img}" class="w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent flex items-end p-2">
-            <span class="text-white font-bold text-[11px] leading-tight flex items-center gap-1">
-              <i data-lucide="map-pin" class="w-3 h-3 text-amber-400 shrink-0"></i>${getLocLabel(h, currentLang)}
-            </span>
-          </div>
-        </div>
-      `).join('');
-      lucide.createIcons();
-    }
-
-    function getPropText(p, field) {
-      if (currentLang === 'uz_lat') return cyrToLat(p[field + '_uz']);
-      if (currentLang === 'uz_cyr') return p[field + '_uz'];
-      return p[field + '_' + currentLang] || p[field + '_uz'];
+    function setLang(lang) {
+      currentLang = lang;
+      localStorage.setItem('hoteluz_lang', lang);
+      document.querySelectorAll('.lang-btn').forEach(b => {
+        if (b.dataset.lang === lang) {
+          b.classList.add('bg-[#0D6E8A]', 'text-white');
+        } else {
+          b.classList.remove('bg-[#0D6E8A]', 'text-white');
+        }
+      });
+      renderCategories();
+      renderDestinations();
+      applyFilters();
     }
 
     function renderCategories() {
-      const t = TRANSLATIONS[currentLang];
-      document.getElementById('categoryPills').innerHTML = CATS.map(c => {
-        const label = c.key === 'cat_hostel' ? HOSTEL_LABELS[currentLang] : t[c.key];
+      const box = document.getElementById('categoryStrip');
+      box.innerHTML = CATEGORIES.map(c => {
+        const active = currentCategory === c.id;
         return `
-          <button onclick="selectCategory('${c.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold shadow-md transition ${currentCategory === c.id ? 'bg-[#D49A3A] text-white' : 'bg-white text-slate-700 border border-slate-200/70'}">
-            <i data-lucide="${c.icon}" class="w-3.5 h-3.5"></i><span>${label}</span>
+          <button onclick="selectCategory('${c.id}')" class="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition ${active ? 'bg-[#D49A3A] text-white border-[#D49A3A]' : 'bg-white text-slate-700 border-slate-200'}">
+            <i data-lucide="${c.icon}" class="w-3.5 h-3.5"></i>
+            <span>${tr(c.label)}</span>
           </button>
         `;
       }).join('');
       lucide.createIcons();
     }
 
-    function selectCategory(cat) { currentCategory = cat; renderCategories(); loadProperties(); }
-    function toggleFilterBox() { document.getElementById('filterBox').classList.toggle('hidden'); updateTgBack(); }
-
-    function initFilters() {
-      const regSelect = document.getElementById('regionFilter');
-      regSelect.innerHTML = `<option value="">${TRANSLATIONS[currentLang].allRegions}</option>`;
-      UZB_LOCATIONS.forEach(r => { regSelect.innerHTML += `<option value="${r.id}">${getLocLabel(r, currentLang)}</option>`; });
-      onRegionChange();
+    function selectCategory(id) {
+      currentCategory = id;
+      selectedDestCity = '';
+      renderCategories();
+      applyFilters();
     }
 
-    function onRegionChange() {
-      const regId = document.getElementById('regionFilter').value;
-      const citySelect = document.getElementById('cityFilter');
-      citySelect.innerHTML = `<option value="">${TRANSLATIONS[currentLang].allCities}</option>`;
-      if (regId) {
-        const reg = UZB_LOCATIONS.find(r => r.id === regId);
-        if (reg) reg.cities.forEach(c => { citySelect.innerHTML += `<option value="${c.id}">${getLocLabel(c, currentLang)}</option>`; });
-      } else {
-        UZB_LOCATIONS.forEach(r => {
-          r.cities.forEach(c => {
-            citySelect.innerHTML += `<option value="${c.id}">${getLocLabel(c, currentLang)}</option>`;
+    function renderDestinations() {
+      const box = document.getElementById('destinationsStrip');
+      box.innerHTML = DESTINATIONS.map(d => `
+        <div onclick="filterByDestination('${d.city}')" class="relative w-40 h-24 rounded-2xl overflow-hidden flex-shrink-0 cursor-pointer shadow-sm border ${selectedDestCity === d.city ? 'ring-2 ring-[#0D6E8A]' : 'border-white'}">
+          <img src="${d.img}" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2">
+            <span class="text-white text-[11px] font-bold leading-tight">📍 ${tr(d.name_uz)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterByDestination(city) {
+      selectedDestCity = selectedDestCity === city ? '' : city;
+      renderDestinations();
+      applyFilters();
+    }
+
+    function initFilterOptions() {
+      const regSel = document.getElementById('filterRegion');
+      regSel.innerHTML = `<option value="">${tr('Барча вилоятлар')}</option>`;
+      if (typeof UZB_LOCATIONS !== 'undefined') {
+        if (Array.isArray(UZB_LOCATIONS)) {
+          UZB_LOCATIONS.forEach(r => {
+            regSel.innerHTML += `<option value="${r.id || r.name_uz}">${tr(r.name_uz || r.name || r.id)}</option>`;
           });
+        } else {
+          Object.keys(UZB_LOCATIONS).forEach(r => {
+            regSel.innerHTML += `<option value="${r}">${tr(r)}</option>`;
+          });
+        }
+      }
+      populateFilterCities();
+
+      const amBox = document.getElementById('filterAmenities');
+      amBox.innerHTML = '';
+      if (typeof AMENITIES_LIST !== 'undefined') {
+        AMENITIES_LIST.forEach(a => {
+          const id = a.id || a.key;
+          const label = tr(a.uz_cyr || a.name_uz || a.label || id);
+          amBox.innerHTML += `
+            <button type="button" onclick="toggleAmenityFilter('${id}', this)" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold bg-slate-50 text-slate-700">${label}</button>
+          `;
         });
+      }
+    }
+
+    function populateFilterCities() {
+      const reg = document.getElementById('filterRegion').value;
+      const citySel = document.getElementById('filterCity');
+      citySel.innerHTML = `<option value="">${tr('Барча шаҳарлар')}</option>`;
+      if (typeof UZB_LOCATIONS === 'undefined') return;
+
+      let list = [];
+      if (Array.isArray(UZB_LOCATIONS)) {
+        if (reg) {
+          const f = UZB_LOCATIONS.find(r => (r.id || r.name_uz) === reg);
+          list = f && f.cities ? f.cities : [];
+        } else {
+          UZB_LOCATIONS.forEach(r => { if (r.cities) list.push(...r.cities); });
+        }
+      } else {
+        if (reg) list = UZB_LOCATIONS[reg] || [];
+        else Object.values(UZB_LOCATIONS).forEach(arr => list.push(...arr));
+      }
+
+      list.forEach(c => {
+        const val = typeof c === 'string' ? c : (c.id || c.name_uz || c.name);
+        const label = typeof c === 'string' ? c : (c.name_uz || c.uz_cyr || c.name || c.id);
+        citySel.innerHTML += `<option value="${val}">${tr(label)}</option>`;
+      });
+    }
+
+    function toggleAmenityFilter(id, btn) {
+      if (selectedAmenities.includes(id)) {
+        selectedAmenities = selectedAmenities.filter(x => x !== id);
+        btn.classList.remove('bg-[#0D6E8A]', 'text-white');
+      } else {
+        selectedAmenities.push(id);
+        btn.classList.add('bg-[#0D6E8A]', 'text-white');
       }
     }
 
     function resetFilters() {
       document.getElementById('searchInput').value = '';
-      document.getElementById('regionFilter').value = '';
-      onRegionChange();
-      document.getElementById('guestsFilter').value = '';
-      document.getElementById('sortFilter').value = 'default';
-      document.getElementById('priceMin').value = '';
-      document.getElementById('priceMax').value = '';
+      document.getElementById('filterRegion').value = '';
+      populateFilterCities();
+      document.getElementById('filterGuests').value = '0';
+      document.getElementById('filterMinPrice').value = '';
+      document.getElementById('filterMaxPrice').value = '';
+      document.getElementById('filterSort').value = 'recommended';
       selectedAmenities = [];
-      currentCategory = '';
-      renderQuickAmenities();
-      renderCategories();
-      loadProperties();
-    }
-
-    function quickRegion(regId, cityId = '') {
-      showHome();
-      document.getElementById('regionFilter').value = regId;
-      onRegionChange();
-      if (cityId) document.getElementById('cityFilter').value = cityId;
-      loadProperties();
-      document.getElementById('listingsGrid').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function showHome() {
-      showingFavorites = false;
-      document.getElementById('heroSection').classList.remove('hidden');
-      document.getElementById('catSection').classList.remove('hidden');
-      document.getElementById('historicSection').classList.remove('hidden');
-      document.getElementById('favBackBtn').classList.add('hidden');
-      document.getElementById('navBtnHome').classList.add('text-[#0D6E8A]');
-      document.getElementById('navBtnFav').classList.remove('text-[#0D6E8A]');
-      document.getElementById('ui-listingsTitle').innerText = TRANSLATIONS[currentLang].listingsTitle;
-      renderProperties();
-      updateTgBack();
-    }
-
-    function showFavorites() {
-      showingFavorites = true;
-      document.getElementById('heroSection').classList.add('hidden');
-      document.getElementById('catSection').classList.add('hidden');
-      document.getElementById('historicSection').classList.add('hidden');
-      document.getElementById('favBackBtn').classList.remove('hidden');
-      document.getElementById('navBtnHome').classList.remove('text-[#0D6E8A]');
-      document.getElementById('navBtnFav').classList.add('text-[#0D6E8A]');
-      document.getElementById('ui-listingsTitle').innerText = TRANSLATIONS[currentLang].favoritesTitle;
-      renderProperties();
-      updateTgBack();
-    }
-
-    function toggleFav(e, id) {
-      e.stopPropagation();
-      if (favorites.includes(id)) favorites = favorites.filter(x => x !== id);
-      else favorites.push(id);
-      localStorage.setItem('uzb_favs', JSON.stringify(favorites));
-      renderProperties();
-    }
-
-    function changeLang(lang) {
-      currentLang = lang;
-      ['uz_lat', 'uz_cyr', 'ru', 'en'].forEach(l => {
-        document.getElementById(`btn-${l}`).className = l === lang ? 'px-2 py-1 rounded-md bg-[#0D6E8A] text-white' : 'px-2 py-1 rounded-md text-slate-600';
-      });
-      const t = TRANSLATIONS[lang];
-      document.getElementById('ui-brand').innerText = t.brand;
-      document.getElementById('searchInput').placeholder = t.searchPlaceholder;
-      document.getElementById('ui-filterBtn').innerHTML = `<i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i><span>${t.filterBtn}</span>`;
-      document.getElementById('ui-btnSearch').innerText = t.btnSearch;
-      document.getElementById('ui-applyFilter').innerText = t.applyFilter;
-      document.getElementById('ui-resetFilter').innerText = t.resetFilter;
-      document.getElementById('priceMin').placeholder = t.priceFrom;
-      document.getElementById('priceMax').placeholder = t.priceTo;
-      document.getElementById('ui-historicTitle').innerText = t.historicTitle;
-      document.getElementById('ui-listingsTitle').innerText = showingFavorites ? t.favoritesTitle : t.listingsTitle;
-      document.getElementById('ui-navHome').innerText = t.navHome;
-      document.getElementById('ui-navSearch').innerText = t.navSearch;
-      document.getElementById('ui-navFav').innerText = t.navFav;
-      document.getElementById('ui-navPartner').innerText = t.navPartner;
-      document.getElementById('ui-services').innerText = t.services;
-      document.getElementById('ui-bookedDates').innerText = t.bookedDates;
-      document.getElementById('ui-videoReview').innerText = t.videoReview;
-      document.getElementById('ui-reviewsTitle').innerText = t.reviewsTitle;
-      document.getElementById('ui-writeReview').innerText = t.writeReview;
-      document.getElementById('r-name').placeholder = t.yourName;
-      document.getElementById('r-comment').placeholder = t.yourComment;
-      document.getElementById('ui-sendReview').innerText = t.sendReview;
-      renderQuickAmenities();
-      renderCategories();
-      renderHistoricPlaces();
-      initFilters();
-      renderProperties();
-    }
-
-    function changeCurrency(curr) { currentCurrency = curr; renderProperties(); }
-    function formatPrice(uzs, usd) { return currentCurrency === 'USD' ? `$${usd}` : `${Number(uzs).toLocaleString('ru-RU')} сўм`; }
-    function getLocationName(regId, cityId) {
-      const r = UZB_LOCATIONS.find(x => x.id === regId);
-      let c = r?.cities.find(x => x.id === cityId);
-      if (!c) {
-        for (let reg of UZB_LOCATIONS) {
-          c = reg.cities.find(x => x.id === cityId);
-          if (c) break;
-        }
-      }
-      return `${getLocLabel(r, currentLang)}${c ? ', ' + getLocLabel(c, currentLang) : ''}`;
-    }
-
-    function getAvgRating(p) {
-      const ratings = p.reviews || [];
-      return ratings.length ? ratings.reduce((s, r) => s + r.rating, 0) / ratings.length : 5.0;
+      selectedDestCity = '';
+      document.querySelectorAll('#filterAmenities button').forEach(b => b.classList.remove('bg-[#0D6E8A]', 'text-white'));
+      applyFilters();
     }
 
     async function loadBanners() {
-      const monthAgo = new Date();
-      monthAgo.setDate(monthAgo.getDate() - 30);
-
-      const { data } = await db.from('banner_ads').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(5);
-      banners = (data || []).filter(b => new Date(b.created_at) >= monthAgo);
-
-      const defaults = [
-        { title: "Самарқанд — Шарқ дурдонаси", image_url: "https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg", link_url: "#" },
-        { title: "Бухоро — Қадимий шаҳар", image_url: "https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg", link_url: "#" },
-        { title: "Хива — Ичан-Қалъа", image_url: "https://upload.wikimedia.org/wikipedia/commons/5/5b/Itchan_Kala_Khiva_World_Heritage_Site.jpg", link_url: "#" },
-        { title: "Ўзбекистон бўйлаб саёҳат", image_url: "https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg", link_url: "#" },
-        { title: "Энг сара дам олиш масканлари", image_url: "https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg", link_url: "#" }
-      ];
-      while (banners.length < 5) {
-        banners.push(defaults[banners.length]);
+      const defaults = DESTINATIONS.slice(0, 5).map(d => ({
+        title: `Hotel.uz — ${d.name_uz}`,
+        image_url: d.img,
+        property_id: null,
+        external_url: null
+      }));
+      try {
+        const { data } = await sb.from('banner_ads').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(5);
+        const valid = (data || []).filter(b => !b.expires_at || new Date(b.expires_at) > new Date());
+        activeBanners = [...valid, ...defaults].slice(0, 5);
+      } catch {
+        activeBanners = defaults;
       }
-
-      renderBannerSlide();
+      showBannerSlide();
       setInterval(() => {
-        bannerIdx = (bannerIdx + 1) % 5;
-        renderBannerSlide();
-      }, 4000);
+        bannerIdx = (bannerIdx + 1) % activeBanners.length;
+        showBannerSlide();
+      }, 4500);
     }
 
-    function renderBannerSlide() {
-      const b = banners[bannerIdx];
+    function showBannerSlide() {
+      if (!activeBanners.length) return;
+      const b = activeBanners[bannerIdx];
       document.getElementById('bannerImg').src = b.image_url;
-      document.getElementById('bannerTitle').innerText = b.title || 'Hotel.uz';
-      document.getElementById('bannerCounter').innerText = `${bannerIdx + 1} / 5`;
-      document.getElementById('bannerDots').innerHTML = banners.map((_, i) =>
-        `<span class="w-2 h-2 rounded-full ${i === bannerIdx ? 'bg-[#D49A3A]' : 'bg-white/50'}"></span>`
-      ).join('');
+      document.getElementById('bannerTitle').textContent = tr(b.title || 'Hotel.uz');
+      document.getElementById('bannerCounter').textContent = `${bannerIdx + 1} / ${activeBanners.length}`;
+      const badge = document.getElementById('bannerAdBadge');
+      if (b.property_id || b.external_url) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
     }
 
-    function onBannerClick() {
-      const b = banners[bannerIdx];
-      if (!b || !b.link_url || b.link_url === '#') return;
-      if (b.link_url.startsWith('#prop:')) {
-        const propId = b.link_url.replace('#prop:', '');
-        openModal(propId);
-      } else {
-        window.open(b.link_url, '_blank');
+    function handleBannerClick() {
+      const b = activeBanners[bannerIdx];
+      if (!b) return;
+      if (b.property_id) openDetailModal(b.property_id);
+      else if (b.external_url) window.open(b.external_url, '_blank');
+    }
+
+    async function loadData() {
+      const [{ data: props }, { data: revs }] = await Promise.all([
+        sb.from('properties').select('*').eq('is_active', true),
+        sb.from('reviews').select('*').order('created_at', { ascending: false })
+      ]);
+      allProperties = props || [];
+      allReviews = revs || [];
+      applyFilters();
+      if (location.hash.startsWith('#prop:')) {
+        openDetailModal(location.hash.replace('#prop:', ''));
       }
     }
 
-    async function loadProperties() {
-      let query = db.from('properties').select('*, reviews(rating)').eq('is_active', true);
-      const reg = document.getElementById('regionFilter').value;
-      const city = document.getElementById('cityFilter').value;
-      const minP = document.getElementById('priceMin').value;
-      const maxP = document.getElementById('priceMax').value;
-      const minGuests = document.getElementById('guestsFilter').value;
-
-      if (reg) query = query.eq('region_id', reg);
-      if (city) query = query.eq('city_id', city);
-      if (currentCategory) query = query.eq('category', currentCategory);
-      if (minP) query = query.gte(currentCurrency === 'USD' ? 'price_usd' : 'price_uzs', minP);
-      if (maxP) query = query.lte(currentCurrency === 'USD' ? 'price_usd' : 'price_uzs', maxP);
-      if (minGuests) query = query.gte('max_guests', parseInt(minGuests));
-
-      const { data } = await query;
-      const search = document.getElementById('searchInput').value.trim().toLowerCase();
-
-      allProperties = (data || []).filter(p => {
-        const locStr = getLocationName(p.region_id, p.city_id).toLowerCase();
-        const textMatch = !search || (p.title_uz + cyrToLat(p.title_uz) + p.title_ru + p.title_en + locStr).toLowerCase().includes(search);
-        const amMatch = selectedAmenities.every(a => (p.amenities || []).includes(a));
-        return textMatch && amMatch;
-      });
-
-      const sortMode = document.getElementById('sortFilter').value;
-      allProperties.sort((a, b) => {
-        if (sortMode === 'price_asc') return a.price_uzs - b.price_uzs;
-        if (sortMode === 'price_desc') return b.price_uzs - a.price_uzs;
-        if (sortMode === 'rating_desc') return getAvgRating(b) - getAvgRating(a);
-        if (a.tariff_id === 'top' && b.tariff_id !== 'top') return -1;
-        if (a.tariff_id !== 'top' && b.tariff_id === 'top') return 1;
-        return new Date(b.last_boosted_at) - new Date(a.last_boosted_at);
-      });
-      renderProperties();
+    function getPropRating(id) {
+      const list = allReviews.filter(r => r.property_id === id);
+      if (!list.length) return { avg: 0, count: 0 };
+      const sum = list.reduce((a, b) => a + Number(b.rating || 0), 0);
+      return { avg: (sum / list.length).toFixed(1), count: list.length };
     }
 
-    function renderProperties() {
-      const grid = document.getElementById('listingsGrid');
-      const empty = document.getElementById('emptyMsg');
-      const t = TRANSLATIONS[currentLang];
-      const list = showingFavorites ? allProperties.filter(p => favorites.includes(p.id)) : allProperties;
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const reg = document.getElementById('filterRegion').value;
+      const city = document.getElementById('filterCity').value;
+      const guests = Number(document.getElementById('filterGuests').value) || 0;
+      const minP = Number(document.getElementById('filterMinPrice').value) || 0;
+      const maxP = Number(document.getElementById('filterMaxPrice').value) || Infinity;
+      const curr = document.getElementById('filterCurrency').value;
+      const sort = document.getElementById('filterSort').value;
 
-      if (list.length === 0) {
-        grid.innerHTML = '';
-        document.getElementById('ui-noResults').innerText = showingFavorites ? t.noFavs : t.noResults;
-        empty.classList.remove('hidden');
+      let list = allProperties.filter(p => {
+        if (showingFavorites && !favorites.includes(p.id)) return false;
+        if (currentCategory !== 'all' && p.category !== currentCategory) return false;
+        if (reg && p.region_id !== reg) return false;
+        if (city && p.city_id !== city) return false;
+        if (selectedDestCity) {
+          const hay = `${p.city_id || ''} ${p.region_id || ''} ${p.title_uz || ''}`.toLowerCase();
+          if (!hay.includes(selectedDestCity.toLowerCase())) return false;
+        }
+        if (guests > 0 && (p.max_guests || 0) < guests) return false;
+        const price = curr === 'USD' ? (p.price_usd || 0) : (p.price_uzs || 0);
+        if (price < minP || price > maxP) return false;
+        if (selectedAmenities.length) {
+          const pAms = p.amenities || [];
+          if (!selectedAmenities.every(a => pAms.includes(a))) return false;
+        }
+        if (q) {
+          const text = `${p.title_uz || ''} ${p.title_ru || ''} ${p.title_en || ''} ${p.city_id || ''} ${p.region_id || ''}`.toLowerCase();
+          if (!text.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tariffRank = { top_vip: 3, standard: 2, free: 1 };
+      list.sort((a, b) => {
+        if (sort === 'recommended') {
+          const diff = (tariffRank[b.tariff_id] || 1) - (tariffRank[a.tariff_id] || 1);
+          if (diff !== 0) return diff;
+          return new Date(b.last_boosted_at || b.created_at) - new Date(a.last_boosted_at || a.created_at);
+        }
+        const pa = curr === 'USD' ? (a.price_usd || 0) : (a.price_uzs || 0);
+        const pb = curr === 'USD' ? (b.price_usd || 0) : (b.price_uzs || 0);
+        if (sort === 'price_asc') return pa - pb;
+        if (sort === 'price_desc') return pb - pa;
+        if (sort === 'rating_desc') return getPropRating(b.id).avg - getPropRating(a.id).avg;
+        return 0;
+      });
+
+      renderProperties(list, curr);
+    }
+
+    function renderProperties(list, curr) {
+      const grid = document.getElementById('propertiesGrid');
+      document.getElementById('resultsCount').textContent = `${list.length} та`;
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border">${tr('Ҳозирча бу бўлимда масканлар йўқ.')}</div>`;
         return;
       }
-      empty.classList.add('hidden');
 
       grid.innerHTML = list.map(p => {
-        const isTop = p.tariff_id === 'top';
+        const img = (p.photos && p.photos[0]) ? p.photos[0] : 'https://placehold.co/300x200?text=Hotel.uz';
+        const title = currentLang === 'ru' ? (p.title_ru || p.title_uz) : currentLang === 'en' ? (p.title_en || p.title_uz) : tr(p.title_uz || 'Объект');
+        const priceStr = curr === 'USD'
+          ? `$${Number(p.price_usd || 0).toLocaleString()}`
+          : `${Number(p.price_uzs || 0).toLocaleString()} сўм`;
         const isFav = favorites.includes(p.id);
-        const photo = (p.photos && p.photos[0]) || 'https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg';
-        const avg = getAvgRating(p).toFixed(1);
+        const rate = getPropRating(p.id);
 
         return `
-          <div onclick="openModal('${p.id}')" class="cursor-pointer bg-white rounded-2xl overflow-hidden shadow-md border ${isTop ? 'border-[#D49A3A] ring-1 ring-[#D49A3A]' : 'border-slate-200/70'} flex flex-col">
-            <div class="relative h-32 sm:h-44 bg-slate-200">
-              <img src="${photo}" class="w-full h-full object-cover" />
-              ${isTop ? `<span class="absolute top-1.5 left-1.5 bg-[#D49A3A] text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full shadow">TOP</span>` : ''}
-              <button onclick="toggleFav(event, '${p.id}')" class="absolute top-1.5 right-1.5 bg-white/90 w-7 h-7 rounded-full flex items-center justify-center shadow">
-                <i data-lucide="heart" class="w-3.5 h-3.5 ${isFav ? 'fill-red-500 text-red-500' : 'text-slate-600'}"></i>
+          <div onclick="openDetailModal('${p.id}')" class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 flex flex-col cursor-pointer">
+            <div class="relative h-32 sm:h-40 bg-slate-100">
+              <img src="${img}" class="w-full h-full object-cover" />
+              ${p.tariff_id === 'top_vip' ? '<span class="absolute top-2 left-2 bg-[#D49A3A] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md shadow">TOP VIP</span>' : ''}
+              <button onclick="event.stopPropagation(); toggleFav('${p.id}')" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 flex items-center justify-center shadow">
+                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-slate-600'}"></i>
               </button>
-              ${p.video_url ? `<span class="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-[9px] px-1.5 py-0.5 rounded flex items-center gap-0.5"><i data-lucide="video" class="w-2.5 h-2.5"></i></span>` : ''}
             </div>
-            <div class="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between">
+            <div class="p-2.5 flex-1 flex flex-col justify-between">
               <div>
-                <h3 class="font-bold text-xs sm:text-sm text-slate-900 line-clamp-1">${getPropText(p, 'title')}</h3>
-                <p class="text-[10px] sm:text-xs text-slate-500 mt-0.5 line-clamp-1">${getLocationName(p.region_id, p.city_id)}</p>
-                <p class="text-[10px] text-slate-400 mt-0.5">👥 ${p.max_guests || 4} • 🚪 ${p.rooms || 2}</p>
+                <h3 class="font-bold text-xs sm:text-sm text-slate-900 line-clamp-2 leading-snug">${title}</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5 truncate">📍 ${tr(p.city_id || '')}</p>
               </div>
-              <div class="mt-2 pt-2 border-t flex items-center justify-between gap-1">
-                <span class="text-xs sm:text-base font-extrabold text-[#0D6E8A] truncate">${formatPrice(p.price_uzs, p.price_usd)}</span>
-                <span class="text-[10px] font-bold text-amber-600 shrink-0 flex items-center gap-0.5"><i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i>${avg}</span>
+              <div class="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between">
+                <span class="font-extrabold text-xs sm:text-sm text-[#0D6E8A]">${priceStr}</span>
+                ${rate.count > 0 ? `<span class="text-[10px] font-bold text-amber-600">★ ${rate.avg}</span>` : ''}
               </div>
             </div>
           </div>
@@ -573,78 +588,211 @@
       lucide.createIcons();
     }
 
-    async function openModal(id) {
-      let p = allProperties.find(x => x.id === id);
-      if (!p) {
-        const { data } = await db.from('properties').select('*, reviews(rating)').eq('id', id).single();
-        p = data;
+    function toggleFav(id) {
+      if (favorites.includes(id)) favorites = favorites.filter(x => x !== id);
+      else favorites.push(id);
+      localStorage.setItem('hoteluz_favs', JSON.stringify(favorites));
+      applyFilters();
+    }
+
+    function toggleFavoritesView() {
+      showingFavorites = !showingFavorites;
+      document.getElementById('listHeading').textContent = showingFavorites ? tr('Севимли масканлар') : tr('Дам олиш масканлари');
+      updateBackBtn();
+      applyFilters();
+    }
+
+    function goHome() {
+      showingFavorites = false;
+      currentCategory = 'all';
+      selectedDestCity = '';
+      document.getElementById('listHeading').textContent = tr('Дам олиш масканлари');
+      closeAllModals();
+      renderCategories();
+      renderDestinations();
+      applyFilters();
+    }
+
+    function openFilterModal() {
+      document.getElementById('filterModal').classList.remove('hidden');
+      updateBackBtn();
+    }
+
+    function openProfileModal() {
+      document.getElementById('profileModal').classList.remove('hidden');
+      renderProfileState();
+      updateBackBtn();
+    }
+
+    function closeAllModals() {
+      document.getElementById('filterModal').classList.add('hidden');
+      document.getElementById('detailModal').classList.add('hidden');
+      document.getElementById('profileModal').classList.add('hidden');
+      updateBackBtn();
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      if (mode === 'register') {
+        document.getElementById('regNameWrap').classList.remove('hidden');
+        document.getElementById('authSubmitBtn').textContent = tr('Рўйхатдан ўтиш');
+        document.getElementById('tabRegBtn').classList.add('bg-white', 'shadow-sm', 'text-[#0D6E8A]');
+        document.getElementById('tabLoginBtn').classList.remove('bg-white', 'shadow-sm', 'text-[#0D6E8A]');
+      } else {
+        document.getElementById('regNameWrap').classList.add('hidden');
+        document.getElementById('authSubmitBtn').textContent = tr('Кириш');
+        document.getElementById('tabLoginBtn').classList.add('bg-white', 'shadow-sm', 'text-[#0D6E8A]');
+        document.getElementById('tabRegBtn').classList.remove('bg-white', 'shadow-sm', 'text-[#0D6E8A]');
       }
-      if (!p) return;
-      currentPropertyId = id;
-      const t = TRANSLATIONS[currentLang];
+    }
 
-      document.getElementById('m-title').innerText = getPropText(p, 'title');
-      document.getElementById('m-location').innerText = getLocationName(p.region_id, p.city_id);
-      document.getElementById('m-capacity').innerText = `👥 ${p.max_guests || 4} киши • 🚪 ${p.rooms || 2} хона`;
-      document.getElementById('m-price').innerText = `${formatPrice(p.price_uzs, p.price_usd)} ${t.perNight}`;
-      document.getElementById('m-desc').innerText = getPropText(p, 'description') || '';
-      document.getElementById('m-callBtn').href = `tel:${p.owner_phone}`;
-      document.getElementById('m-callText').innerText = `${t.callOwner} (${p.owner_phone})`;
-      document.getElementById('m-photos').innerHTML = (p.photos || []).map(url => `<img src="${url}" class="h-44 w-64 object-cover rounded-xl shrink-0 border" />`).join('');
-
-      const vBox = document.getElementById('m-videoBox');
-      if (p.video_url) { vBox.classList.remove('hidden'); document.getElementById('m-video').src = p.video_url; }
-      else { vBox.classList.add('hidden'); document.getElementById('m-video').src = ''; }
-
-      const amIds = p.amenities || [];
-      document.getElementById('m-amenities').innerHTML = AMENITIES_LIST.filter(a => amIds.includes(a.id)).map(a => `<span class="bg-cyan-50 text-[#0D6E8A] border border-cyan-200 text-xs font-semibold px-2.5 py-1 rounded-lg">${a.icon} ${getLocLabel(a, currentLang)}</span>`).join('');
-
-      const { data: cal } = await db.from('property_calendar').select('booked_date').eq('property_id', id).order('booked_date');
-      document.getElementById('m-calendar').innerHTML = (cal && cal.length)
-        ? cal.map(c => `<span class="bg-red-100 text-red-700 text-xs font-semibold px-2 py-1 rounded-lg">${c.booked_date}</span>`).join('')
-        : `<span class="text-xs text-emerald-700 font-semibold">${t.noBookedDates}</span>`;
-
-      await loadReviews(id);
-      document.getElementById('detailModal').classList.remove('hidden');
+    function renderProfileState() {
+      if (currentUser) {
+        document.getElementById('authFormsBox').classList.add('hidden');
+        document.getElementById('loggedUserBox').classList.remove('hidden');
+        document.getElementById('userDisplayName').textContent = currentUser.full_name || 'Фойдаланувчи';
+        document.getElementById('userDisplayPhone').textContent = currentUser.phone;
+      } else {
+        document.getElementById('authFormsBox').classList.remove('hidden');
+        document.getElementById('loggedUserBox').classList.add('hidden');
+      }
       lucide.createIcons();
-      updateTgBack();
     }
 
-    function closeModal() { document.getElementById('m-video').pause(); document.getElementById('detailModal').classList.add('hidden'); updateTgBack(); }
+    async function submitAuth() {
+      const phone = document.getElementById('authPhone').value.trim().replace(/[\s\-]/g, '');
+      const password = document.getElementById('authPassword').value.trim();
+      const fullName = document.getElementById('authFullName').value.trim();
 
-    async function loadReviews(propId) {
-      const { data } = await db.from('reviews').select('*').eq('property_id', propId).order('created_at', { ascending: false });
-      document.getElementById('m-reviewsList').innerHTML = (data || []).map(r => `
-        <div class="bg-slate-50 p-2.5 rounded-xl border text-sm">
-          <div class="flex justify-between font-bold text-xs text-slate-700 mb-1">
-            <span>${r.user_name}</span><span class="text-amber-500">${'★'.repeat(r.rating)}</span>
-          </div>
-          <p class="text-slate-600 text-xs">${r.comment}</p>
+      if (!phone || !password) return alert(tr('Телефон рақам ва паролни киритинг!'));
+
+      try {
+        if (authMode === 'register') {
+          if (!fullName) return alert(tr('Исмингизни киритинг!'));
+          const { data: existing } = await sb.from('app_users').select('id').eq('phone', phone).maybeSingle();
+          if (existing) return alert(tr('Бу телефон рақами аллақачон рўйхатдан ўтган. Кириш тугмасини босинг!'));
+
+          const { data, error } = await sb.from('app_users').insert([{
+            full_name: fullName,
+            phone: phone,
+            password: password
+          }]).select().single();
+          if (error) throw error;
+          currentUser = data;
+          localStorage.setItem('hoteluz_user', JSON.stringify(currentUser));
+          alert(tr('Муваффақиятли рўйхатдан ўтдингиз!'));
+        } else {
+          const { data, error } = await sb.from('app_users').select('*').eq('phone', phone).eq('password', password).maybeSingle();
+          if (error) throw error;
+          if (!data) return alert(tr('Телефон рақам ёки парол нотўғри!'));
+          currentUser = data;
+          localStorage.setItem('hoteluz_user', JSON.stringify(currentUser));
+        }
+        renderProfileState();
+      } catch (err) {
+        alert('Хатолик: ' + err.message);
+      }
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem('hoteluz_user');
+      renderProfileState();
+    }
+
+    function openDetailModal(id) {
+      const p = allProperties.find(x => x.id === id);
+      if (!p) return;
+      const title = currentLang === 'ru' ? (p.title_ru || p.title_uz) : currentLang === 'en' ? (p.title_en || p.title_uz) : tr(p.title_uz || 'Объект');
+      const desc = currentLang === 'ru' ? (p.description_ru || p.description_uz) : currentLang === 'en' ? (p.description_en || p.description_uz) : tr(p.description_uz || '');
+
+      document.getElementById('modalTitle').textContent = title;
+      const photos = (p.photos && p.photos.length) ? p.photos : ['https://placehold.co/600x400?text=Hotel.uz'];
+      const revs = allReviews.filter(r => r.property_id === p.id);
+
+      const photosHtml = photos.map(u => `<img src="${u}" class="w-full h-56 object-cover rounded-2xl flex-shrink-0" />`).join('');
+      const videoHtml = p.video_url ? `
+        <div class="space-y-1">
+          <p class="text-xs font-bold text-slate-600">🎬 Видео тур:</p>
+          <video src="${p.video_url}" controls class="w-full rounded-2xl max-h-64 bg-black"></video>
+        </div>` : '';
+
+      const reviewFormHtml = currentUser ? `
+        <div class="bg-slate-50 rounded-2xl p-3 border space-y-2">
+          <p class="text-xs font-bold text-slate-700">✍️ Баҳо ва изоҳ қолдириш (${currentUser.full_name}):</p>
+          <select id="revRating" class="w-full border rounded-xl px-3 py-2 text-xs bg-white">
+            <option value="5">⭐⭐⭐⭐⭐ (5 - Аъло)</option>
+            <option value="4">⭐⭐⭐⭐ (4 - Яхши)</option>
+            <option value="3">⭐⭐⭐ (3 - Ўртача)</option>
+            <option value="2">⭐⭐ (2 - Қониқарсиз)</option>
+            <option value="1">⭐ (1 - Ёмон)</option>
+          </select>
+          <textarea id="revComment" rows="2" placeholder="Фикрингизни ёзинг..." class="w-full border rounded-xl px-3 py-2 text-xs bg-white"></textarea>
+          <button onclick="submitReview('${p.id}')" class="w-full bg-[#0D6E8A] text-white font-bold py-2 rounded-xl text-xs">Юбориш</button>
         </div>
-      `).join('') || '<p class="text-xs text-slate-400">Ҳозирча изоҳлар йўқ.</p>';
+      ` : `
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center space-y-2">
+          <p class="text-xs text-amber-900 font-semibold">Баҳо қўйиш ва изоҳ ёзиш учун Профил орқали рўйхатдан ўтинг ёки киринг.</p>
+          <button onclick="closeAllModals(); openProfileModal();" class="bg-[#0D6E8A] text-white text-xs font-bold px-4 py-2 rounded-xl">👤 Профилга кириш</button>
+        </div>
+      `;
+
+      document.getElementById('modalBody').innerHTML = `
+        <div class="flex gap-2 overflow-x-auto no-scrollbar">${photosHtml}</div>
+        ${videoHtml}
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-lg font-extrabold text-[#0D6E8A]">${Number(p.price_uzs || 0).toLocaleString()} сўм ${p.price_usd ? `/ $${p.price_usd}` : ''}</div>
+            <div class="text-xs text-slate-500">📍 ${tr(p.region_id || '')}, ${tr(p.city_id || '')} • 👥 ${p.max_guests || 4} меҳмон • 🛏️ ${p.rooms || 2} хона</div>
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${desc}</p>
+        ${p.owner_phone ? `<a href="tel:${p.owner_phone}" class="block w-full text-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm">📞 Қўнғироқ қилиш (${p.owner_phone})</a>` : ''}
+        <div class="border-t pt-3 space-y-3">
+          <h4 class="font-bold text-sm text-slate-800">💬 Изоҳлар (${revs.length})</h4>
+          ${reviewFormHtml}
+          <div class="space-y-2">
+            ${revs.map(r => `
+              <div class="border rounded-xl p-2.5 bg-white text-xs">
+                <div class="flex justify-between font-bold text-slate-800">
+                  <span>${r.user_name || 'Фойдаланувчи'}</span>
+                  <span class="text-amber-500">★ ${r.rating}</span>
+                </div>
+                <p class="text-slate-600 mt-1">${r.comment || ''}</p>
+              </div>
+            `).join('') || '<p class="text-xs text-slate-400">Ҳозирча изоҳлар йўқ.</p>'}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('detailModal').classList.remove('hidden');
+      updateBackBtn();
     }
 
-    async function submitReview(e) {
-      e.preventDefault();
-      await db.from('reviews').insert([{
-        property_id: currentPropertyId,
-        user_name: document.getElementById('r-name').value.trim(),
-        rating: parseInt(document.getElementById('r-rating').value),
-        comment: document.getElementById('r-comment').value.trim()
+    async function submitReview(propId) {
+      if (!currentUser) return openProfileModal();
+      const rating = Number(document.getElementById('revRating').value);
+      const comment = document.getElementById('revComment').value.trim();
+      if (!comment) return alert('Изоҳ матнини ёзинг!');
+
+      const { error } = await sb.from('reviews').insert([{
+        property_id: propId,
+        user_name: currentUser.full_name || currentUser.phone,
+        rating: rating,
+        comment: comment
       }]);
-      document.getElementById('r-name').value = '';
-      document.getElementById('r-comment').value = '';
-      await loadReviews(currentPropertyId);
-      loadProperties();
+      if (error) return alert('Хатолик: ' + error.message);
+
+      const { data: revs } = await sb.from('reviews').select('*').order('created_at', { ascending: false });
+      allReviews = revs || [];
+      openDetailModal(propId);
     }
 
-    lucide.createIcons();
-    renderQuickAmenities();
-    renderCategories();
-    renderHistoricPlaces();
-    initFilters();
+    // Ишга тушириш
+    initFilterOptions();
+    setLang(currentLang);
     loadBanners();
-    loadProperties();
+    loadData();
   </script>
 </body>
 </html>
