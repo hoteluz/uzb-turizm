@@ -4,261 +4,203 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Hotel.uz — Ҳамкор кабинети</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./config.js"></script>
   <style>
-    html, body {
-      overflow-x: hidden;
-      background-color: #FAF7F2;
-      background-image:
-        linear-gradient(rgba(250,247,242,0.88), rgba(244,239,230,0.92)),
-        url('https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg');
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0b4f63;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+    .soft-arch-bg {
+      background-image: url("https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg");
       background-size: cover;
-      background-attachment: fixed;
-      background-position: center;
-      font-family: system-ui, -apple-system, sans-serif;
+      background-position: center 35%;
+      background-repeat: no-repeat;
+    }
+    .soft-arch-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(8, 76, 97, 0.44) 0%,
+        rgba(13, 110, 138, 0.24) 48%,
+        rgba(212, 154, 58, 0.30) 100%
+      );
+    }
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-color: rgba(212, 154, 58, 0.35);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 154, 58, 0.32);
+      box-shadow: 0 8px 24px rgba(8, 35, 48, 0.14);
     }
   </style>
 </head>
-<body class="text-slate-800 pb-20">
+<body class="pb-12">
 
-  <!-- Тепа панель -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-amber-200/60 px-4 py-3 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <a href="index.html" class="w-8 h-8 rounded-xl bg-[#F4EFE6] flex items-center justify-center text-[#0D6E8A]">
-        <i data-lucide="arrow-left" class="w-4 h-4"></i>
-      </a>
+  <div class="fixed inset-0 -z-10 soft-arch-bg pointer-events-none"></div>
+
+  <header class="sticky top-0 z-30 glass-bar border-b shadow-sm">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center gap-3">
+      <a href="./index.html" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold">←</a>
       <div>
-        <h1 class="font-bold text-base text-[#0D6E8A]">Ҳамкор кабинети</h1>
-        <p class="text-[11px] text-slate-500">Меҳмонхона ва дача эгалари учун</p>
+        <h1 class="text-base font-extrabold text-slate-900">Ҳамкор кабинети</h1>
+        <p class="text-[11px] text-[#B07A22] font-medium">Меҳмонхона ва дача эгалари учун</p>
       </div>
     </div>
-    <button id="logoutBtn" onclick="logoutPartner()" class="hidden text-xs bg-rose-50 text-rose-700 px-3 py-1.5 rounded-xl font-semibold border border-rose-200">Чиқиш</button>
   </header>
 
-  <main class="max-w-xl mx-auto p-4 space-y-4">
-
-    <!-- Кириш ойнаси -->
-    <section id="partnerLoginBox" class="bg-white/95 rounded-2xl p-5 shadow-sm border border-amber-200/60 space-y-3 mt-4">
-      <div class="text-center">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0D6E8A] to-[#084C61] text-[#FBE7B2] flex items-center justify-center mx-auto mb-2 shadow-sm">
-          <i data-lucide="building-2" class="w-6 h-6"></i>
-        </div>
-        <h2 class="font-bold text-lg text-[#0D6E8A]">Шахсий кабинетга кириш</h2>
+  <main class="max-w-2xl mx-auto px-4 pt-6 space-y-4">
+    <section id="loginBox" class="glass-card rounded-2xl p-6 max-w-md mx-auto space-y-4 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#0D6E8A] border border-[#D49A3A] flex items-center justify-center text-2xl text-white shadow">🏨</div>
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Шахсий кабинетга кириш</h2>
         <p class="text-xs text-slate-500 mt-1">Админ томонидан рўйхатга олинган телефон рақамингизни киритинг</p>
       </div>
-      <input id="partnerPhoneInput" type="tel" placeholder="+998901234567" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm bg-white outline-none focus:border-[#0D6E8A]" />
-      <button onclick="loginPartner()" class="w-full bg-[#0D6E8A] hover:bg-[#084C61] text-white font-bold py-3 rounded-xl text-sm shadow-sm">Кириш</button>
+      <input id="phoneInput" type="tel" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-center font-semibold focus:outline-none focus:border-[#0D6E8A]" placeholder="+998901234567" />
+      <p id="loginErr" class="hidden text-xs font-bold text-rose-600"></p>
+      <button onclick="loginPartner()" class="w-full py-3 rounded-xl bg-[#0D6E8A] hover:bg-[#084C61] text-white text-sm font-bold shadow transition">Кириш</button>
     </section>
 
-    <!-- Кабинет контенти -->
-    <section id="partnerDashboard" class="hidden space-y-4">
-      <!-- 3 кунлик Топ VIP огоҳлантиришлари -->
-      <div id="expiryAlertsBox" class="space-y-2"></div>
-
-      <!-- Объектлар рўйхати -->
-      <div id="partnerPropsList" class="space-y-4"></div>
+    <section id="dashboardBox" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-500">Ҳамкор рақами</p>
+          <p id="partnerPhoneLabel" class="text-sm font-extrabold text-slate-900"></p>
+        </div>
+        <button onclick="logoutPartner()" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold">Чиқиш</button>
+      </div>
+      <div id="partnerProperties" class="space-y-4"></div>
     </section>
-
   </main>
 
   <script>
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      tg.BackButton.show();
-      tg.BackButton.onClick(() => {
-        window.location.href = 'index.html';
-      });
-    }
-
-    lucide.createIcons();
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    let currentPhone = localStorage.getItem('hoteluz_partner_phone') || '';
-    let tariffPrices = { free: 0, standard: 350000, top_vip: 500000 };
-
-    if (currentPhone) {
-      document.getElementById('partnerPhoneInput').value = currentPhone;
-      loadPartnerData();
+    if (window.Telegram?.WebApp) {
+      Telegram.WebApp.ready();
+      Telegram.WebApp.BackButton.show();
+      Telegram.WebApp.BackButton.onClick(() => { window.location.href = './index.html'; });
     }
 
-    function normalizePhone(p) {
-      return (p || '').replace(/[\s\-\(\)]/g, '');
+    let partnerPhone = localStorage.getItem('hoteluz_partner_phone') || '';
+    let tariffsMap = {};
+
+    async function loadTariffs() {
+      const { data } = await sb.from('tariffs').select('*');
+      (data || []).forEach(t => { tariffsMap[t.id] = t; });
     }
 
     async function loginPartner() {
-      const raw = document.getElementById('partnerPhoneInput').value.trim();
-      if (!raw) return alert('Телефон рақамини киритинг!');
-      currentPhone = normalizePhone(raw);
-      localStorage.setItem('hoteluz_partner_phone', currentPhone);
-      loadPartnerData();
+      const phone = document.getElementById('phoneInput').value.trim();
+      const err = document.getElementById('loginErr');
+      err.classList.add('hidden');
+      if (!phone) return;
+      const { data } = await sb.from('properties').select('*').eq('owner_phone', phone);
+      if (!data || !data.length) {
+        err.textContent = 'Бу рақамга бириктирилган объект топилмади.';
+        err.classList.remove('hidden');
+        return;
+      }
+      partnerPhone = phone;
+      localStorage.setItem('hoteluz_partner_phone', phone);
+      showDashboard(data);
     }
 
     function logoutPartner() {
+      partnerPhone = '';
       localStorage.removeItem('hoteluz_partner_phone');
-      currentPhone = '';
-      document.getElementById('partnerDashboard').classList.add('hidden');
-      document.getElementById('logoutBtn').classList.add('hidden');
-      document.getElementById('partnerLoginBox').classList.remove('hidden');
+      document.getElementById('dashboardBox').classList.add('hidden');
+      document.getElementById('loginBox').classList.remove('hidden');
     }
 
-    async function loadPartnerData() {
-      try {
-        const { data: tData } = await sb.from('tariffs').select('*');
-        if (tData) {
-          tData.forEach(t => { tariffPrices[t.id] = Number(t.price_uzs || 0); });
-        }
+    function daysLeft(dateStr) {
+      if (!dateStr) return 0;
+      const diff = Math.ceil((new Date(dateStr) - new Date()) / 86400000);
+      return diff > 0 ? diff : 0;
+    }
 
-        const cleanNoPlus = currentPhone.replace(/^\+/, '');
-        const { data: props, error } = await sb
-          .from('properties')
-          .select('*')
-          .or(`owner_phone.eq.${currentPhone},owner_phone.eq.+${cleanNoPlus},owner_phone.eq.${cleanNoPlus}`);
+    async function showDashboard(props) {
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('dashboardBox').classList.remove('hidden');
+      document.getElementById('partnerPhoneLabel').textContent = partnerPhone;
 
-        if (error) throw error;
+      const { data: banners } = await sb.from('banners').select('*');
+      const container = document.getElementById('partnerProperties');
 
-        if (!props || !props.length) {
-          alert('Ушбу телефон рақамига боғланган объект топилмади.');
-          return;
-        }
+      container.innerHTML = props.map(p => {
+        const left = daysLeft(p.subscription_ends_at);
+        const isTopAlert = p.tariff_id === 'top_vip' && left <= 3;
+        const linkedBanner = (banners || []).find(b => b.link === `#prop:${p.id}`);
+        const bannerLeft = linkedBanner ? daysLeft(linkedBanner.expires_at) : null;
 
-        document.getElementById('partnerLoginBox').classList.add('hidden');
-        document.getElementById('partnerDashboard').classList.remove('hidden');
-        document.getElementById('logoutBtn').classList.remove('hidden');
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            ${isTopAlert ? `
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">
+                ⚠️ Топ хизматиз муддати тугашига ${left} кун қолди, яна топга чиқаришни унутманг!
+              </div>` : ''}
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">${p.title_uz || p.title_en || 'Объект'}</h3>
+              <p class="text-xs text-slate-500">Тариф: <strong class="text-[#0D6E8A]">${p.tariff_id || 'free'}</strong> • Қолган муддат: <strong>${left} кун</strong></p>
+              ${bannerLeft !== null ? `<p class="text-xs text-[#B07A22] font-bold mt-0.5">📢 Баннер рекламаси: ${bannerLeft} кун қолди</p>` : ''}
+            </div>
 
-        const propIds = props.map(p => p.id);
-        const { data: banners } = await sb.from('banner_ads').select('*').in('property_id', propIds);
-
-        const alertsBox = document.getElementById('expiryAlertsBox');
-        alertsBox.innerHTML = '';
-        props.forEach(p => {
-          if (p.tariff_id === 'top_vip' && p.subscription_ends_at) {
-            const daysLeft = Math.ceil((new Date(p.subscription_ends_at) - new Date()) / 86400000);
-            if (daysLeft <= 3) {
-              const msg = daysLeft > 0
-                ? `Диққат! Сизнинг «${p.title_uz}» объектингиз учун Топ VIP хизмати муддати тугашига <b>${daysLeft} кун</b> қолди. Яна Топга чиқаришни унутманг!`
-                : `Диққат! Сизнинг «${p.title_uz}» объектингиз учун Топ VIP хизмати муддати тугади. Яна Топга чиқаришни унутманг!`;
-              alertsBox.innerHTML += `
-                <div class="bg-[#FFF8E7] border-2 border-[#D49A3A] rounded-2xl p-3.5 shadow-sm flex items-start gap-2.5">
-                  <i data-lucide="bell-ring" class="w-5 h-5 text-[#D49A3A] flex-shrink-0 mt-0.5"></i>
-                  <div class="text-xs text-[#5C3D06] space-y-2 flex-1">
-                    <p>${msg}</p>
-                    <button onclick="renewTariff('${p.id}', '${(p.title_uz || '').replace(/'/g, '')}', 'top_vip')" class="bg-[#D49A3A] text-white font-bold px-3 py-1.5 rounded-lg">🚀 Топ VIP ни узайтириш</button>
-                  </div>
-                </div>
-              `;
-            }
-          }
-        });
-
-        const listBox = document.getElementById('partnerPropsList');
-        const tariffLabels = { free: 'Бепул', standard: 'Стандарт', top_vip: 'Топ VIP' };
-
-        listBox.innerHTML = props.map(p => {
-          const img = (p.photos && p.photos[0]) ? p.photos[0] : 'https://placehold.co/200x120?text=Hotel.uz';
-          const daysLeft = p.subscription_ends_at
-            ? Math.max(0, Math.ceil((new Date(p.subscription_ends_at) - new Date()) / 86400000))
-            : 0;
-
-          const linkedBanners = (banners || []).filter(b => b.property_id === p.id);
-          const bannerHtml = linkedBanners.map(b => {
-            const bDays = b.expires_at ? Math.max(0, Math.ceil((new Date(b.expires_at) - new Date()) / 86400000)) : 0;
-            return `<div class="text-xs bg-[#FFF8E7] text-[#7A510B] px-3 py-1.5 rounded-xl border border-[#D49A3A]/50 mt-2">📢 Реклама баннери муддати: <b>${bDays} кун қолди</b></div>`;
-          }).join('');
-
-          return `
-            <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-amber-200/60 space-y-3">
-              <div class="flex gap-3 items-center">
-                <img src="${img}" class="w-20 h-20 rounded-xl object-cover flex-shrink-0" />
-                <div class="flex-1 min-w-0">
-                  <h3 class="font-bold text-base text-[#0D6E8A] truncate">${p.title_uz || 'Объект'}</h3>
-                  <div class="text-xs text-slate-600 mt-0.5">Тариф: <b class="text-[#7A510B]">${tariffLabels[p.tariff_id] || p.tariff_id}</b></div>
-                  <div class="text-xs text-slate-600 mt-0.5">⏳ Қолган муддат: <b>${daysLeft} кун</b></div>
-                </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-200/70">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Нарх (UZS)</label>
+                <input id="uzs-${p.id}" type="number" value="${p.price_uzs || 0}" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />
               </div>
-
-              ${bannerHtml}
-
-              <!-- Нархни янгилаш -->
-              <div class="border-t pt-3 space-y-2">
-                <p class="text-xs font-bold text-slate-700">💰 Нархларни янгилаш:</p>
-                <div class="grid grid-cols-2 gap-2">
-                  <div>
-                    <label class="text-[10px] text-slate-500">Сўмда (UZS)</label>
-                    <input id="p_uzs_${p.id}" type="number" value="${p.price_uzs || 0}" class="w-full border rounded-xl px-3 py-2 text-sm bg-white" />
-                  </div>
-                  <div>
-                    <label class="text-[10px] text-slate-500">Долларда (USD)</label>
-                    <input id="p_usd_${p.id}" type="number" value="${p.price_usd || 0}" class="w-full border rounded-xl px-3 py-2 text-sm bg-white" />
-                  </div>
-                </div>
-                <button onclick="updatePartnerPrice('${p.id}')" class="w-full bg-[#0D6E8A] hover:bg-[#084C61] text-white font-bold py-2.5 rounded-xl text-xs">💾 Нархни сақлаш</button>
-              </div>
-
-              <!-- Ойлик тариф тўлови -->
-              <div class="border-t pt-3 space-y-2">
-                <p class="text-xs font-bold text-slate-700">🚀 Тарифни фаоллаштириш / узайтириш (1 ой):</p>
-                <div class="grid grid-cols-2 gap-2">
-                  <button onclick="renewTariff('${p.id}', '${(p.title_uz || '').replace(/'/g, '')}', 'standard')" class="bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold py-2.5 rounded-xl text-xs border">
-                    Стандарт<br><span class="text-[#0D6E8A]">${tariffPrices.standard.toLocaleString()} сўм</span>
-                  </button>
-                  <button onclick="renewTariff('${p.id}', '${(p.title_uz || '').replace(/'/g, '')}', 'top_vip')" class="bg-[#FBE7B2] hover:bg-[#F6D788] text-[#5C3D06] font-bold py-2.5 rounded-xl text-xs border border-[#D49A3A]">
-                    Топ VIP 🔥<br><span class="text-[#7A510B]">${tariffPrices.top_vip.toLocaleString()} сўм</span>
-                  </button>
-                </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Нарх (USD)</label>
+                <input id="usd-${p.id}" type="number" value="${p.price_usd || 0}" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />
               </div>
             </div>
-          `;
-        }).join('');
+            <button onclick="savePrice('${p.id}')" class="w-full py-2.5 rounded-xl bg-[#0D6E8A] text-white text-xs font-bold shadow">Нархни сақлаш</button>
 
-        lucide.createIcons();
-      } catch (err) {
-        alert('Хатолик: ' + err.message);
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/70">
+              <button onclick="renewTariff('${p.id}', '${(p.title_uz || '').replace(/'/g, '')}', 'standard')" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Стандарт (1 ой)</button>
+              <button onclick="renewTariff('${p.id}', '${(p.title_uz || '').replace(/'/g, '')}', 'top_vip')" class="py-2 rounded-xl bg-gradient-to-r from-[#D49A3A] to-[#B07A22] text-white text-xs font-bold shadow">★ Топ VIP (1 ой)</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function savePrice(id) {
+      const price_uzs = Number(document.getElementById(`uzs-${id}`).value || 0);
+      const price_usd = Number(document.getElementById(`usd-${id}`).value || 0);
+      await sb.from('properties').update({ price_uzs, price_usd }).eq('id', id);
+      alert('Нарх сақланди!');
+    }
+
+    async function renewTariff(id, name, tariffId) {
+      const exp = new Date(Date.now() + 30 * 86400000).toISOString();
+      const amount = Number(tariffsMap[tariffId]?.price_uzs || (tariffId === 'top_vip' ? 500000 : 350000));
+      await sb.from('properties').update({ tariff_id: tariffId, subscription_ends_at: exp }).eq('id', id);
+      await sb.from('payments').insert([{ property_id: id, property_name: name, owner_phone: partnerPhone, tariff_id: tariffId, amount, status: 'paid', expires_at: exp }]);
+      const { data } = await sb.from('properties').select('*').eq('owner_phone', partnerPhone);
+      showDashboard(data || []);
+      alert('Тариф 1 ойга фаоллаштирилди!');
+    }
+
+    (async () => {
+      await loadTariffs();
+      if (partnerPhone) {
+        const { data } = await sb.from('properties').select('*').eq('owner_phone', partnerPhone);
+        if (data && data.length) showDashboard(data);
       }
-    }
-
-    async function updatePartnerPrice(id) {
-      const uzs = Number(document.getElementById(`p_uzs_${id}`).value) || 0;
-      const usd = Number(document.getElementById(`p_usd_${id}`).value) || 0;
-      const { error } = await sb.from('properties').update({ price_uzs: uzs, price_usd: usd }).eq('id', id);
-      if (error) return alert('Хатолик: ' + error.message);
-      alert('Нарх муваффақиятли янгиланди!');
-      loadPartnerData();
-    }
-
-    async function renewTariff(id, propName, tariffId) {
-      const amount = tariffPrices[tariffId] || (tariffId === 'top_vip' ? 500000 : 350000);
-      if (!confirm(`«${propName}» учун ${tariffId === 'top_vip' ? 'Топ VIP' : 'Стандарт'} тарифини 1 ойга (${amount.toLocaleString()} сўм) фаоллаштирасизми?`)) return;
-
-      const exp = new Date();
-      exp.setDate(exp.getDate() + 30);
-
-      const { error: uErr } = await sb.from('properties').update({
-        tariff_id: tariffId,
-        subscription_ends_at: exp.toISOString(),
-        boosts_remaining: tariffId === 'top_vip' ? 10 : 0,
-        is_active: true
-      }).eq('id', id);
-
-      if (uErr) return alert('Хатолик: ' + uErr.message);
-
-      await sb.from('payments').insert([{
-        property_id: id,
-        property_name: propName,
-        owner_phone: currentPhone,
-        tariff_id: tariffId,
-        amount: amount,
-        status: 'paid',
-        expires_at: exp.toISOString()
-      }]);
-
-      alert('Муваффақиятли фаоллаштирилди ва тўловлар жадвалига қўшилди!');
-      loadPartnerData();
-    }
+    })();
   </script>
 </body>
 </html>
