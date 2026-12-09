@@ -3,320 +3,710 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Админ Панел — Hotel.uz</title>
+  <title>Hotel.uz — Админ панел</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+  <style>
+    body { background: #F5F2EB; font-family: system-ui, -apple-system, sans-serif; }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen p-3 sm:p-6">
+<body class="text-slate-800 pb-16">
 
-  <div id="loginBox" class="max-w-sm mx-auto bg-white p-6 rounded-2xl shadow-lg mt-16">
-    <h1 class="text-xl font-bold text-[#0D6E8A] mb-4 text-center">🔐 Hotel.uz Админ Панел</h1>
-    <input id="adminPass" type="password" placeholder="Паролни киритинг..." class="w-full border rounded-xl px-3 py-2.5 mb-3" />
-    <button onclick="checkAdmin()" class="w-full bg-[#0D6E8A] text-white font-bold py-2.5 rounded-xl">Кириш</button>
-    <p class="text-xs text-slate-400 mt-3 text-center">Парол: admin2026</p>
+  <!-- Парол ойнаси -->
+  <div id="loginBox" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-lg p-6 w-full max-w-sm border border-amber-200">
+      <div class="text-center mb-5">
+        <div class="w-12 h-12 bg-teal-700 text-white rounded-xl flex items-center justify-center mx-auto mb-2 text-xl font-bold">H</div>
+        <h1 class="text-xl font-bold text-teal-800">Hotel.uz Бошқарув</h1>
+        <p class="text-xs text-slate-500 mt-1">Админ панелга кириш</p>
+      </div>
+      <input id="adminPass" type="password" placeholder="Паролни киритинг" class="w-full border rounded-xl px-4 py-3 mb-3 outline-none focus:border-teal-600" />
+      <button onclick="checkLogin()" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-semibold py-3 rounded-xl">Кириш</button>
+    </div>
   </div>
 
-  <div id="adminPanel" class="max-w-5xl mx-auto hidden space-y-6">
-    <div class="flex flex-wrap justify-between items-center bg-white p-4 rounded-2xl shadow-sm gap-2">
-      <h1 class="text-lg sm:text-xl font-extrabold text-[#0D6E8A]">⚙️ Hotel.uz Бошқарув</h1>
-      <a href="index.html" class="text-xs bg-slate-100 px-3 py-2 rounded-lg font-semibold">🏠 Иловани кўриш</a>
+  <!-- Асосий панел -->
+  <div id="adminApp" class="hidden max-w-3xl mx-auto p-3 sm:p-5 space-y-5">
+
+    <!-- Тепа панель -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 bg-teal-700 text-white rounded-xl flex items-center justify-center font-bold">H</div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg text-teal-900">Hotel.uz Бошқарув</h1>
+          <p class="text-[11px] text-slate-500">Тўлиқ назорат панели</p>
+        </div>
+      </div>
+      <a href="index.html" class="bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-xl text-xs font-semibold">🏠 Иловани кўриш</a>
     </div>
 
-    <!-- 1. ЭЪЛОН ҚЎШИШ / ТАҲРИРЛАШ -->
-    <div class="bg-white p-5 rounded-2xl shadow-sm">
-      <h2 id="formTitle" class="font-bold text-base mb-4 text-[#0D6E8A]">➕ Янги меҳмонхона / дача қўшиш</h2>
-      <form id="propForm" onsubmit="saveProperty(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-        <input type="hidden" id="editId" />
-        <input id="ownerPhone" required type="text" placeholder="Эгасининг телефони (+998901234567)" class="border rounded-xl p-2.5" />
-        <select id="category" class="border rounded-xl p-2.5 bg-white">
+    <!-- 1. Объект қўшиш / таҳрирлаш -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 id="formTitle" class="font-bold text-base text-teal-900">➕ Янги меҳмонхона / дача қўшиш</h2>
+        <span id="editBadge" class="hidden bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-lg">Таҳрирлаш режими</span>
+      </div>
+
+      <input type="hidden" id="editPropId" />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input id="ownerPhone" type="text" placeholder="Эгасининг телефони (+998901234567)" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        <select id="propCategory" class="w-full border rounded-xl px-3.5 py-2.5 text-sm bg-white">
           <option value="hotel">Меҳмонхона</option>
           <option value="hostel">Хостел</option>
-          <option value="dacha">Дача / Коттедж</option>
-          <option value="resort">Тоғ курорти</option>
+          <option value="dacha">Дача</option>
+          <option value="mountain">Тоғ курорти</option>
           <option value="sanatorium">Санаторий</option>
           <option value="guesthouse">Меҳмон уйи</option>
         </select>
-        <select id="regionId" onchange="loadCities()" class="border rounded-xl p-2.5 bg-white"></select>
-        <select id="cityId" class="border rounded-xl p-2.5 bg-white"></select>
 
-        <input id="titleUz" required type="text" placeholder="Номи (Ўзбекча)" class="border rounded-xl p-2.5" />
-        <input id="titleRu" required type="text" placeholder="Номи (Русча)" class="border rounded-xl p-2.5" />
-        <input id="titleEn" required type="text" placeholder="Номи (Инглизча)" class="border rounded-xl p-2.5 sm:col-span-2" />
+        <select id="propRegion" onchange="updateCitySelect()" class="w-full border rounded-xl px-3.5 py-2.5 text-sm bg-white"></select>
+        <select id="propCity" class="w-full border rounded-xl px-3.5 py-2.5 text-sm bg-white"></select>
+      </div>
 
-        <textarea id="descUz" rows="2" placeholder="Тавсиф (Ўзбекча)" class="border rounded-xl p-2.5"></textarea>
-        <textarea id="descRu" rows="2" placeholder="Тавсиф (Русча)" class="border rounded-xl p-2.5"></textarea>
-        <textarea id="descEn" rows="2" placeholder="Тавсиф (Инглизча)" class="border rounded-xl p-2.5 sm:col-span-2"></textarea>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <input id="titleUz" type="text" placeholder="Номи (Ўзбекча)" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        <input id="titleRu" type="text" placeholder="Номи (Русча)" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        <input id="titleEn" type="text" placeholder="Номи (Инглизча)" class="w-full border rounded-xl px-3 py-2 text-sm" />
+      </div>
 
-        <input id="priceUzs" required type="number" placeholder="Нархи (Сўмда)" class="border rounded-xl p-2.5" />
-        <input id="priceUsd" required type="number" placeholder="Нархи (Долларда)" class="border rounded-xl p-2.5" />
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <textarea id="descUz" rows="2" placeholder="Тавсиф (Ўзбекча)" class="w-full border rounded-xl px-3 py-2 text-sm"></textarea>
+        <textarea id="descRu" rows="2" placeholder="Тавсиф (Русча)" class="w-full border rounded-xl px-3 py-2 text-sm"></textarea>
+        <textarea id="descEn" rows="2" placeholder="Тавсиф (Инглизча)" class="w-full border rounded-xl px-3 py-2 text-sm"></textarea>
+      </div>
 
-        <select id="tariffId" class="border rounded-xl p-2.5 bg-white">
-          <option value="standard">Стандарт (350 000)</option>
-          <option value="top">Топ VIP (500 000 + 10 авто-кўтариш)</option>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <input id="priceUzs" type="number" placeholder="Нархи (Сўмда)" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        <input id="priceUsd" type="number" placeholder="Нархи (Долларда)" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        <input id="maxGuests" type="number" value="4" placeholder="Меҳмон сони" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        <input id="roomsCount" type="number" value="2" placeholder="Хоналар сони" class="w-full border rounded-xl px-3 py-2 text-sm" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+        <select id="propTariff" class="w-full border rounded-xl px-3.5 py-2.5 text-sm bg-white font-semibold text-teal-900">
+          <option value="free">Бепул (0 сўм)</option>
+          <option value="standard" selected>Стандарт (350 000 сўм)</option>
+          <option value="top_vip">Топ VIP (500 000 сўм + 10 авто-кўтариш)</option>
         </select>
-        <select id="isActive" class="border rounded-xl p-2.5 bg-white">
-          <option value="true">✅ Фаол</option>
-          <option value="false">⛔ Яширин</option>
+
+        <label class="flex items-center gap-2 border rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 cursor-pointer">
+          <input id="isActive" type="checkbox" checked class="w-4 h-4 accent-teal-700" />
+          <span class="font-medium">✅ Фаол (иловада кўринади)</span>
+        </label>
+      </div>
+
+      <!-- Хизмат турлари -->
+      <div class="border rounded-xl p-3 bg-slate-50">
+        <p class="text-xs font-bold text-slate-600 mb-2">Хизмат турлари:</p>
+        <div id="amenitiesBox" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+      </div>
+
+      <!-- Мавжуд расмлар (таҳрирлашда) -->
+      <div id="existingPhotosWrap" class="hidden border rounded-xl p-3 bg-amber-50/50">
+        <p class="text-xs font-bold text-slate-700 mb-2">Мавжуд расмлар (ўчириш учун × босинг):</p>
+        <div id="existingPhotosList" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Янги расмлар юклаш -->
+      <div class="border rounded-xl p-3 bg-slate-50">
+        <label class="block text-xs font-bold text-slate-700 mb-1">📷 Расмлар юклаш (қўшиш):</label>
+        <input id="photoFiles" type="file" multiple accept="image/*" class="text-xs w-full" />
+      </div>
+
+      <!-- Мавжуд видео (таҳрирлашда) -->
+      <div id="existingVideoWrap" class="hidden border rounded-xl p-3 bg-amber-50/50 flex items-center justify-between gap-2">
+        <div class="text-xs">
+          <span class="font-bold text-slate-700">🎬 Мавжуд видео:</span>
+          <a id="existingVideoLink" href="#" target="_blank" class="text-teal-700 underline ml-1">Кўриш</a>
+        </div>
+        <button type="button" onclick="removeExistingVideo()" class="bg-rose-600 text-white text-xs px-2.5 py-1 rounded-lg">Видеони ўчириш</button>
+      </div>
+
+      <!-- Янги видео юклаш -->
+      <div class="border rounded-xl p-3 bg-slate-50">
+        <label class="block text-xs font-bold text-slate-700 mb-1">🎥 Видео (2 мин гача):</label>
+        <input id="videoFile" type="file" accept="video/*" class="text-xs w-full" />
+      </div>
+
+      <div class="flex gap-2.5 pt-1">
+        <button id="saveBtn" onclick="saveProperty()" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 rounded-xl text-sm">💾 Сақлаш</button>
+        <button onclick="resetForm()" class="px-5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold py-3 rounded-xl text-sm">Тозалаш</button>
+      </div>
+    </div>
+
+    <!-- 2. Юкланган объектлар -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-bold text-base text-teal-900">🏨 Юкланган объектлар (<span id="propsCount">0</span>)</h2>
+        <button onclick="loadAdminProperties()" class="text-xs bg-slate-100 px-2.5 py-1 rounded-lg font-semibold">🔄 Янгилаш</button>
+      </div>
+      <div id="adminPropsList" class="space-y-2.5 text-sm text-slate-600">Юкланмоқда...</div>
+    </div>
+
+    <!-- 3. Тариф нархларини таҳрирлаш -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+      <h2 class="font-bold text-base text-teal-900 mb-3">💳 Тариф нархларини таҳрирлаш</h2>
+      <div id="adminTariffsList" class="space-y-2.5 text-sm">Юкланмоқда...</div>
+    </div>
+
+    <!-- 4. Тўловлар жадвали -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="font-bold text-base text-teal-900">💰 Тўловлар жадвали</h2>
+        <span id="totalRevenueBadge" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-lg">Жами: 0 сўм</span>
+      </div>
+      <div id="adminPaymentsList" class="space-y-2 text-xs">Юкланмоқда...</div>
+    </div>
+
+    <!-- 5. Рўйхатдан ўтган фойдаланувчилар -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-bold text-base text-teal-900">👥 Рўйхатдан ўтган фойдаланувчилар</h2>
+        <span id="usersCountBadge" class="bg-teal-100 text-teal-800 text-xs font-bold px-3 py-1 rounded-lg">0 та</span>
+      </div>
+      <div id="adminUsersList" class="space-y-2 text-xs">Юкланмоқда...</div>
+    </div>
+
+    <!-- 6. Реклама баннерлари -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+      <h2 class="font-bold text-base text-teal-900">📢 Реклама баннерлари (5 та 1 ойлик жой)</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <input id="bannerTitle" type="text" placeholder="Реклама сарлавҳаси" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        <select id="bannerPropLink" class="w-full border rounded-xl px-3 py-2 text-sm bg-white">
+          <option value="">-- Объект карточкасига боғлаш --</option>
         </select>
-
-        <div class="sm:col-span-2 border rounded-xl p-3 bg-slate-50">
-          <p class="font-bold text-xs mb-2">Хизмат турлари:</p>
-          <div id="amenitiesBoxes" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
-        </div>
-
-        <div class="border rounded-xl p-3 bg-slate-50">
-          <label class="block text-xs font-bold mb-1">📸 Расмлар юклаш:</label>
-          <input id="photoFiles" type="file" multiple accept="image/*" class="text-xs w-full" />
-        </div>
-        <div class="border rounded-xl p-3 bg-slate-50">
-          <label class="block text-xs font-bold mb-1">🎥 Видео (2 мин гача):</label>
-          <input id="videoFile" type="file" accept="video/*" class="text-xs w-full" />
-        </div>
-
-        <div class="sm:col-span-2 flex gap-2">
-          <button id="saveBtn" type="submit" class="flex-1 bg-[#0D6E8A] text-white font-bold py-3 rounded-xl">💾 Сақлаш</button>
-          <button type="button" onclick="resetForm()" class="bg-slate-200 px-4 rounded-xl font-semibold">Тозалаш</button>
-        </div>
-      </form>
+      </div>
+      <input id="bannerExtUrl" type="text" placeholder="Ёки ташқи ҳавола (авиачипта, ресторан...)" class="w-full border rounded-xl px-3 py-2 text-sm" />
+      <input id="bannerFile" type="file" accept="image/*" class="text-xs w-full" />
+      <button onclick="saveBanner()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-sm">➕ Баннерни сақлаш (1 ойга)</button>
+      <div id="adminBannersList" class="space-y-2 pt-2 text-xs">Юкланмоқда...</div>
     </div>
 
-    <!-- 2. ЮКЛАНГАН ОБЪЕКТЛАР -->
-    <div class="bg-white p-5 rounded-2xl shadow-sm">
-      <h2 class="font-bold text-base mb-3 text-[#0D6E8A]">🏨 Юкланган объектлар</h2>
-      <div id="adminPropList" class="space-y-2.5"></div>
+    <!-- 7. Изоҳлар назорати -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+      <h2 class="font-bold text-base text-teal-900 mb-3">💬 Изоҳлар назорати</h2>
+      <div id="adminReviewsList" class="space-y-2 text-xs">Юкланмоқда...</div>
     </div>
 
-    <!-- 3. ТАРИФ НАРХЛАРИ -->
-    <div class="bg-white p-5 rounded-2xl shadow-sm">
-      <h2 class="font-bold text-base mb-3 text-[#0D6E8A]">💳 Тариф нархларини таҳрирлаш</h2>
-      <div id="tariffList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-    </div>
-
-    <!-- 4. 5 ТА 1 ОЙЛИК РЕКЛАМА БАННЕРИ -->
-    <div class="bg-white p-5 rounded-2xl shadow-sm">
-      <h2 class="font-bold text-base mb-3 text-[#0D6E8A]">📢 Реклама баннерлари (5 та 1 ойлик жой)</h2>
-      <form onsubmit="saveBanner(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4 text-sm">
-        <input type="hidden" id="editBannerId" />
-        <input id="adTitle" required type="text" placeholder="Реклама сарлавҳаси" class="border rounded-xl px-3 py-2" />
-        <select id="adPropSelect" class="border rounded-xl px-3 py-2 bg-white">
-          <option value="">-- Объект карточкасига боғлаш (ихтиёрий) --</option>
-        </select>
-        <input id="adLink" type="text" placeholder="Ёки ташқи ҳавола (авиачипта, ресторан...)" class="border rounded-xl px-3 py-2" />
-        <input id="adImage" type="file" accept="image/*" class="text-xs border rounded-xl p-2 bg-slate-50" />
-        <button type="submit" class="sm:col-span-2 bg-amber-600 text-white font-bold py-2.5 rounded-xl">💾 Баннерни сақлаш (1 ойга)</button>
-      </form>
-      <div id="adminBannerList" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-    </div>
   </div>
 
   <script>
-    const ADMIN_PASSWORD = "admin2026";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let existingPhotos = [];
+    let existingVideoUrl = null;
+    let allPropertiesCache = [];
 
-    function checkAdmin() {
-      if (document.getElementById('adminPass').value === ADMIN_PASSWORD) {
+    function checkLogin() {
+      const p = document.getElementById('adminPass').value.trim();
+      if (p === 'admin2026') {
         document.getElementById('loginBox').classList.add('hidden');
-        document.getElementById('adminPanel').classList.remove('hidden');
+        document.getElementById('adminApp').classList.remove('hidden');
         initAdmin();
-      } else alert("Парол нотўғри!");
+      } else {
+        alert('Парол нотўғри!');
+      }
     }
 
     function initAdmin() {
-      document.getElementById('regionId').innerHTML = UZB_LOCATIONS.map(r => `<option value="${r.id}">${r.uz}</option>`).join('');
-      loadCities();
-      document.getElementById('amenitiesBoxes').innerHTML = AMENITIES_LIST.map(a => `
-        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="am" value="${a.id}" /> ${a.icon} ${a.uz}</label>
-      `).join('');
+      initLocations();
+      initAmenities();
       loadAdminProperties();
-      loadTariffs();
+      loadAdminTariffs();
+      loadAdminPayments();
+      loadAdminUsers();
       loadAdminBanners();
+      loadAdminReviews();
     }
 
-    function loadCities() {
-      const rId = document.getElementById('regionId').value;
-      const r = UZB_LOCATIONS.find(x => x.id === rId);
-      document.getElementById('cityId').innerHTML = (r?.cities || []).map(c => `<option value="${c.id}">${c.uz}</option>`).join('');
+    function initLocations() {
+      const regSel = document.getElementById('propRegion');
+      regSel.innerHTML = '';
+      if (typeof UZB_LOCATIONS === 'undefined') return;
+      if (Array.isArray(UZB_LOCATIONS)) {
+        UZB_LOCATIONS.forEach(r => {
+          const opt = document.createElement('option');
+          opt.value = r.id || r.name_uz || r.name;
+          opt.textContent = r.name_uz || r.uz_cyr || r.name || r.id;
+          regSel.appendChild(opt);
+        });
+      } else {
+        Object.keys(UZB_LOCATIONS).forEach(r => {
+          const opt = document.createElement('option');
+          opt.value = r;
+          opt.textContent = r;
+          regSel.appendChild(opt);
+        });
+      }
+      updateCitySelect();
+    }
+
+    function updateCitySelect() {
+      const regVal = document.getElementById('propRegion').value;
+      const citySel = document.getElementById('propCity');
+      citySel.innerHTML = '';
+      if (typeof UZB_LOCATIONS === 'undefined') return;
+
+      let cities = [];
+      if (Array.isArray(UZB_LOCATIONS)) {
+        const found = UZB_LOCATIONS.find(r => (r.id || r.name_uz || r.name) === regVal);
+        cities = found && found.cities ? found.cities : [];
+      } else {
+        cities = UZB_LOCATIONS[regVal] || [];
+      }
+
+      cities.forEach(c => {
+        const val = typeof c === 'string' ? c : (c.id || c.name_uz || c.uz_cyr || c.name);
+        const label = typeof c === 'string' ? c : (c.name_uz || c.uz_cyr || c.uz || c.name || c.id);
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = label;
+        citySel.appendChild(opt);
+      });
+    }
+
+    function initAmenities() {
+      const box = document.getElementById('amenitiesBox');
+      box.innerHTML = '';
+      if (typeof AMENITIES_LIST !== 'undefined') {
+        AMENITIES_LIST.forEach(a => {
+          const id = a.id || a.key;
+          const label = a.uz_cyr || a.name_uz || a.label || a.name || id;
+          box.innerHTML += `
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" class="amenity-cb w-4 h-4 accent-teal-700" value="${id}" />
+              <span>${label}</span>
+            </label>
+          `;
+        });
+      }
     }
 
     async function uploadFile(file, folder) {
-      const fileName = `${folder}/${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
-      const { error } = await db.storage.from('media').upload(fileName, file);
-      if (error) { alert("Файл юклашда хато: " + error.message); return null; }
-      const { data } = db.storage.from('media').getPublicUrl(fileName);
+      const ext = file.name.split('.').pop();
+      const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2,7)}.${ext}`;
+      const { error } = await sb.storage.from('media').upload(path, file);
+      if (error) throw error;
+      const { data } = sb.storage.from('media').getPublicUrl(path);
       return data.publicUrl;
     }
 
-    async function saveProperty(e) {
-      e.preventDefault();
-      const btn = document.getElementById('saveBtn');
-      btn.disabled = true; btn.innerText = "⏳ Юкланмоқда...";
-
-      const editId = document.getElementById('editId').value;
-      const amenities = Array.from(document.querySelectorAll('input[name="am"]:checked')).map(c => c.value);
-
-      let photos = [];
-      for (let f of document.getElementById('photoFiles').files) {
-        const url = await uploadFile(f, 'photos');
-        if (url) photos.push(url);
+    function renderExistingPhotos() {
+      const wrap = document.getElementById('existingPhotosWrap');
+      const list = document.getElementById('existingPhotosList');
+      if (!existingPhotos.length) {
+        wrap.classList.add('hidden');
+        list.innerHTML = '';
+        return;
       }
-      const vFile = document.getElementById('videoFile').files[0];
-      let video_url = vFile ? await uploadFile(vFile, 'videos') : null;
-
-      const tariff_id = document.getElementById('tariffId').value;
-      const payload = {
-        owner_phone: document.getElementById('ownerPhone').value.trim(),
-        category: document.getElementById('category').value,
-        region_id: document.getElementById('regionId').value,
-        city_id: document.getElementById('cityId').value,
-        title_uz: document.getElementById('titleUz').value,
-        title_ru: document.getElementById('titleRu').value,
-        title_en: document.getElementById('titleEn').value,
-        description_uz: document.getElementById('descUz').value,
-        description_ru: document.getElementById('descRu').value,
-        description_en: document.getElementById('descEn').value,
-        price_uzs: parseInt(document.getElementById('priceUzs').value),
-        price_usd: parseInt(document.getElementById('priceUsd').value),
-        tariff_id,
-        boosts_remaining: tariff_id === 'top' ? 10 : 0,
-        is_active: document.getElementById('isActive').value === 'true',
-        amenities
-      };
-      if (photos.length > 0) payload.photos = photos;
-      if (video_url) payload.video_url = video_url;
-
-      if (editId) await db.from('properties').update(payload).eq('id', editId);
-      else await db.from('properties').insert([payload]);
-
-      btn.disabled = false; btn.innerText = "💾 Сақлаш";
-      resetForm();
-      loadAdminProperties();
-      alert("Муваффақиятли сақланди!");
-    }
-
-    async function loadAdminProperties() {
-      const { data } = await db.from('properties').select('*').order('created_at', { ascending: false });
-      window._props = data || [];
-      document.getElementById('adPropSelect').innerHTML = `<option value="">-- Объект карточкасига боғлаш --</option>` +
-        window._props.map(p => `<option value="#prop:${p.id}">${p.title_uz}</option>`).join('');
-
-      document.getElementById('adminPropList').innerHTML = window._props.map(p => `
-        <div class="flex flex-wrap items-center justify-between gap-2 border p-3 rounded-xl text-sm">
-          <div>
-            <span class="font-bold">${p.title_uz}</span>
-            <span class="text-xs px-2 py-0.5 rounded bg-slate-100 ml-1">${p.tariff_id.toUpperCase()}</span>
-            <span class="text-xs ${p.is_active ? 'text-emerald-600' : 'text-red-500'} ml-1">${p.is_active ? '● Фаол' : '● Ўчирилган'}</span>
-            <p class="text-xs text-slate-500">Эгаси: ${p.owner_phone} • ${Number(p.price_uzs).toLocaleString()} сўм</p>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="editProperty('${p.id}')" class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-lg text-xs font-bold">✏️ Таҳрир</button>
-            <button onclick="deleteProperty('${p.id}')" class="bg-red-100 text-red-700 px-3 py-1.5 rounded-lg text-xs font-bold">🗑️ Ўчириш</button>
-          </div>
+      wrap.classList.remove('hidden');
+      list.innerHTML = existingPhotos.map((url, idx) => `
+        <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-slate-300">
+          <img src="${url}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removeExistingPhoto(${idx})" class="absolute top-0.5 right-0.5 bg-rose-600 text-white w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center">×</button>
         </div>
       `).join('');
     }
 
-    function editProperty(id) {
-      const p = window._props.find(x => x.id === id);
-      if (!p) return;
-      document.getElementById('editId').value = p.id;
-      document.getElementById('formTitle').innerText = "✏️ Таҳрирлаш: " + p.title_uz;
-      document.getElementById('ownerPhone').value = p.owner_phone;
-      document.getElementById('category').value = p.category;
-      document.getElementById('regionId').value = p.region_id;
-      loadCities();
-      document.getElementById('cityId').value = p.city_id;
-      document.getElementById('titleUz').value = p.title_uz;
-      document.getElementById('titleRu').value = p.title_ru;
-      document.getElementById('titleEn').value = p.title_en;
-      document.getElementById('descUz').value = p.description_uz || '';
-      document.getElementById('descRu').value = p.description_ru || '';
-      document.getElementById('descEn').value = p.description_en || '';
-      document.getElementById('priceUzs').value = p.price_uzs;
-      document.getElementById('priceUsd').value = p.price_usd;
-      document.getElementById('tariffId').value = p.tariff_id;
-      document.getElementById('isActive').value = String(p.is_active);
-      document.querySelectorAll('input[name="am"]').forEach(c => { c.checked = (p.amenities || []).includes(c.value); });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    function removeExistingPhoto(idx) {
+      existingPhotos.splice(idx, 1);
+      renderExistingPhotos();
     }
 
-    async function deleteProperty(id) {
-      if (!confirm("Ростдан ҳам ўчирмоқчимисиз?")) return;
-      await db.from('properties').delete().eq('id', id);
-      loadAdminProperties();
+    function renderExistingVideo() {
+      const wrap = document.getElementById('existingVideoWrap');
+      const link = document.getElementById('existingVideoLink');
+      if (existingVideoUrl) {
+        wrap.classList.remove('hidden');
+        link.href = existingVideoUrl;
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function removeExistingVideo() {
+      existingVideoUrl = null;
+      renderExistingVideo();
+    }
+
+    async function saveProperty() {
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Сақланмоқда...';
+      try {
+        const editId = document.getElementById('editPropId').value;
+        const photoInput = document.getElementById('photoFiles');
+        const videoInput = document.getElementById('videoFile');
+
+        let finalPhotos = [...existingPhotos];
+        for (const f of photoInput.files) {
+          const url = await uploadFile(f, 'photos');
+          finalPhotos.push(url);
+        }
+
+        let finalVideo = existingVideoUrl;
+        if (videoInput.files.length > 0) {
+          finalVideo = await uploadFile(videoInput.files[0], 'videos');
+        }
+
+        const amenities = Array.from(document.querySelectorAll('.amenity-cb:checked')).map(c => c.value);
+        const tariffId = document.getElementById('propTariff').value;
+
+        const payload = {
+          owner_phone: document.getElementById('ownerPhone').value.trim(),
+          category: document.getElementById('propCategory').value,
+          region_id: document.getElementById('propRegion').value,
+          city_id: document.getElementById('propCity').value,
+          title_uz: document.getElementById('titleUz').value.trim(),
+          title_ru: document.getElementById('titleRu').value.trim(),
+          title_en: document.getElementById('titleEn').value.trim(),
+          description_uz: document.getElementById('descUz').value.trim(),
+          description_ru: document.getElementById('descRu').value.trim(),
+          description_en: document.getElementById('descEn').value.trim(),
+          price_uzs: Number(document.getElementById('priceUzs').value) || 0,
+          price_usd: Number(document.getElementById('priceUsd').value) || 0,
+          max_guests: Number(document.getElementById('maxGuests').value) || 4,
+          rooms: Number(document.getElementById('roomsCount').value) || 2,
+          tariff_id: tariffId,
+          is_active: document.getElementById('isActive').checked,
+          amenities: amenities,
+          photos: finalPhotos,
+          video_url: finalVideo
+        };
+
+        if (!editId) {
+          const exp = new Date();
+          exp.setDate(exp.getDate() + 30);
+          payload.subscription_ends_at = exp.toISOString();
+          payload.boosts_remaining = tariffId === 'top_vip' ? 10 : 0;
+        }
+
+        let res;
+        if (editId) {
+          res = await sb.from('properties').update(payload).eq('id', editId);
+        } else {
+          res = await sb.from('properties').insert([payload]);
+        }
+        if (res.error) throw res.error;
+
+        alert('Муваффақиятли сақланди!');
+        resetForm();
+        loadAdminProperties();
+      } catch (err) {
+        alert('Хатолик: ' + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Сақлаш';
+      }
     }
 
     function resetForm() {
-      document.getElementById('propForm').reset();
-      document.getElementById('editId').value = '';
-      document.getElementById('formTitle').innerText = "➕ Янги меҳмонхона / дача қўшиш";
+      document.getElementById('editPropId').value = '';
+      document.getElementById('formTitle').textContent = '➕ Янги меҳмонхона / дача қўшиш';
+      document.getElementById('editBadge').classList.add('hidden');
+      ['ownerPhone','titleUz','titleRu','titleEn','descUz','descRu','descEn','priceUzs','priceUsd'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('maxGuests').value = 4;
+      document.getElementById('roomsCount').value = 2;
+      document.getElementById('propTariff').value = 'standard';
+      document.getElementById('isActive').checked = true;
+      document.getElementById('photoFiles').value = '';
+      document.getElementById('videoFile').value = '';
+      document.querySelectorAll('.amenity-cb').forEach(c => c.checked = false);
+      existingPhotos = [];
+      existingVideoUrl = null;
+      renderExistingPhotos();
+      renderExistingVideo();
     }
 
-    async function loadTariffs() {
-      const { data } = await db.from('tariffs').select('*');
-      document.getElementById('tariffList').innerHTML = (data || []).map(t => `
-        <div class="border p-3 rounded-xl flex items-center justify-between gap-2">
-          <div>
-            <p class="font-bold text-sm">${t.name_uz}</p>
-            <input id="tp-${t.id}" type="number" value="${t.price_uzs}" class="border rounded-lg px-2 py-1 text-sm mt-1 w-36" />
+    function editProperty(id) {
+      const p = allPropertiesCache.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('editPropId').value = p.id;
+      document.getElementById('formTitle').textContent = '✏️ Объектни таҳрирлаш';
+      document.getElementById('editBadge').classList.remove('hidden');
+
+      document.getElementById('ownerPhone').value = p.owner_phone || '';
+      document.getElementById('propCategory').value = p.category || 'hotel';
+      document.getElementById('propRegion').value = p.region_id || '';
+      updateCitySelect();
+      document.getElementById('propCity').value = p.city_id || '';
+      document.getElementById('titleUz').value = p.title_uz || '';
+      document.getElementById('titleRu').value = p.title_ru || '';
+      document.getElementById('titleEn').value = p.title_en || '';
+      document.getElementById('descUz').value = p.description_uz || '';
+      document.getElementById('descRu').value = p.description_ru || '';
+      document.getElementById('descEn').value = p.description_en || '';
+      document.getElementById('priceUzs').value = p.price_uzs || 0;
+      document.getElementById('priceUsd').value = p.price_usd || 0;
+      document.getElementById('maxGuests').value = p.max_guests || 4;
+      document.getElementById('roomsCount').value = p.rooms || 2;
+      document.getElementById('propTariff').value = p.tariff_id || 'standard';
+      document.getElementById('isActive').checked = p.is_active !== false;
+
+      const ams = p.amenities || [];
+      document.querySelectorAll('.amenity-cb').forEach(c => {
+        c.checked = ams.includes(c.value);
+      });
+
+      existingPhotos = Array.isArray(p.photos) ? [...p.photos] : [];
+      existingVideoUrl = p.video_url || null;
+      renderExistingPhotos();
+      renderExistingVideo();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function togglePropertyActive(id, current) {
+      const { error } = await sb.from('properties').update({ is_active: !current }).eq('id', id);
+      if (error) return alert('Хатолик: ' + error.message);
+      loadAdminProperties();
+    }
+
+    async function deleteProperty(id) {
+      if (!confirm('Ушбу объектни бутунлай ўчирмоқчимисиз?')) return;
+      const { error } = await sb.from('properties').delete().eq('id', id);
+      if (error) return alert('Хатолик: ' + error.message);
+      loadAdminProperties();
+    }
+
+    async function loadAdminProperties() {
+      const box = document.getElementById('adminPropsList');
+      try {
+        const { data, error } = await sb.from('properties').select('*').order('created_at', { ascending: false });
+        if (error) throw error;
+        allPropertiesCache = data || [];
+        document.getElementById('propsCount').textContent = allPropertiesCache.length;
+
+        const bannerSel = document.getElementById('bannerPropLink');
+        bannerSel.innerHTML = '<option value="">-- Объект карточкасига боғлаш --</option>';
+        allPropertiesCache.forEach(p => {
+          bannerSel.innerHTML += `<option value="${p.id}">${p.title_uz || 'Номсиз'} (${p.city_id || ''})</option>`;
+        });
+
+        if (!allPropertiesCache.length) {
+          box.innerHTML = '<p class="text-slate-400 text-xs">Ҳозирча объектлар йўқ.</p>';
+          return;
+        }
+
+        const tariffNames = { free: 'Бепул', standard: 'Стандарт', top_vip: 'Топ VIP' };
+        box.innerHTML = allPropertiesCache.map(p => {
+          const img = (p.photos && p.photos[0]) ? p.photos[0] : 'https://placehold.co/100x100?text=No+Img';
+          let expBadge = '';
+          if (p.tariff_id === 'top_vip' && p.subscription_ends_at) {
+            const days = Math.ceil((new Date(p.subscription_ends_at) - new Date()) / 86400000);
+            if (days <= 3 && days > 0) {
+              expBadge = `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px] font-bold">⚠️ Топ тугашига ${days} кун қолди</span>`;
+            }
+          }
+          return `
+            <div class="border rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${p.is_active ? 'bg-white' : 'bg-slate-100 opacity-75'}">
+              <div class="flex items-center gap-2.5">
+                <img src="${img}" class="w-14 h-14 rounded-lg object-cover flex-shrink-0" />
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">${p.title_uz || 'Номсиз'}</div>
+                  <div class="text-xs text-slate-500">${p.city_id || ''}, ${p.region_id || ''} • ${Number(p.price_uzs || 0).toLocaleString()} сўм</div>
+                  <div class="flex flex-wrap gap-1.5 mt-1">
+                    <span class="bg-teal-50 text-teal-800 px-2 py-0.5 rounded text-[10px] font-bold">${tariffNames[p.tariff_id] || p.tariff_id}</span>
+                    <span class="text-[10px] text-slate-500">${p.owner_phone || ''}</span>
+                    ${expBadge}
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="editProperty('${p.id}')" class="bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold">✏️ Таҳрирлаш</button>
+                <button onclick="togglePropertyActive('${p.id}', ${p.is_active})" class="bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold">${p.is_active ? '👁️ Яшириш' : '✅ Кўрсатиш'}</button>
+                <button onclick="deleteProperty('${p.id}')" class="bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold">🗑️ Ўчириш</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = `<p class="text-rose-600 text-xs">Хатолик: ${err.message}</p>`;
+      }
+    }
+
+    async function loadAdminTariffs() {
+      const box = document.getElementById('adminTariffsList');
+      try {
+        const { data, error } = await sb.from('tariffs').select('*').order('price_uzs', { ascending: true });
+        if (error) throw error;
+        if (!data || !data.length) {
+          box.innerHTML = '<p class="text-xs text-slate-400">Тарифлар топилмади.</p>';
+          return;
+        }
+        box.innerHTML = data.map(t => `
+          <div class="flex flex-wrap items-center justify-between gap-2 border rounded-xl p-2.5 bg-slate-50">
+            <div>
+              <div class="font-bold text-slate-800 text-sm">${t.name_uz || t.id}</div>
+              <div class="text-[11px] text-slate-500">Код: ${t.id}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="tariff_price_${t.id}" type="number" value="${t.price_uzs || 0}" class="w-32 border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+              <button onclick="updateTariff('${t.id}')" class="bg-teal-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Сақлаш</button>
+            </div>
           </div>
-          <button onclick="updateTariff('${t.id}')" class="bg-[#0D6E8A] text-white text-xs font-bold px-3 py-2 rounded-lg">Сақлаш</button>
-        </div>
-      `).join('');
+        `).join('');
+      } catch (err) {
+        box.innerHTML = `<p class="text-rose-600 text-xs">Хатолик: ${err.message}</p>`;
+      }
     }
 
     async function updateTariff(id) {
-      await db.from('tariffs').update({ price_uzs: parseInt(document.getElementById(`tp-${id}`).value) }).eq('id', id);
-      alert("Тариф нархи янгиланди!");
+      const val = Number(document.getElementById(`tariff_price_${id}`).value) || 0;
+      const { error } = await sb.from('tariffs').update({ price_uzs: val }).eq('id', id);
+      if (error) return alert('Хатолик: ' + error.message);
+      alert('Тариф нархи янгиланди!');
+      loadAdminTariffs();
     }
 
-    async function saveBanner(e) {
-      e.preventDefault();
-      const editId = document.getElementById('editBannerId').value;
-      const file = document.getElementById('adImage').files[0];
-      let image_url = file ? await uploadFile(file, 'banners') : null;
-      if (!editId && !image_url) return alert("Расм танланг!");
+    async function loadAdminPayments() {
+      const box = document.getElementById('adminPaymentsList');
+      try {
+        const { data, error } = await sb.from('payments').select('*').order('created_at', { ascending: false });
+        if (error) throw error;
+        const rows = data || [];
+        const total = rows.filter(r => r.status === 'paid').reduce((s, r) => s + Number(r.amount || 0), 0);
+        document.getElementById('totalRevenueBadge').textContent = `Жами: ${total.toLocaleString()} сўм`;
 
-      const link_url = document.getElementById('adPropSelect').value || document.getElementById('adLink').value || '#';
-      const payload = { title: document.getElementById('adTitle').value, link_url, created_at: new Date().toISOString() };
-      if (image_url) payload.image_url = image_url;
+        if (!rows.length) {
+          box.innerHTML = '<p class="text-slate-400">Ҳозирча тўловлар йўқ.</p>';
+          return;
+        }
+        box.innerHTML = rows.map(r => `
+          <div class="border rounded-xl p-2.5 flex items-center justify-between gap-2 bg-slate-50">
+            <div>
+              <div class="font-bold text-slate-800">${r.property_name || 'Объект'} — ${Number(r.amount || 0).toLocaleString()} сўм</div>
+              <div class="text-slate-500">${r.owner_phone} • Тариф: ${r.tariff_id} • ${new Date(r.created_at).toLocaleDateString()}</div>
+            </div>
+            <span class="px-2 py-1 rounded-lg font-bold ${r.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+              ${r.status === 'paid' ? 'Тўланган' : 'Кутилмоқда'}
+            </span>
+          </div>
+        `).join('');
+      } catch (err) {
+        box.innerHTML = `<p class="text-rose-600">Хатолик: ${err.message}</p>`;
+      }
+    }
 
-      if (editId) await db.from('banner_ads').update(payload).eq('id', editId);
-      else await db.from('banner_ads').insert([payload]);
+    async function loadAdminUsers() {
+      const box = document.getElementById('adminUsersList');
+      try {
+        const { data, error } = await sb.from('app_users').select('*').order('created_at', { ascending: false });
+        if (error) throw error;
+        const users = data || [];
+        document.getElementById('usersCountBadge').textContent = `${users.length} та`;
+        if (!users.length) {
+          box.innerHTML = '<p class="text-slate-400">Ҳозирча рўйхатдан ўтганлар йўқ.</p>';
+          return;
+        }
+        box.innerHTML = users.map(u => `
+          <div class="border rounded-xl p-2 flex items-center justify-between bg-slate-50">
+            <div>
+              <span class="font-bold text-slate-800">${u.full_name || 'Фойдаланувчи'}</span>
+              <span class="text-slate-500 ml-2">${u.phone}</span>
+            </div>
+            <span class="text-slate-400">${new Date(u.created_at).toLocaleDateString()}</span>
+          </div>
+        `).join('');
+      } catch (err) {
+        box.innerHTML = `<p class="text-rose-600">Хатолик: ${err.message}</p>`;
+      }
+    }
 
-      document.getElementById('editBannerId').value = '';
-      e.target.reset();
+    async function saveBanner() {
+      try {
+        const file = document.getElementById('bannerFile').files[0];
+        if (!file) return alert('Баннер расмини танланг!');
+        const imgUrl = await uploadFile(file, 'banners');
+        const exp = new Date();
+        exp.setDate(exp.getDate() + 30);
+
+        const { error } = await sb.from('banner_ads').insert([{
+          title: document.getElementById('bannerTitle').value.trim(),
+          property_id: document.getElementById('bannerPropLink').value || null,
+          external_url: document.getElementById('bannerExtUrl').value.trim() || null,
+          image_url: imgUrl,
+          expires_at: exp.toISOString(),
+          is_active: true
+        }]);
+        if (error) throw error;
+        alert('Баннер сақланди!');
+        document.getElementById('bannerTitle').value = '';
+        document.getElementById('bannerExtUrl').value = '';
+        document.getElementById('bannerFile').value = '';
+        loadAdminBanners();
+      } catch (err) {
+        alert('Хатолик: ' + err.message);
+      }
+    }
+
+    async function deleteBanner(id) {
+      if (!confirm('Баннерни ўчирмоқчимисиз?')) return;
+      await sb.from('banner_ads').delete().eq('id', id);
       loadAdminBanners();
     }
 
     async function loadAdminBanners() {
-      const { data } = await db.from('banner_ads').select('*').order('created_at', { ascending: false });
-      window._banners = data || [];
-      document.getElementById('adminBannerList').innerHTML = window._banners.map(b => `
-        <div class="border rounded-xl overflow-hidden text-xs bg-slate-50">
-          <img src="${b.image_url}" class="h-24 w-full object-cover" />
-          <div class="p-2 space-y-1">
-            <p class="truncate font-bold">${b.title || 'Баннер'}</p>
-            <div class="flex justify-between pt-1">
-              <button onclick="editBanner('${b.id}')" class="text-amber-700 font-bold">✏️ Таҳрир</button>
-              <button onclick="deleteBanner('${b.id}')" class="text-red-600 font-bold">🗑️ Ўчириш</button>
+      const box = document.getElementById('adminBannersList');
+      try {
+        const { data, error } = await sb.from('banner_ads').select('*').order('created_at', { ascending: false });
+        if (error) throw error;
+        const list = data || [];
+        if (!list.length) {
+          box.innerHTML = '<p class="text-slate-400">Баннерлар йўқ.</p>';
+          return;
+        }
+        box.innerHTML = list.map(b => {
+          const daysLeft = b.expires_at ? Math.max(0, Math.ceil((new Date(b.expires_at) - new Date()) / 86400000)) : 30;
+          return `
+            <div class="border rounded-xl p-2 flex items-center justify-between gap-2 bg-slate-50">
+              <div class="flex items-center gap-2">
+                <img src="${b.image_url}" class="w-16 h-10 rounded object-cover" />
+                <div>
+                  <div class="font-bold text-slate-800">${b.title || 'Баннер'}</div>
+                  <div class="text-amber-700 font-semibold">⏳ Қолган муддат: ${daysLeft} кун</div>
+                </div>
+              </div>
+              <button onclick="deleteBanner('${b.id}')" class="bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg font-bold">Ўчириш</button>
             </div>
+          `;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = `<p class="text-rose-600">Хатолик: ${err.message}</p>`;
+      }
+    }
+
+    async function deleteReview(id) {
+      if (!confirm('Изоҳни ўчирмоқчимисиз?')) return;
+      await sb.from('reviews').delete().eq('id', id);
+      loadAdminReviews();
+    }
+
+    async function loadAdminReviews() {
+      const box = document.getElementById('adminReviewsList');
+      try {
+        const { data, error } = await sb.from('reviews').select('*').order('created_at', { ascending: false }).limit(30);
+        if (error) throw error;
+        const list = data || [];
+        if (!list.length) {
+          box.innerHTML = '<p class="text-slate-400">Изоҳлар йўқ.</p>';
+          return;
+        }
+        box.innerHTML = list.map(r => `
+          <div class="border rounded-xl p-2 flex items-center justify-between gap-2 bg-slate-50">
+            <div>
+              <div class="font-bold text-slate-800">${r.user_name || 'Меҳмон'} • ⭐ ${r.rating}</div>
+              <div class="text-slate-600">${r.comment || ''}</div>
+            </div>
+            <button onclick="deleteReview('${r.id}')" class="bg-rose-100 text-rose-700 px-2 py-1 rounded-lg font-bold">Ўчириш</button>
           </div>
-        </div>
-      `).join('');
-    }
-
-    function editBanner(id) {
-      const b = window._banners.find(x => x.id === id);
-      if (!b) return;
-      document.getElementById('editBannerId').value = b.id;
-      document.getElementById('adTitle').value = b.title || '';
-      if ((b.link_url || '').startsWith('#prop:')) document.getElementById('adPropSelect').value = b.link_url;
-      else document.getElementById('adLink').value = b.link_url || '';
-    }
-
-    async function deleteBanner(id) {
-      await db.from('banner_ads').delete().eq('id', id);
-      loadAdminBanners();
+        `).join('');
+      } catch (err) {
+        box.innerHTML = `<p class="text-rose-600">Хатолик: ${err.message}</p>`;
+      }
     }
   </script>
 </body>
