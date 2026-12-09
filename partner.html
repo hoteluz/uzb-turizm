@@ -12,34 +12,28 @@
   <style>
     html, body {
       overflow-x: hidden;
-      background-color: #F7F1E5;
+      background-color: #FAF7F2;
       background-image:
-        url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D49A3A' stroke-width='0.9' stroke-opacity='0.22'%3E%3Cpath d='M40 0L50 30L80 40L50 50L40 80L30 50L0 40L30 30Z'/%3E%3Ccircle cx='40' cy='40' r='12'/%3E%3C/g%3E%3C/svg%3E"),
-        linear-gradient(rgba(247,241,229,0.78), rgba(247,241,229,0.88)),
+        linear-gradient(rgba(250,247,242,0.88), rgba(244,239,230,0.92)),
         url('https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg');
-      background-size: 80px 80px, cover, cover;
-      background-attachment: scroll, fixed, fixed;
+      background-size: cover;
+      background-attachment: fixed;
       background-position: center;
       font-family: system-ui, -apple-system, sans-serif;
-    }
-    .oriental-card {
-      background: rgba(255, 253, 248, 0.94);
-      border: 1px solid rgba(212, 154, 58, 0.4);
-      box-shadow: 0 4px 16px rgba(13, 110, 138, 0.08);
     }
   </style>
 </head>
 <body class="text-slate-800 pb-20">
 
   <!-- Тепа панель -->
-  <header class="sticky top-0 z-30 bg-[#FFFDF8]/95 backdrop-blur border-b-2 border-[#D49A3A]/35 px-4 py-3 flex items-center justify-between">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-amber-200/60 px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-2.5">
-      <a href="index.html" class="w-8 h-8 rounded-xl bg-[#F3EAD8] border border-[#D49A3A]/40 flex items-center justify-center text-[#0D6E8A]">
+      <a href="index.html" class="w-8 h-8 rounded-xl bg-[#F4EFE6] flex items-center justify-center text-[#0D6E8A]">
         <i data-lucide="arrow-left" class="w-4 h-4"></i>
       </a>
       <div>
         <h1 class="font-bold text-base text-[#0D6E8A]">Ҳамкор кабинети</h1>
-        <p class="text-[11px] text-[#7A510B]">Меҳмонхона ва дача эгалари учун</p>
+        <p class="text-[11px] text-slate-500">Меҳмонхона ва дача эгалари учун</p>
       </div>
     </div>
     <button id="logoutBtn" onclick="logoutPartner()" class="hidden text-xs bg-rose-50 text-rose-700 px-3 py-1.5 rounded-xl font-semibold border border-rose-200">Чиқиш</button>
@@ -48,15 +42,15 @@
   <main class="max-w-xl mx-auto p-4 space-y-4">
 
     <!-- Кириш ойнаси -->
-    <section id="partnerLoginBox" class="oriental-card rounded-2xl p-5 space-y-3 mt-4">
+    <section id="partnerLoginBox" class="bg-white/95 rounded-2xl p-5 shadow-sm border border-amber-200/60 space-y-3 mt-4">
       <div class="text-center">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0D6E8A] to-[#084C61] text-[#FBE7B2] border border-[#D49A3A]/60 flex items-center justify-center mx-auto mb-2 shadow-sm">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0D6E8A] to-[#084C61] text-[#FBE7B2] flex items-center justify-center mx-auto mb-2 shadow-sm">
           <i data-lucide="building-2" class="w-6 h-6"></i>
         </div>
         <h2 class="font-bold text-lg text-[#0D6E8A]">Шахсий кабинетга кириш</h2>
-        <p class="text-xs text-slate-600 mt-1">Админ томонидан рўйхатга олинган телефон рақамингизни киритинг</p>
+        <p class="text-xs text-slate-500 mt-1">Админ томонидан рўйхатга олинган телефон рақамингизни киритинг</p>
       </div>
-      <input id="partnerPhoneInput" type="tel" placeholder="+998901234567" class="w-full border border-[#D49A3A]/50 rounded-xl px-4 py-3 text-sm bg-white outline-none focus:border-[#0D6E8A]" />
+      <input id="partnerPhoneInput" type="tel" placeholder="+998901234567" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm bg-white outline-none focus:border-[#0D6E8A]" />
       <button onclick="loginPartner()" class="w-full bg-[#0D6E8A] hover:bg-[#084C61] text-white font-bold py-3 rounded-xl text-sm shadow-sm">Кириш</button>
     </section>
 
@@ -177,9 +171,9 @@
           }).join('');
 
           return `
-            <div class="oriental-card rounded-2xl p-4 space-y-3">
+            <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-amber-200/60 space-y-3">
               <div class="flex gap-3 items-center">
-                <img src="${img}" class="w-20 h-20 rounded-xl object-cover flex-shrink-0 border border-[#D49A3A]/40" />
+                <img src="${img}" class="w-20 h-20 rounded-xl object-cover flex-shrink-0" />
                 <div class="flex-1 min-w-0">
                   <h3 class="font-bold text-base text-[#0D6E8A] truncate">${p.title_uz || 'Объект'}</h3>
                   <div class="text-xs text-slate-600 mt-0.5">Тариф: <b class="text-[#7A510B]">${tariffLabels[p.tariff_id] || p.tariff_id}</b></div>
@@ -190,26 +184,26 @@
               ${bannerHtml}
 
               <!-- Нархни янгилаш -->
-              <div class="border-t border-[#D49A3A]/25 pt-3 space-y-2">
-                <p class="text-xs font-bold text-[#084C61]">💰 Нархларни янгилаш:</p>
+              <div class="border-t pt-3 space-y-2">
+                <p class="text-xs font-bold text-slate-700">💰 Нархларни янгилаш:</p>
                 <div class="grid grid-cols-2 gap-2">
                   <div>
                     <label class="text-[10px] text-slate-500">Сўмда (UZS)</label>
-                    <input id="p_uzs_${p.id}" type="number" value="${p.price_uzs || 0}" class="w-full border border-[#D49A3A]/40 rounded-xl px-3 py-2 text-sm bg-white" />
+                    <input id="p_uzs_${p.id}" type="number" value="${p.price_uzs || 0}" class="w-full border rounded-xl px-3 py-2 text-sm bg-white" />
                   </div>
                   <div>
                     <label class="text-[10px] text-slate-500">Долларда (USD)</label>
-                    <input id="p_usd_${p.id}" type="number" value="${p.price_usd || 0}" class="w-full border border-[#D49A3A]/40 rounded-xl px-3 py-2 text-sm bg-white" />
+                    <input id="p_usd_${p.id}" type="number" value="${p.price_usd || 0}" class="w-full border rounded-xl px-3 py-2 text-sm bg-white" />
                   </div>
                 </div>
                 <button onclick="updatePartnerPrice('${p.id}')" class="w-full bg-[#0D6E8A] hover:bg-[#084C61] text-white font-bold py-2.5 rounded-xl text-xs">💾 Нархни сақлаш</button>
               </div>
 
               <!-- Ойлик тариф тўлови -->
-              <div class="border-t border-[#D49A3A]/25 pt-3 space-y-2">
-                <p class="text-xs font-bold text-[#084C61]">🚀 Тарифни фаоллаштириш / узайтириш (1 ой):</p>
+              <div class="border-t pt-3 space-y-2">
+                <p class="text-xs font-bold text-slate-700">🚀 Тарифни фаоллаштириш / узайтириш (1 ой):</p>
                 <div class="grid grid-cols-2 gap-2">
-                  <button onclick="renewTariff('${p.id}', '${(p.title_uz || '').replace(/'/g, '')}', 'standard')" class="bg-white hover:bg-[#F3EAD8] text-slate-800 font-bold py-2.5 rounded-xl text-xs border border-[#D49A3A]/40">
+                  <button onclick="renewTariff('${p.id}', '${(p.title_uz || '').replace(/'/g, '')}', 'standard')" class="bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold py-2.5 rounded-xl text-xs border">
                     Стандарт<br><span class="text-[#0D6E8A]">${tariffPrices.standard.toLocaleString()} сўм</span>
                   </button>
                   <button onclick="renewTariff('${p.id}', '${(p.title_uz || '').replace(/'/g, '')}', 'top_vip')" class="bg-[#FBE7B2] hover:bg-[#F6D788] text-[#5C3D06] font-bold py-2.5 rounded-xl text-xs border border-[#D49A3A]">
