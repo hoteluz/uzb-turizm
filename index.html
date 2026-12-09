@@ -210,7 +210,6 @@
     </div>
   </div>
 
-  <!-- OLX услубидаги тўлиқ экранли расм галереяси (Lightbox) -->
   <div id="lightboxModal" class="hidden fixed inset-0 z-[60] bg-black flex flex-col">
     <div class="flex items-center justify-between px-4 py-3 text-white bg-black/60">
       <span id="lightboxCounter" class="text-sm font-bold">1 / 1</span>
@@ -218,8 +217,6 @@
     </div>
     <div class="relative flex-1 flex items-center overflow-hidden">
       <div id="lightboxTrack" onscroll="onLightboxScroll()" class="w-full h-full flex overflow-x-auto snap-x snap-mandatory no-scrollbar items-center"></div>
-      <button onclick="stepLightbox(-1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 text-white text-xl font-bold flex items-center justify-center">‹</button>
-      <button onclick="stepLightbox(1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 text-white text-xl font-bold flex items-center justify-center">›</button>
     </div>
     <div id="lightboxThumbs" class="flex gap-2 px-3 py-3 overflow-x-auto no-scrollbar bg-black/80 border-t border-white/10"></div>
   </div>
@@ -760,12 +757,6 @@
       if (badge) badge.textContent = `${Math.min(Math.max(idx, 1), total)} / ${total}`;
     }
 
-    function stepDetailSlider(dir) {
-      const slider = document.getElementById('detailSlider');
-      if (!slider) return;
-      slider.scrollBy({ left: dir * slider.clientWidth, behavior: 'smooth' });
-    }
-
     function openLightbox(photos, idx) {
       lightboxPhotos = photos;
       lightboxIdx = idx || 0;
@@ -789,11 +780,6 @@
       lightboxIdx = i;
       track.scrollTo({ left: i * track.clientWidth, behavior: instant ? 'instant' : 'smooth' });
       updateLightboxUI();
-    }
-
-    function stepLightbox(dir) {
-      const next = (lightboxIdx + dir + lightboxPhotos.length) % lightboxPhotos.length;
-      jumpLightbox(next);
     }
 
     function onLightboxScroll() {
@@ -832,10 +818,6 @@
           <div id="detailSlider" onscroll="onDetailSliderScroll(${photos.length})" class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar h-64 bg-slate-900">
             ${photos.map((src, i) => `<img src="${src}" onclick='openLightbox(${photosJson}, ${i})' class="w-full h-full object-cover shrink-0 snap-center cursor-zoom-in" />`).join('')}
           </div>
-          ${photos.length > 1 ? `
-            <button onclick="stepDetailSlider(-1)" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 text-white font-bold flex items-center justify-center">‹</button>
-            <button onclick="stepDetailSlider(1)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 text-white font-bold flex items-center justify-center">›</button>
-          ` : ''}
           <span id="detailPhotoCounter" class="absolute bottom-2.5 right-3 px-2.5 py-0.5 rounded-full bg-black/65 text-white text-xs font-bold">1 / ${photos.length}</span>
           <button onclick="document.getElementById('detailModal').classList.add('hidden')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-slate-800 font-bold shadow">✕</button>
         </div>
