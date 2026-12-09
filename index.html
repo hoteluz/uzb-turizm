@@ -241,6 +241,7 @@
 
     let currentLang = localStorage.getItem('hoteluz_lang') || 'uz_cyr';
     let currentCurrency = localStorage.getItem('hoteluz_curr') || 'UZS';
+    let cbuUsdRate = 12850;
     let currentCategory = 'all';
     let currentDestination = '';
     let selectedGuests = 0;
@@ -281,6 +282,9 @@
     const AMENITY_DICT = {
       wifi: { uz: 'Wi-Fi', ru: 'Wi-Fi', en: 'Wi-Fi' },
       pool: { uz: 'Бассейн', ru: 'Бассейн', en: 'Pool' },
+      heated_pool: { uz: 'Иситиладиган бассейн', ru: 'Тёплый бассейн', en: 'Heated Pool' },
+      halal: { uz: 'Ҳалол', ru: 'Халяль', en: 'Halal' },
+      family: { uz: 'Оилавий', ru: 'Семейный', en: 'Family' },
       ac: { uz: 'Кондиционер', ru: 'Кондиционер', en: 'AC' },
       parking: { uz: 'Автотураргоҳ', ru: 'Парковка', en: 'Parking' },
       breakfast: { uz: 'Нонушта', ru: 'Завтрак', en: 'Breakfast' },
@@ -290,6 +294,8 @@
       tv: { uz: 'Телевизор', ru: 'Телевизор', en: 'TV' },
       washer: { uz: 'Кир ювиш машинаси', ru: 'Стиральная машина', en: 'Washer' },
       transfer: { uz: 'Трансфер', ru: 'Трансфер', en: 'Transfer' },
+      mountain: { uz: 'Тоғ манзараси', ru: 'Вид на горы', en: 'Mountain view' },
+      emehmon: { uz: 'E-mehmon рўйхат', ru: 'Регистрация E-mehmon', en: 'E-mehmon' },
       playground: { uz: 'Болалар майдончаси', ru: 'Детская площадка', en: 'Playground' }
     };
 
@@ -375,6 +381,25 @@
       if (currentLang === 'en') return en || uz || ru || '';
       if (currentLang === 'uz_lat') return cyrToLat(uz || en || ru || '');
       return uz || ru || en || '';
+    }
+
+    function getEffectivePrice(p) {
+      const uzs = Number(p.price_uzs || 0);
+      const usd = Number(p.price_usd || 0);
+      if (currentCurrency === 'USD') {
+        if (usd > 0) return usd;
+        if (uzs > 0) return Math.round(uzs / cbuUsdRate);
+        return 0;
+      }
+      if (uzs > 0) return uzs;
+      if (usd > 0) return Math.round(usd * cbuUsdRate);
+      return 0;
+    }
+
+    function formatPrice(p) {
+      const val = getEffectivePrice(p);
+      if (currentCurrency === 'USD') return `$${val.toLocaleString()}`;
+      return `${val.toLocaleString()} UZS`;
     }
 
     function setLang(lang) {
@@ -534,11 +559,6 @@
       return { avg: (sum / revs.length).toFixed(1), count: revs.length };
     }
 
-    function formatPrice(p) {
-      if (currentCurrency === 'USD') return `$${Number(p.price_usd || 0).toLocaleString()}`;
-      return `${Number(p.price_uzs || 0).toLocaleString()} UZS`;
-    }
-
     function renderPropertyCard(p) {
       const title = locText(p.title_uz, p.title_ru, p.title_en);
       const isFav = favorites.includes(p.id);
@@ -590,7 +610,7 @@
         if (reg && p.region_id !== reg) return false;
         if (city && p.city_id !== city) return false;
         if (selectedGuests > 0 && Number(p.max_guests || 0) < selectedGuests) return false;
-        const price = currentCurrency === 'USD' ? Number(p.price_usd || 0) : Number(p.price_uzs || 0);
+        const price = getEffectivePrice(p);
         if (minP > 0 && price < minP) return false;
         if (maxP > 0 && price > maxP) return false;
         if (selectedAmenities.length && !selectedAmenities.every(a => (p.amenities || []).includes(a))) return false;
@@ -602,8 +622,8 @@
 
       const tierRank = { top_vip: 3, standard: 2, free: 1 };
       list.sort((a, b) => {
-        const pa = currentCurrency === 'USD' ? Number(a.price_usd || 0) : Number(a.price_uzs || 0);
-        const pb = currentCurrency === 'USD' ? Number(b.price_usd || 0) : Number(b.price_uzs || 0);
+        const pa = getEffectivePrice(a);
+        const pb = getEffectivePrice(b);
         if (sort === 'price_asc') return pa - pb;
         if (sort === 'price_desc') return pb - pa;
         if (sort === 'rating_desc') return Number(getPropRating(b.id).avg) - Number(getPropRating(a.id).avg);
@@ -807,14 +827,23 @@
       else window.open(link, '_blank');
     }
 
+    async function loadCbuRate() {
+      try {
+        const res = await fetch('https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/');
+        const data = await res.json();
+        if (Array.isArray(data) && data[0]?.Rate) cbuUsdRate = parseFloat(data[0].Rate);
+      } catch (e) {}
+    }
+
     async function init() {
       setLang(currentLang);
       setCurrency(currentCurrency);
       switchTab('home');
+      await loadCbuRate();
       const [pRes, rRes, bRes] = await Promise.all([
         sb.from('properties').select('*'),
         sb.from('reviews').select('*').order('created_at', { ascending: false }),
-        sb.from('banners').select('*').order('slot_number', { ascending: true })
+        sb.from('banner_ads').select('*').order('slot_number', { ascending: true })
       ]);
       allProperties = pRes.data || [];
       allReviews = rRes.data || [];
