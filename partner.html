@@ -6,203 +6,203 @@
   <title>Hotel.uz — Ҳамкор кабинети</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="./config.js"></script>
+  <script src="config.js"></script>
   <style>
-    * { -webkit-tap-highlight-color: transparent; }
     body {
+      margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #0b4f63;
-      color: #1e293b;
+      background-color: #e6f4f5;
+      color: #0f2e33;
       min-height: 100vh;
     }
-    .soft-arch-bg {
-      background-image:
-        url("./bg.webp"),
-        url("https://upload.wikimedia.org/wikipedia/commons/b/b1/Samarkand_Bibi-Khanum_Mosque_-_General_view_3_-_south_side_small_mosque_at_the_front_and_main_mosque_behind.JPG");
-      background-size: cover;
-      background-position: center center;
-      background-repeat: no-repeat;
-    }
-    .soft-arch-bg::after {
-      content: "";
-      position: absolute;
+    .bg-fixed-layer {
+      position: fixed;
       inset: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(13, 110, 138, 0.14) 0%,
-        rgba(255, 255, 255, 0.10) 50%,
-        rgba(212, 154, 58, 0.14) 100%
-      );
-    }
-    .glass-bar {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-color: rgba(212, 154, 58, 0.35);
+      z-index: -2;
+      background-image:
+        linear-gradient(160deg, rgba(224, 245, 247, 0.78) 0%, rgba(255, 251, 240, 0.72) 55%, rgba(214, 240, 243, 0.82) 100%),
+        url('./bg.webp'),
+        url('https://upload.wikimedia.org/wikipedia/commons/b/b1/Samarkand_Bibi-Khanum_Mosque_-_General_view_3_-_south_side_small_mosque_at_the_front_and_main_mosque_behind.JPG');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
     }
     .glass-card {
       background: rgba(255, 255, 255, 0.90);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(212, 154, 58, 0.32);
-      box-shadow: 0 8px 24px rgba(8, 35, 48, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 8px 28px rgba(15, 76, 86, 0.08);
+    }
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(15, 76, 86, 0.08);
     }
   </style>
 </head>
-<body class="pb-12">
+<body class="pb-10">
+  <div class="bg-fixed-layer"></div>
 
-  <div class="fixed inset-0 -z-10 soft-arch-bg pointer-events-none"></div>
-
-  <header class="sticky top-0 z-30 glass-bar border-b shadow-sm">
-    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center gap-3">
-      <a href="./index.html" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold">←</a>
-      <div>
-        <h1 class="text-base font-extrabold text-slate-900">Ҳамкор кабинети</h1>
-        <p class="text-[11px] text-[#B07A22] font-medium">Меҳмонхона ва дача эгалари учун</p>
-      </div>
-    </div>
+  <header class="glass-bar sticky top-0 z-30 px-4 py-3 flex items-center justify-between">
+    <span class="text-lg font-extrabold text-teal-900">🤝 Ҳамкор кабинети</span>
+    <a href="index.html" class="text-xs font-bold bg-white/90 text-teal-800 px-3 py-1.5 rounded-full border border-teal-100 shadow-sm">
+      ← Иловага қайтиш
+    </a>
   </header>
 
-  <main class="max-w-2xl mx-auto px-4 pt-6 space-y-4">
-    <section id="loginBox" class="glass-card rounded-2xl p-6 max-w-md mx-auto space-y-4 text-center">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#0D6E8A] border border-[#D49A3A] flex items-center justify-center text-2xl text-white shadow">🏨</div>
-      <div>
-        <h2 class="text-lg font-extrabold text-slate-900">Шахсий кабинетга кириш</h2>
-        <p class="text-xs text-slate-500 mt-1">Админ томонидан рўйхатга олинган телефон рақамингизни киритинг</p>
-      </div>
-      <input id="phoneInput" type="tel" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-center font-semibold focus:outline-none focus:border-[#0D6E8A]" placeholder="+998901234567" />
-      <p id="loginErr" class="hidden text-xs font-bold text-rose-600"></p>
-      <button onclick="loginPartner()" class="w-full py-3 rounded-xl bg-[#0D6E8A] hover:bg-[#084C61] text-white text-sm font-bold shadow transition">Кириш</button>
+  <main class="max-w-xl mx-auto px-4 pt-5 space-y-5">
+    <!-- Login -->
+    <section id="partnerLogin" class="glass-card rounded-3xl p-6 space-y-3">
+      <h1 class="text-lg font-extrabold text-teal-950">Объект эгаси кириши</h1>
+      <p class="text-xs text-slate-600">Объект қўшилган телефон рақамингизни киритинг:</p>
+      <input id="ownerPhoneInput" type="tel" placeholder="+998901234567" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-sm outline-none focus:border-teal-500" />
+      <button onclick="loginPartner()" class="w-full py-3 rounded-2xl bg-teal-600 text-white font-extrabold shadow active:scale-95">Кириш</button>
+      <p id="partnerErr" class="text-xs text-red-600 font-bold hidden">Бу рақамга боғланган объект топилмади.</p>
     </section>
 
-    <section id="dashboardBox" class="hidden space-y-4">
-      <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
-        <div>
-          <p class="text-xs text-slate-500">Ҳамкор рақами</p>
-          <p id="partnerPhoneLabel" class="text-sm font-extrabold text-slate-900"></p>
-        </div>
-        <button onclick="logoutPartner()" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold">Чиқиш</button>
-      </div>
-      <div id="partnerProperties" class="space-y-4"></div>
+    <!-- Dashboard -->
+    <div id="partnerDash" class="hidden space-y-4">
+      <div id="partnerPropsList" class="space-y-4"></div>
+    </div>
+
+    <!-- Admin Contact Card for Property Owners -->
+    <section class="glass-card rounded-3xl p-5 space-y-3">
+      <h2 class="text-base font-extrabold text-teal-950">📞 Админ билан боғланиш</h2>
+      <p class="text-xs text-slate-600">Объект қўшиш, реклама баннери ёки тўловлар бўйича мурожаат қилинг:</p>
+      <div id="partnerAdminContacts" class="grid grid-cols-2 gap-2.5"></div>
     </section>
   </main>
 
   <script>
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    if (window.Telegram?.WebApp) {
-      Telegram.WebApp.ready();
-      Telegram.WebApp.BackButton.show();
-      Telegram.WebApp.BackButton.onClick(() => { window.location.href = './index.html'; });
-    }
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentPhone = "";
 
-    let partnerPhone = localStorage.getItem('hoteluz_partner_phone') || '';
-    let tariffsMap = {};
-
-    async function loadTariffs() {
-      const { data } = await sb.from('tariffs').select('*');
-      (data || []).forEach(t => { tariffsMap[t.id] = t; });
+    async function loadAdminContactInfo() {
+      let phone = "";
+      let tg = "@Uzhoteltop_bot";
+      const { data } = await db.from("site_settings").select("*");
+      if (data) {
+        data.forEach(s => {
+          if (s.key === "admin_phone") phone = s.value || "";
+          if (s.key === "admin_telegram" && s.value) tg = s.value;
+        });
+      }
+      const tgHandle = tg.replace(/^@/, "").replace(/^https?:\/\/t\.me\//, "");
+      const phoneBtn = phone
+        ? `<a href="tel:${phone}" class="py-2.5 px-3 rounded-2xl bg-teal-600 text-white text-xs font-extrabold text-center shadow">📞 Қўнғироқ (${phone})</a>`
+        : `<span class="py-2.5 px-3 rounded-2xl bg-slate-100 text-slate-400 text-xs font-bold text-center">Телефон киритилмаган</span>`;
+      document.getElementById("partnerAdminContacts").innerHTML = `
+        ${phoneBtn}
+        <a href="https://t.me/${tgHandle}" target="_blank" class="py-2.5 px-3 rounded-2xl bg-sky-500 text-white text-xs font-extrabold text-center shadow">✈️ Telegram</a>
+      `;
     }
 
     async function loginPartner() {
-      const phone = document.getElementById('phoneInput').value.trim();
-      const err = document.getElementById('loginErr');
-      err.classList.add('hidden');
+      const phone = document.getElementById("ownerPhoneInput").value.trim();
       if (!phone) return;
-      const { data } = await sb.from('properties').select('*').eq('owner_phone', phone);
+      const { data } = await db.from("properties").select("*").eq("owner_phone", phone);
       if (!data || !data.length) {
-        err.textContent = 'Бу рақамга бириктирилган объект топилмади.';
-        err.classList.remove('hidden');
+        document.getElementById("partnerErr").classList.remove("hidden");
         return;
       }
-      partnerPhone = phone;
-      localStorage.setItem('hoteluz_partner_phone', phone);
-      showDashboard(data);
+      document.getElementById("partnerErr").classList.add("hidden");
+      currentPhone = phone;
+      document.getElementById("partnerLogin").classList.add("hidden");
+      document.getElementById("partnerDash").classList.remove("hidden");
+      renderPartnerProps(data);
     }
 
-    function logoutPartner() {
-      partnerPhone = '';
-      localStorage.removeItem('hoteluz_partner_phone');
-      document.getElementById('dashboardBox').classList.add('hidden');
-      document.getElementById('loginBox').classList.remove('hidden');
+    function daysLeft(iso) {
+      if (!iso) return 0;
+      return Math.max(0, Math.ceil((new Date(iso) - new Date()) / 86400000));
     }
 
-    function daysLeft(dateStr) {
-      if (!dateStr) return 0;
-      const diff = Math.ceil((new Date(dateStr) - new Date()) / 86400000);
-      return diff > 0 ? diff : 0;
-    }
-
-    async function showDashboard(props) {
-      document.getElementById('loginBox').classList.add('hidden');
-      document.getElementById('dashboardBox').classList.remove('hidden');
-      document.getElementById('partnerPhoneLabel').textContent = partnerPhone;
-
-      const { data: banners } = await sb.from('banners').select('*');
-      const container = document.getElementById('partnerProperties');
-
-      container.innerHTML = props.map(p => {
-        const left = daysLeft(p.subscription_ends_at);
-        const isTopAlert = p.tariff_id === 'top_vip' && left <= 3;
-        const linkedBanner = (banners || []).find(b => b.link === `#prop:${p.id}`);
-        const bannerLeft = linkedBanner ? daysLeft(linkedBanner.expires_at) : null;
-
+    function renderPartnerProps(list) {
+      document.getElementById("partnerPropsList").innerHTML = list.map(p => {
+        const dLeft = daysLeft(p.subscription_ends_at);
+        const rp = p.room_prices || {};
         return `
-          <div class="glass-card rounded-2xl p-4 space-y-3">
-            ${isTopAlert ? `
-              <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">
-                ⚠️ Топ хизматиз муддати тугашига ${left} кун қолди, яна топга чиқаришни унутманг!
-              </div>` : ''}
-            <div>
-              <h3 class="text-base font-extrabold text-slate-900">${p.title_uz || p.title_en || 'Объект'}</h3>
-              <p class="text-xs text-slate-500">Тариф: <strong class="text-[#0D6E8A]">${p.tariff_id || 'free'}</strong> • Қолган муддат: <strong>${left} кун</strong></p>
-              ${bannerLeft !== null ? `<p class="text-xs text-[#B07A22] font-bold mt-0.5">📢 Баннер рекламаси: ${bannerLeft} кун қолди</p>` : ''}
+          <section class="glass-card rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-teal-950">${p.title_uz}</h2>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${dLeft <= 3 ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-800"}">
+                ${p.tariff_id === "top_vip" ? "👑 TOP VIP" : "Стандарт"} • ${dLeft} кун қолди
+              </span>
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-200/70">
+            <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Нарх (UZS)</label>
-                <input id="uzs-${p.id}" type="number" value="${p.price_uzs || 0}" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Асосий нарх (сўм)</label>
+                <input id="puzs_${p.id}" type="number" value="${p.price_uzs || 0}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Нарх (USD)</label>
-                <input id="usd-${p.id}" type="number" value="${p.price_usd || 0}" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />
+                <input id="pusd_${p.id}" type="number" value="${p.price_usd || 0}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
               </div>
             </div>
-            <button onclick="savePrice('${p.id}')" class="w-full py-2.5 rounded-xl bg-[#0D6E8A] text-white text-xs font-bold shadow">Нархни сақлаш</button>
 
-            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/70">
-              <button onclick="renewTariff('${p.id}', '${(p.title_uz || '').replace(/'/g, '')}', 'standard')" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Стандарт (1 ой)</button>
-              <button onclick="renewTariff('${p.id}', '${(p.title_uz || '').replace(/'/g, '')}', 'top_vip')" class="py-2 rounded-xl bg-gradient-to-r from-[#D49A3A] to-[#B07A22] text-white text-xs font-bold shadow">★ Топ VIP (1 ой)</button>
+            <div class="bg-teal-50/70 rounded-2xl p-3 border border-teal-100">
+              <p class="text-xs font-extrabold text-teal-900 mb-2">🛏️ 1–5 кишилик хона нархлари (сўм)</p>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                ${[1,2,3,4,5].map(n => `
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">${n} кишилик</label>
+                    <input id="prp_${p.id}_${n}" type="number" value="${rp[n] || ""}" placeholder="сўм" class="w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white text-xs" />
+                  </div>
+                `).join("")}
+              </div>
             </div>
-          </div>`;
-      }).join('');
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">🕒 Кириш вақти</label>
+                <input id="pcheckin_${p.id}" type="time" value="${p.checkin_time || "14:00"}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">🕒 Чиқиш вақти</label>
+                <input id="pcheckout_${p.id}" type="time" value="${p.checkout_time || "12:00"}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+              </div>
+            </div>
+
+            <button onclick="savePartnerProp('${p.id}')" class="w-full py-2.5 rounded-xl bg-teal-600 text-white text-xs font-extrabold shadow">
+              💾 Ўзгаришларни сақлаш
+            </button>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="renewTariff('${p.id}', '${p.title_uz}', 'standard')" class="py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">🔄 Стандарт (1 ой)</button>
+              <button onclick="renewTariff('${p.id}', '${p.title_uz}', 'top_vip')" class="py-2 rounded-xl bg-amber-500 text-white text-xs font-bold">👑 ТОП VIP (1 ой)</button>
+            </div>
+          </section>
+        `;
+      }).join("");
     }
 
-    async function savePrice(id) {
-      const price_uzs = Number(document.getElementById(`uzs-${id}`).value || 0);
-      const price_usd = Number(document.getElementById(`usd-${id}`).value || 0);
-      await sb.from('properties').update({ price_uzs, price_usd }).eq('id', id);
-      alert('Нарх сақланди!');
+    async function savePartnerProp(id) {
+      const price_uzs = parseInt(document.getElementById(`puzs_${id}`).value || "0", 10);
+      const price_usd = parseInt(document.getElementById(`pusd_${id}`).value || "0", 10);
+      const checkin_time = document.getElementById(`pcheckin_${id}`).value || "14:00";
+      const checkout_time = document.getElementById(`pcheckout_${id}`).value || "12:00";
+      const room_prices = {};
+      [1,2,3,4,5].forEach(n => {
+        const val = parseInt(document.getElementById(`prp_${id}_${n}`).value || "0", 10);
+        if (val > 0) room_prices[String(n)] = val;
+      });
+      await db.from("properties").update({ price_uzs, price_usd, room_prices, checkin_time, checkout_time }).eq("id", id);
+      alert("Маълумотлар сақланди!");
     }
 
     async function renewTariff(id, name, tariffId) {
-      const exp = new Date(Date.now() + 30 * 86400000).toISOString();
-      const amount = Number(tariffsMap[tariffId]?.price_uzs || (tariffId === 'top_vip' ? 500000 : 350000));
-      await sb.from('properties').update({ tariff_id: tariffId, subscription_ends_at: exp }).eq('id', id);
-      await sb.from('payments').insert([{ property_id: id, property_name: name, owner_phone: partnerPhone, tariff_id: tariffId, amount, status: 'paid', expires_at: exp }]);
-      const { data } = await sb.from('properties').select('*').eq('owner_phone', partnerPhone);
-      showDashboard(data || []);
-      alert('Тариф 1 ойга фаоллаштирилди!');
+      const exp = new Date();
+      exp.setMonth(exp.getMonth() + 1);
+      await db.from("properties").update({ tariff_id: tariffId, subscription_ends_at: exp.toISOString(), is_active: true }).eq("id", id);
+      await db.from("payments").insert({ property_id: id, property_name: name, owner_phone: currentPhone, tariff_id: tariffId, amount: tariffId === "top_vip" ? 300000 : 150000, status: "paid", expires_at: exp.toISOString() });
+      alert("Обуна 1 ойга узайтирилди!");
+      loginPartner();
     }
 
-    (async () => {
-      await loadTariffs();
-      if (partnerPhone) {
-        const { data } = await sb.from('properties').select('*').eq('owner_phone', partnerPhone);
-        if (data && data.length) showDashboard(data);
-      }
-    })();
+    loadAdminContactInfo();
   </script>
 </body>
 </html>
