@@ -120,13 +120,14 @@
     </div>
   </section>
 
-  <!-- FILTER MODAL -->
+  <!-- FULL FILTER MODAL -->
   <div id="filterModal" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center">
-    <div class="glass-card w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+    <div class="glass-card w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-teal-950">⚙️ Фильтр ва Валюта</h3>
+        <h3 id="filterModalTitle" class="text-base font-extrabold text-teal-950">⚙️ Фильтр ва Валюта</h3>
         <button onclick="closeFilterModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
       </div>
+
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1.5">Валюта (МБ курси: <span id="cbuRateBadge">12 850</span> сўм)</label>
         <div class="grid grid-cols-2 gap-2">
@@ -134,8 +135,9 @@
           <button onclick="setCurrency('USD')" id="cur_USD" class="py-2.5 rounded-xl font-bold text-xs border">🇺🇸 Доллар (USD)</button>
         </div>
       </div>
+
       <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1.5">Ҳудуд</label>
+        <label id="lblRegion" class="block text-xs font-bold text-slate-600 mb-1.5">Ҳудуд</label>
         <select id="filterRegion" onchange="applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm">
           <option value="">Барча ҳудудлар</option>
           <option value="tashkent_city">Тошкент ш.</option>
@@ -154,7 +156,35 @@
           <option value="karakalpakstan">Қорақалпоғистон</option>
         </select>
       </div>
-      <button onclick="closeFilterModal()" class="w-full py-3 rounded-2xl bg-teal-600 text-white font-bold">Қўллаш</button>
+
+      <div>
+        <label id="lblPriceRange" class="block text-xs font-bold text-slate-600 mb-1.5">Нарх оралиғи (сўм/сутка)</label>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="filterMinPrice" oninput="applyFilters()" type="number" placeholder="Дан (мис: 200000)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          <input id="filterMaxPrice" oninput="applyFilters()" type="number" placeholder="Гача (мис: 2000000)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+        </div>
+      </div>
+
+      <div>
+        <label id="lblGuests" class="block text-xs font-bold text-slate-600 mb-1.5">Меҳмонлар сони (камида)</label>
+        <select id="filterGuests" onchange="applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm">
+          <option value="0">Исталган</option>
+          <option value="2">2+ киши</option>
+          <option value="4">4+ киши</option>
+          <option value="6">6+ киши</option>
+          <option value="10">10+ киши</option>
+        </select>
+      </div>
+
+      <div>
+        <label id="lblAmenitiesFilter" class="block text-xs font-bold text-slate-600 mb-1.5">Қулайликлар</label>
+        <div id="filterAmenitiesGrid" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="resetFilters()" id="resetFilterBtn" class="py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">Тозалаш</button>
+        <button onclick="closeFilterModal()" id="applyFilterBtn" class="py-3 rounded-2xl bg-teal-600 text-white font-bold text-xs">Қўллаш</button>
+      </div>
     </div>
   </div>
 
@@ -220,6 +250,7 @@
     var allProperties = [];
     var favorites = JSON.parse(localStorage.getItem("hoteluz_favs") || "[]");
     var currentCategory = "all";
+    var selectedFilterAmenities = [];
     var activeDetailPhotos = [];
     var adminPhone = "";
     var adminTelegram = "@Uzhoteltop_bot";
@@ -243,6 +274,9 @@
         tierLux: "Люкс",
         person: "кишилик",
         callOwner: "📞 Эгасига қўнғироқ қилиш",
+        reviews: "💬 Меҳмонлар изоҳлари",
+        leaveReview: "Изоҳ қолдириш...",
+        sendReview: "Юбориш",
         noFavs: "Севимлиларга ҳали объект қўшилмаган.",
         navHome: "Асосий", navFilter: "Фильтр", navFav: "Севимли", navPartner: "Ҳамкор", navProfile: "Профил",
         cats: { all: "Барчаси", hotel: "Меҳмонхона", hostel: "Хостел", dacha: "Дача", resort: "Курорт", sanatorium: "Санаторий", guesthouse: "Меҳмон уйи" }
@@ -265,6 +299,9 @@
         tierLux: "Люкс",
         person: "местн.",
         callOwner: "📞 Позвонить владельцу",
+        reviews: "💬 Отзывы гостей",
+        leaveReview: "Оставить отзыв...",
+        sendReview: "Отправить",
         noFavs: "В избранном пока нет объектов.",
         navHome: "Главная", navFilter: "Фильтр", navFav: "Избранное", navPartner: "Партнёр", navProfile: "Профиль",
         cats: { all: "Все", hotel: "Отели", hostel: "Хостелы", dacha: "Дачи", resort: "Курорты", sanatorium: "Санатории", guesthouse: "Гостевые дома" }
@@ -287,6 +324,9 @@
         tierLux: "Lux",
         person: "person",
         callOwner: "📞 Call Owner",
+        reviews: "💬 Guest Reviews",
+        leaveReview: "Write a review...",
+        sendReview: "Send",
         noFavs: "No favorites added yet.",
         navHome: "Home", navFilter: "Filter", navFav: "Favorites", navPartner: "Partner", navProfile: "Profile",
         cats: { all: "All", hotel: "Hotels", hostel: "Hostels", dacha: "Cottages", resort: "Resorts", sanatorium: "Sanatoriums", guesthouse: "Guesthouses" }
@@ -312,8 +352,15 @@
       { name: "Самарқанд • Регистон", img: "https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg", region: "samarkand" },
       { name: "Бухоро • Пойи Калон", img: "https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg", region: "bukhara" },
       { name: "Хива • Ичан Қалъа", img: "https://upload.wikimedia.org/wikipedia/commons/5/5b/Itchan_Kala_Khiva_World_Heritage_Site.jpg", region: "khorezm" },
+      { name: "Тошкент • Ислом маркази", img: "https://upload.wikimedia.org/wikipedia/commons/5/5e/Islom_sivilizatsiyasi_markazi.jpg", region: "tashkent_city" },
       { name: "Амирсой • Тоғ курорти", img: "https://upload.wikimedia.org/wikipedia/commons/e/e7/%D0%90%D0%BC%D0%B8%D1%80%D1%81%D0%B0%D0%B9_%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD.jpg", region: "tashkent_region" },
-      { name: "Зомин • Миллий боғ", img: "https://upload.wikimedia.org/wikipedia/commons/3/31/Zaamin_National_Park%2C_Uzbekistan.jpg", region: "jizzakh" }
+      { name: "Чорвоқ • Чимён", img: "https://upload.wikimedia.org/wikipedia/commons/a/ac/Greater_Chimgan_Mountain.JPG", region: "tashkent_region" },
+      { name: "Шаҳрисабз • Оқсарой", img: "https://upload.wikimedia.org/wikipedia/commons/f/fd/Aq-Saray_Shahrisabz_2.JPG", region: "kashkadarya" },
+      { name: "Зомин • Миллий боғ", img: "https://upload.wikimedia.org/wikipedia/commons/3/31/Zaamin_National_Park%2C_Uzbekistan.jpg", region: "jizzakh" },
+      { name: "Қўқон • Худоёрхон ўрдаси", img: "https://upload.wikimedia.org/wikipedia/commons/0/08/Khudayar_Khan_Palace%2C_Kokand%2C_Uzbekistan_%28%D0%94%D0%B2%D0%BE%D1%80%D0%B5%D1%86_%D0%A5%D1%83%D0%B4%D0%BE%D1%8F%D1%80-%D1%85%D0%B0%D0%BD%D0%B0%2C_%D0%9A%D0%BE%D0%BA%D0%B0%D0%BD%D0%B4%2C_%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD%29.jpg", region: "fergana" },
+      { name: "Термиз • Султон Саодат", img: "https://upload.wikimedia.org/wikipedia/commons/7/73/Termez_Sultan-Saodat.jpg", region: "surkhandarya" },
+      { name: "Нурота • Чашма", img: "https://upload.wikimedia.org/wikipedia/commons/6/60/Nurota_Chashma_complex.jpg", region: "navoi" },
+      { name: "Мўйноқ • Кемалар қабристони", img: "https://upload.wikimedia.org/wikipedia/commons/a/a4/Moynaq_Boats.jpg", region: "karakalpakstan" }
     ];
 
     function cyrToLat(str) {
@@ -376,6 +423,7 @@
       document.getElementById("navLblProfile").textContent = t("navProfile");
 
       renderCategories();
+      renderFilterAmenities();
       renderDestinations();
       applyFilters();
       renderFavorites();
@@ -412,6 +460,33 @@
 
     function openFilterModal() { document.getElementById("filterModal").classList.remove("hidden"); }
     function closeFilterModal() { document.getElementById("filterModal").classList.add("hidden"); }
+
+    function renderFilterAmenities() {
+      var grid = document.getElementById("filterAmenitiesGrid");
+      grid.innerHTML = Object.keys(AMENITY_I18N).map(function(k) {
+        var lbl = AMENITY_I18N[k][currentLang === "uz_lat" ? "uz_cyrl" : currentLang] || k;
+        if (currentLang === "uz_lat") lbl = cyrToLat(lbl);
+        var active = selectedFilterAmenities.includes(k);
+        return '<button type="button" onclick="toggleFilterAmenity(\'' + k + '\')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ' + (active ? "bg-teal-600 text-white border-teal-600" : "bg-white text-slate-700 border-slate-200") + '">' + lbl + '</button>';
+      }).join("");
+    }
+
+    function toggleFilterAmenity(k) {
+      if (selectedFilterAmenities.includes(k)) selectedFilterAmenities = selectedFilterAmenities.filter(function(x) { return x !== k; });
+      else selectedFilterAmenities.push(k);
+      renderFilterAmenities();
+      applyFilters();
+    }
+
+    function resetFilters() {
+      document.getElementById("filterRegion").value = "";
+      document.getElementById("filterMinPrice").value = "";
+      document.getElementById("filterMaxPrice").value = "";
+      document.getElementById("filterGuests").value = "0";
+      selectedFilterAmenities = [];
+      renderFilterAmenities();
+      applyFilters();
+    }
 
     function renderCategories() {
       var cats = currentLang === "uz_lat"
@@ -467,9 +542,23 @@
     function applyFilters() {
       var q = document.getElementById("searchInput").value.trim().toLowerCase();
       var reg = document.getElementById("filterRegion").value;
+      var minP = parseInt(document.getElementById("filterMinPrice").value || "0", 10);
+      var maxP = parseInt(document.getElementById("filterMaxPrice").value || "0", 10);
+      var minG = parseInt(document.getElementById("filterGuests").value || "0", 10);
+
       var filtered = allProperties.filter(function(p) {
         if (currentCategory !== "all" && p.category !== currentCategory) return false;
         if (reg && p.region_id !== reg) return false;
+        var pUzs = Number(p.price_uzs || 0) || Math.round(Number(p.price_usd || 0) * usdRate);
+        if (minP > 0 && pUzs < minP) return false;
+        if (maxP > 0 && pUzs > maxP) return false;
+        if (minG > 0 && Number(p.max_guests || 0) < minG) return false;
+        if (selectedFilterAmenities.length > 0) {
+          var pAm = p.amenities || [];
+          for (var i = 0; i < selectedFilterAmenities.length; i++) {
+            if (!pAm.includes(selectedFilterAmenities[i])) return false;
+          }
+        }
         if (q && !(p.title_uz || "").toLowerCase().includes(q) && !(p.description_uz || "").toLowerCase().includes(q)) return false;
         return true;
       });
@@ -527,7 +616,7 @@
       return '<div class="bg-teal-50/80 rounded-2xl p-3 border border-teal-100 space-y-2.5"><p class="text-xs font-extrabold text-teal-900">🛏️ ' + t("roomPrices") + '</p>' + html + '</div>';
     }
 
-    function openDetail(id) {
+    async function openDetail(id) {
       var p = allProperties.find(function(x) { return x.id === id; });
       if (!p) return;
       activeDetailPhotos = (p.photos && p.photos.length) ? p.photos : ["https://via.placeholder.com/600x400"];
@@ -555,9 +644,39 @@
         roomPricesHTML + videoHTML +
         '<p class="text-sm text-slate-700 leading-relaxed">' + (desc || "") + '</p>' +
         '<div class="flex flex-wrap gap-2">' + amenitiesHTML + '</div>' +
-        '<a href="tel:' + p.owner_phone + '" class="block w-full py-3.5 rounded-2xl bg-teal-600 text-white text-center font-extrabold shadow-lg">' + t("callOwner") + ' (' + p.owner_phone + ')</a>';
+        '<a href="tel:' + p.owner_phone + '" class="block w-full py-3.5 rounded-2xl bg-teal-600 text-white text-center font-extrabold shadow-lg">' + t("callOwner") + ' (' + p.owner_phone + ')</a>' +
+        '<div class="pt-2 border-t border-slate-100 space-y-2">' +
+        '<p class="text-xs font-extrabold text-teal-900">' + t("reviews") + '</p>' +
+        '<div id="detailReviewsList" class="space-y-1.5 text-xs text-slate-600">...</div>' +
+        '<div class="flex gap-2">' +
+        '<input id="newReviewText" type="text" placeholder="' + t("leaveReview") + '" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs" />' +
+        '<button onclick="submitReview(\'' + p.id + '\')" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">' + t("sendReview") + '</button>' +
+        '</div></div>';
 
       document.getElementById("detailModal").classList.remove("hidden");
+      loadPropertyReviews(p.id);
+    }
+
+    async function loadPropertyReviews(propId) {
+      var res = await _getDb().from("reviews").select("*").eq("property_id", propId).order("created_at", { ascending: false });
+      var box = document.getElementById("detailReviewsList");
+      if (!box) return;
+      if (!res.data || !res.data.length) {
+        box.innerHTML = '<p class="text-slate-400">Ҳали изоҳлар йўқ.</p>';
+        return;
+      }
+      box.innerHTML = res.data.map(function(r) {
+        return '<div class="bg-slate-50 p-2 rounded-xl"><b>' + (r.author_name || "Меҳмон") + ':</b> ' + r.comment + '</div>';
+      }).join("");
+    }
+
+    async function submitReview(propId) {
+      var txt = document.getElementById("newReviewText").value.trim();
+      if (!txt) return;
+      var u = JSON.parse(localStorage.getItem("hoteluz_user") || "null");
+      await _getDb().from("reviews").insert({ property_id: propId, author_name: (u && u.full_name) ? u.full_name : "Меҳмон", comment: txt });
+      document.getElementById("newReviewText").value = "";
+      loadPropertyReviews(propId);
     }
 
     function closeDetailModal() { document.getElementById("detailModal").classList.add("hidden"); }
@@ -638,11 +757,16 @@
       setCurrency(currentCurrency);
       var client = _getDb();
       var results = await Promise.all([
-        client.from("properties").select("*").eq("is_active", true).order("created_at", { ascending: false }),
+        client.from("properties").select("*").order("created_at", { ascending: false }),
         client.from("banner_ads").select("*").order("slot_number"),
         client.from("site_settings").select("*")
       ]);
-      allProperties = results[0].data || [];
+      allProperties = (results[0].data || []).filter(function(p) { return p.is_active !== false; });
+      allProperties.sort(function(a, b) {
+        if (a.tariff_id === "top_vip" && b.tariff_id !== "top_vip") return -1;
+        if (a.tariff_id !== "top_vip" && b.tariff_id === "top_vip") return 1;
+        return 0;
+      });
       if (results[2].data) {
         results[2].data.forEach(function(s) {
           if (s.key === "admin_phone") adminPhone = s.value || "";
