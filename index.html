@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Hotel.uz — O‘zbekiston bo‘ylab dam olish maskanlari</title>
+  <title>Hotel.uz — Ўзбекистон бўйлаб дам олиш масканлари</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -16,7 +16,6 @@
       color: #1e293b;
       min-height: 100vh;
     }
-    /* Barcha bo'limlar orqasidagi yagona Samarqand feruzasi + tillarang tarixiy fon */
     .soft-arch-bg {
       background-image: url("https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg");
       background-size: cover;
@@ -53,10 +52,8 @@
 </head>
 <body class="pb-24">
 
-  <!-- Yagona mobil-moslashuvchan tarixiy fon -->
   <div class="fixed inset-0 -z-10 soft-arch-bg pointer-events-none"></div>
 
-  <!-- Tepa menyu (toza oq shaffof) -->
   <header class="sticky top-0 z-30 glass-bar border-b shadow-sm">
     <div class="max-w-3xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('home')">
@@ -67,7 +64,7 @@
         </div>
         <div>
           <h1 class="text-base font-extrabold tracking-tight text-slate-900 leading-none">Hotel<span class="text-[#0D6E8A]">.uz</span></h1>
-          <p class="text-[10px] font-medium text-[#B07A22] mt-0.5" data-i18n="tagline">O‘zbekiston dam olish maskanlari</p>
+          <p class="text-[10px] font-medium text-[#B07A22] mt-0.5" data-i18n="tagline">Ўзбекистон дам олиш масканлари</p>
         </div>
       </div>
 
@@ -80,21 +77,18 @@
     </div>
   </header>
 
-  <!-- 1. ASOSIY SAHIFA -->
   <main id="homeView" class="max-w-3xl mx-auto px-3.5 pt-3 space-y-4">
-    <!-- 5-slaydli reklama banneri -->
     <section class="relative rounded-2xl overflow-hidden shadow-lg border border-[#D49A3A]/50 bg-slate-900 h-44 sm:h-52">
       <div id="bannerTrack" class="w-full h-full flex transition-transform duration-500 ease-out"></div>
       <div id="bannerCounter" class="absolute bottom-2.5 right-3 bg-black/60 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-white/25">1 / 5</div>
     </section>
 
-    <!-- Qidiruv va Filtr -->
     <section class="glass-card rounded-2xl p-2 flex items-center gap-2">
       <div class="relative flex-1">
         <svg class="w-4 h-4 text-[#0D6E8A] absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
         </svg>
-        <input id="searchInput" type="text" oninput="applyFilters()" class="w-full bg-white text-sm text-slate-800 placeholder-slate-400 pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0D6E8A]" placeholder="Nomi, shahar yoki tuman..." />
+        <input id="searchInput" type="text" oninput="applyFilters()" class="w-full bg-white text-sm text-slate-800 placeholder-slate-400 pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0D6E8A]" placeholder="Номи, шаҳар ёки туман..." />
       </div>
       <button onclick="openFilterModal()" class="px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#9A6715] border border-[#D49A3A]/45 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -105,10 +99,8 @@
       <button onclick="applyFilters()" class="px-3.5 py-2.5 rounded-xl bg-[#0D6E8A] hover:bg-[#084C61] text-white text-xs font-bold shrink-0 shadow-sm transition" data-i18n="searchBtn">Қидириш</button>
     </section>
 
-    <!-- Toifalar -->
     <section id="categoryStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></section>
 
-    <!-- 12 ta tarixiy va mashhur manzillar -->
     <section class="space-y-2">
       <div class="flex items-center justify-between px-1">
         <h2 class="text-sm font-extrabold text-slate-900 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-xl border border-[#D49A3A]/35 shadow-sm" data-i18n="historicTitle">Тарихий ва машҳур манзиллар</h2>
@@ -117,7 +109,6 @@
       <div id="destinationsStrip" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
     </section>
 
-    <!-- Obyektlar ro'yxati -->
     <section class="space-y-2.5">
       <div class="flex items-center justify-between px-1">
         <h2 class="text-sm font-extrabold text-slate-900 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-xl border border-[#D49A3A]/35 shadow-sm" data-i18n="placesTitle">Дам олиш масканлари</h2>
@@ -127,7 +118,6 @@
     </section>
   </main>
 
-  <!-- 2. SEVIMLILAR BO'LIMI (Alohida bo'lim, homeView yopiladi) -->
   <section id="favoritesView" class="hidden max-w-3xl mx-auto px-3.5 pt-3 space-y-4">
     <div class="glass-card rounded-2xl px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
@@ -139,7 +129,6 @@
     <div id="favoritesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
   </section>
 
-  <!-- 3. PROFIL BO'LIMI (Alohida bo'lim, homeView yopiladi) -->
   <section id="profileView" class="hidden max-w-md mx-auto px-3.5 pt-3 space-y-4">
     <div class="glass-card rounded-2xl px-4 py-3 flex items-center gap-2.5">
       <button onclick="switchTab('home')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold">←</button>
@@ -148,7 +137,6 @@
     <div id="profileContent" class="glass-card rounded-2xl p-5"></div>
   </section>
 
-  <!-- Filtr modali -->
   <div id="filterModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center">
     <div class="bg-[#fcfaf5] w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col shadow-2xl border border-[#D49A3A]/40">
       <div class="px-5 py-3.5 border-b border-[#D49A3A]/20 flex items-center justify-between">
@@ -214,14 +202,12 @@
     </div>
   </div>
 
-  <!-- Obyekt tafsilotlari modali -->
   <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-screen flex items-end sm:items-center justify-center sm:p-4">
       <div id="detailCard" class="bg-[#fcfaf5] w-full max-w-2xl rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-[#D49A3A]/35"></div>
     </div>
   </div>
 
-  <!-- Pastki menyu (toza oq shaffof, z-40) -->
   <nav class="fixed bottom-0 inset-x-0 z-40 glass-bar border-t shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
     <div class="max-w-3xl mx-auto grid grid-cols-5 h-16">
       <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold">
@@ -412,22 +398,7 @@
       currentCurrency = curr;
       localStorage.setItem('hoteluz_curr', curr);
       document.getElementById('curr-UZS').className = `py-1.5 rounded-lg text-xs font-bold transition ${curr === 'UZS' ? 'bg-[#0D6E8A] text-white shadow-sm' : 'text-slate-600'}`;
-      document.getElementById('curr-USD').className = `py-1.5 rounded-lg text-xs font-bold transition ${curr === 'USD' ? 'bg-[#0D6E8A] text-white shadow-sm' : 'text-slate-600'}`;
-      applyFilters();
-      if (activeTab === 'favorites') renderFavorites();
-    }
-
-    function switchTab(tab) {
-      activeTab = tab;
-      document.getElementById('homeView').classList.toggle('hidden', tab !== 'home');
-      document.getElementById('favoritesView').classList.toggle('hidden', tab !== 'favorites');
-      document.getElementById('profileView').classList.toggle('hidden', tab !== 'profile');
-
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        b.classList.remove('text-[#0D6E8A]');
-        b.classList.add('text-slate-500');
-      });
-      const activeNav = document.getElementById(`nav-${tab}`);
+      document.getElementById('curr-USD').className = `py-1.5 rounded-lg text-xs font-bold transition ${curr === 'USD' ? 'bg-[#0D6E8A] text-white shadow-sm' : 'text-slate-600'}`; applyFilters(); if (activeTab === 'favorites') renderFavorites(); }  function switchTab(tab) { activeTab = tab; document.getElementById('homeView').classList.toggle('hidden', tab !== 'home'); document.getElementById('favoritesView').classList.toggle('hidden', tab !== 'favorites'); document.getElementById('profileView').classList.toggle('hidden', tab !== 'profile');  document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('text-[#0D6E8A]'); b.classList.add('text-slate-500'); }); const activeNav = document.getElementById(`nav-${tab}`);
       if (activeNav) {
         activeNav.classList.remove('text-slate-500');
         activeNav.classList.add('text-[#0D6E8A]');
@@ -449,7 +420,7 @@
       document.getElementById('filterCategoryChips').innerHTML = CATEGORIES.map(c => {
         const active = currentCategory === c.id;
         const label = locText(c.uz, c.ru, c.en);
-        return `<button onclick="selectCategory('${c.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-[#0D6E8A] text-white border-[#0D6E8A]' : 'bg-white text-slate-700 border-slate-200'}">${c.icon} ${label}</button>`;
+        return `<button onclick="selectCategory('${c.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-[#0D6E8A] text-white border-[#0D6E8A]' : 'bg-white text-slate-700 border-slate-200'}">${c.icon}${label}</button>`;
       }).join('');
     }
 
@@ -512,43 +483,7 @@
       document.getElementById('amenityChips').innerHTML = keys.map(k => {
         const active = selectedAmenities.includes(k);
         const label = locText(AMENITY_DICT[k].uz, AMENITY_DICT[k].ru, AMENITY_DICT[k].en);
-        return `<button onclick="toggleAmenity('${k}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-[#0D6E8A] text-white border-[#0D6E8A]' : 'bg-white text-slate-700 border-slate-200'}">${label}</button>`;
-      }).join('');
-    }
-
-    function toggleAmenity(k) {
-      selectedAmenities = selectedAmenities.includes(k) ? selectedAmenities.filter(x => x !== k) : [...selectedAmenities, k];
-      renderAmenityChips();
-    }
-
-    function resetFilters() {
-      currentCategory = 'all';
-      currentDestination = '';
-      selectedGuests = 0;
-      selectedAmenities = [];
-      document.getElementById('searchInput').value = '';
-      document.getElementById('regionSelect').value = '';
-      populateCities();
-      document.getElementById('minPriceInput').value = '';
-      document.getElementById('maxPriceInput').value = '';
-      document.getElementById('sortSelect').value = 'recommended';
-      renderCategories();
-      renderDestinations();
-      renderGuestChips();
-      renderAmenityChips();
-      applyFilters();
-    }
-
-    function getPropRating(propId) {
-      const revs = allReviews.filter(r => r.property_id === propId);
-      if (!revs.length) return { avg: 0, count: 0 };
-      const sum = revs.reduce((a, b) => a + Number(b.rating || 0), 0);
-      return { avg: (sum / revs.length).toFixed(1), count: revs.length };
-    }
-
-    function formatPrice(p) {
-      if (currentCurrency === 'USD') return `$${Number(p.price_usd || 0).toLocaleString()}`;
-      return `${Number(p.price_uzs || 0).toLocaleString()} UZS`;
+        return `<button onclick="toggleAmenity('${k}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-[#0D6E8A] text-white border-[#0D6E8A]' : 'bg-white text-slate-700 border-slate-200'}">${label}</button>`; }).join(''); }  function toggleAmenity(k) { selectedAmenities = selectedAmenities.includes(k) ? selectedAmenities.filter(x => x !== k) : [...selectedAmenities, k]; renderAmenityChips(); }  function resetFilters() { currentCategory = 'all'; currentDestination = ''; selectedGuests = 0; selectedAmenities = []; document.getElementById('searchInput').value = ''; document.getElementById('regionSelect').value = ''; populateCities(); document.getElementById('minPriceInput').value = ''; document.getElementById('maxPriceInput').value = ''; document.getElementById('sortSelect').value = 'recommended'; renderCategories(); renderDestinations(); renderGuestChips(); renderAmenityChips(); applyFilters(); }  function getPropRating(propId) { const revs = allReviews.filter(r => r.property_id === propId); if (!revs.length) return { avg: 0, count: 0 }; const sum = revs.reduce((a, b) => a + Number(b.rating \vert{}\vert{} 0), 0); return { avg: (sum / revs.length).toFixed(1), count: revs.length }; }  function formatPrice(p) { if (currentCurrency === 'USD') return `$${Number(p.price_usd \vert{}\vert{} 0).toLocaleString()}`; return `${Number(p.price_uzs || 0).toLocaleString()} UZS`;
     }
 
     function renderPropertyCard(p) {
@@ -566,7 +501,7 @@
             <img src="${img}" alt="${title}" class="w-full h-full object-cover" loading="lazy" />
             <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
               ${isTop ? `<span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#D49A3A] to-[#B07A22] text-white text-[10px] font-extrabold shadow">★ TOP VIP</span>` : ''}
-              <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-slate-800 text-[10px] font-bold shadow">${cat.icon} ${catName}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-slate-800 text-[10px] font-bold shadow">${cat.icon}${catName}</span>
             </div>
             <button onclick="event.stopPropagation(); toggleFavorite('${p.id}')" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 flex items-center justify-center shadow text-sm">
               ${isFav ? '❤️' : '🤍'}
@@ -575,10 +510,9 @@
           <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2">
             <div>
               <div class="flex items-start justify-between gap-2">
-                <h3 class="text-sm font-extrabold text-slate-900 line-clamp-1">${title}</h3>
-                ${rat.count > 0 ? `<span class="text-xs font-bold text-amber-600 shrink-0">★ ${rat.avg}</span>` : ''}
+                <h3 class="text-sm font-extrabold text-slate-900 line-clamp-1">${title}</h3>${rat.count > 0 ? `<span class="text-xs font-bold text-amber-600 shrink-0">★ ${rat.avg}</span>` : ''}
               </div>
-              <p class="text-[11px] text-slate-500 mt-0.5">${p.region_id || ''} ${p.city_id ? '• ' + p.city_id : ''}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${p.region_id \vert{}\vert{} ''}${p.city_id ? '• ' + p.city_id : ''}</p>
             </div>
             <div class="flex items-center justify-between pt-1.5 border-t border-slate-200/70">
               <span class="text-sm font-extrabold text-[#0D6E8A]">${formatPrice(p)}</span>
@@ -606,25 +540,7 @@
         if (minP > 0 && price < minP) return false;
         if (maxP > 0 && price > maxP) return false;
         if (selectedAmenities.length && !selectedAmenities.every(a => (p.amenities || []).includes(a))) return false;
-        const hay = `${p.title_uz||''} ${p.title_ru||''} ${p.title_en||''} ${p.region_id||''} ${p.city_id||''}`.toLowerCase();
-        if (q && !hay.includes(q)) return false;
-        if (currentDestination && !hay.includes(currentDestination)) return false;
-        return true;
-      });
-
-      const tierRank = { top_vip: 3, standard: 2, free: 1 };
-      list.sort((a, b) => {
-        const pa = currentCurrency === 'USD' ? Number(a.price_usd || 0) : Number(a.price_uzs || 0);
-        const pb = currentCurrency === 'USD' ? Number(b.price_usd || 0) : Number(b.price_uzs || 0);
-        if (sort === 'price_asc') return pa - pb;
-        if (sort === 'price_desc') return pb - pa;
-        if (sort === 'rating_desc') return Number(getPropRating(b.id).avg) - Number(getPropRating(a.id).avg);
-        const diff = (tierRank[b.tariff_id] || 1) - (tierRank[a.tariff_id] || 1);
-        if (diff !== 0) return diff;
-        return new Date(b.created_at) - new Date(a.created_at);
-      });
-
-      document.getElementById('resultsCount').textContent = `${list.length} та`;
+        const hay = `${p.title_uz\vert{}\vert{}''}${p.title_ru||''} ${p.title_en\vert{}\vert{}''}${p.region_id||''} ${p.city_id\vert{}\vert{}''}`.toLowerCase(); if (q && !hay.includes(q)) return false; if (currentDestination && !hay.includes(currentDestination)) return false; return true; });  const tierRank = { top_vip: 3, standard: 2, free: 1 }; list.sort((a, b) => { const pa = currentCurrency === 'USD' ? Number(a.price_usd \vert{}\vert{} 0) : Number(a.price_uzs \vert{}\vert{} 0); const pb = currentCurrency === 'USD' ? Number(b.price_usd \vert{}\vert{} 0) : Number(b.price_uzs \vert{}\vert{} 0); if (sort === 'price_asc') return pa - pb; if (sort === 'price_desc') return pb - pa; if (sort === 'rating_desc') return Number(getPropRating(b.id).avg) - Number(getPropRating(a.id).avg); const diff = (tierRank[b.tariff_id] \vert{}\vert{} 1) - (tierRank[a.tariff_id] \vert{}\vert{} 1); if (diff !== 0) return diff; return new Date(b.created_at) - new Date(a.created_at); });  document.getElementById('resultsCount').textContent = `${list.length} та`;
       const grid = document.getElementById('propertiesGrid');
       if (!list.length) {
         grid.innerHTML = `
@@ -703,7 +619,7 @@
       const errEl = document.getElementById('authErr');
       errEl.classList.add('hidden');
       if (!phone || !password || (mode === 'reg' && !full_name)) {
-        errEl.textContent = 'Barcha maydonlarni to‘ldiring';
+        errEl.textContent = 'Барча майдонларни тўлдиринг';
         errEl.classList.remove('hidden');
         return;
       }
@@ -713,7 +629,7 @@
         currentUser = data;
       } else {
         const { data, error } = await sb.from('app_users').select('*').eq('phone', phone).eq('password', password).maybeSingle();
-        if (error || !data) { errEl.textContent = 'Telefon yoki parol noto‘g‘ri'; errEl.classList.remove('hidden'); return; }
+        if (error || !data) { errEl.textContent = 'Телефон ёки парол нотўғри'; errEl.classList.remove('hidden'); return; }
         currentUser = data;
       }
       localStorage.setItem('hoteluz_user', JSON.stringify(currentUser));
@@ -749,7 +665,7 @@
           <div class="flex items-start justify-between gap-3">
             <div>
               <h2 class="text-lg font-extrabold text-slate-900">${title}</h2>
-              <p class="text-xs text-slate-500 mt-0.5">${p.region_id || ''} ${p.city_id ? '• ' + p.city_id : ''}</p>
+              <p class="text-xs text-slate-500 mt-0.5">${p.region_id \vert{}\vert{} ''}${p.city_id ? '• ' + p.city_id : ''}</p>
             </div>
             <div class="text-right shrink-0">
               <div class="text-base font-extrabold text-[#0D6E8A]">${formatPrice(p)}</div>
@@ -757,13 +673,12 @@
             </div>
           </div>
           ${p.video_url ? `<video src="${p.video_url}" controls class="w-full rounded-2xl max-h-56 bg-black"></video>` : ''}
-          <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${desc}</p>
-          ${ams ? `<div class="flex flex-wrap gap-1.5">${ams}</div>` : ''}
+          <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${desc}</p>${ams ? `<div class="flex flex-wrap gap-1.5">${ams}</div>` : ''}
           ${p.owner_phone ? `<a href="tel:${p.owner_phone}" class="block w-full py-3 rounded-xl bg-[#0D6E8A] text-white text-center text-sm font-bold shadow">📞 ${t('callOwner')}: ${p.owner_phone}</a>` : ''}
           <div class="pt-3 border-t border-slate-200 space-y-3">
             <h3 class="text-sm font-extrabold text-slate-900">${t('reviewsTitle')} (${revs.length})</h3>
             <div class="space-y-2 max-h-48 overflow-y-auto">
-              ${revs.map(r => `<div class="bg-white p-3 rounded-xl border border-slate-200 text-xs"><div class="flex justify-between font-bold"><span>${r.user_name || 'Mehmon'}</span><span class="text-amber-500">${'★'.repeat(r.rating || 5)}</span></div><p class="text-slate-600 mt-1">${r.comment || ''}</p></div>`).join('')}
+              ${revs.map(r => `<div class="bg-white p-3 rounded-xl border border-slate-200 text-xs"><div class="flex justify-between font-bold"><span>${r.user_name || 'Меҳмон'}</span><span class="text-amber-500">${'★'.repeat(r.rating || 5)}</span></div><p class="text-slate-600 mt-1">${r.comment || ''}</p></div>`).join('')}
             </div>
             ${currentUser ? `
               <div class="space-y-2 bg-white p-3 rounded-xl border border-slate-200">
@@ -809,34 +724,26 @@
         </div>`).join('');
       setInterval(() => {
         bannerIdx = (bannerIdx + 1) % list.length;
-        document.getElementById('bannerTrack').style.transform = `translateX(-${bannerIdx * 100}%)`;
-        document.getElementById('bannerCounter').textContent = `${bannerIdx + 1} / ${list.length}`;
-      }, 4500);
-    }
+        document.getElementById('bannerTrack').style.transform = `translateX(-${bannerIdx * 100}\%)`; document.getElementById('bannerCounter').textContent = `${bannerIdx + 1} / ${list.length}`; }, 4500); }  function handleBannerClick(link) { if (link.startsWith('#prop:')) openDetail(link.replace('#prop:', '')); else window.open(link, '_blank'); }  async function init() { setLang(currentLang); setCurrency(currentCurrency); switchTab('home'); const [pRes, rRes, bRes] = await Promise.all([ sb.from('properties').select('*'), sb.from('reviews').select('*').order('created_at', { ascending: false }), sb.from('banners').select('*').order('slot_number', { ascending: true }) ]); allProperties = pRes.data \vert{}\vert{} []; allReviews = rRes.data \vert{}\vert{} []; banners = (bRes.data \vert{}\vert{} []).filter(b => b.image_url); renderBanners(); applyFilters(); if (location.hash.startsWith('#prop:')) openDetail(location.hash.replace('#prop:', '')); }  init(); </script> </body> </html> ```  ---  ### 2-файл: `partner.html` ```html <!DOCTYPE html> <html lang="uz"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /> <title>Hotel.uz — Ҳамкор кабинети</title> <script src="https://cdn.tailwindcss.com"></script> <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> <script src="https://telegram.org/js/telegram-web-app.js"></script> <script src="./config.js"></script> <style> * { -webkit-tap-highlight-color: transparent; } body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #0b4f63; color: #1e293b; min-height: 100vh; } .soft-arch-bg { background-image: url("https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg"); background-size: cover; background-position: center 35\%; background-repeat: no-repeat; } .soft-arch-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient( 180deg, rgba(8, 76, 97, 0.44) 0\%, rgba(13, 110, 138, 0.24) 48\%, rgba(212, 154, 58, 0.30) 100\% ); } .glass-bar { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-color: rgba(212, 154, 58, 0.35); } .glass-card { background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(212, 154, 58, 0.32); box-shadow: 0 8px 24px rgba(8, 35, 48, 0.14); } </style> </head> <body class="pb-12">  <div class="fixed inset-0 -z-10 soft-arch-bg pointer-events-none"></div>  <header class="sticky top-0 z-30 glass-bar border-b shadow-sm"> <div class="max-w-2xl mx-auto px-4 py-3 flex items-center gap-3"> <a href="./index.html" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold">←</a> <div> <h1 class="text-base font-extrabold text-slate-900">Ҳамкор кабинети</h1> <p class="text-[11px] text-[#B07A22] font-medium">Меҳмонхона ва дача эгалари учун</p> </div> </div> </header>  <main class="max-w-2xl mx-auto px-4 pt-6 space-y-4"> <section id="loginBox" class="glass-card rounded-2xl p-6 max-w-md mx-auto space-y-4 text-center"> <div class="w-14 h-14 mx-auto rounded-2xl bg-[#0D6E8A] border border-[#D49A3A] flex items-center justify-center text-2xl text-white shadow">🏨</div> <div> <h2 class="text-lg font-extrabold text-slate-900">Шахсий кабинетга кириш</h2> <p class="text-xs text-slate-500 mt-1">Админ томонидан рўйхатга олинган телефон рақамингизни киритинг</p> </div> <input id="phoneInput" type="tel" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-center font-semibold focus:outline-none focus:border-[#0D6E8A]" placeholder="+998901234567" /> <p id="loginErr" class="hidden text-xs font-bold text-rose-600"></p> <button onclick="loginPartner()" class="w-full py-3 rounded-xl bg-[#0D6E8A] hover:bg-[#084C61] text-white text-sm font-bold shadow transition">Кириш</button> </section>  <section id="dashboardBox" class="hidden space-y-4"> <div class="glass-card rounded-2xl p-4 flex items-center justify-between"> <div> <p class="text-xs text-slate-500">Ҳамкор рақами</p> <p id="partnerPhoneLabel" class="text-sm font-extrabold text-slate-900"></p> </div> <button onclick="logoutPartner()" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold">Чиқиш</button> </div> <div id="partnerProperties" class="space-y-4"></div> </section> </main>  <script> const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); if (window.Telegram?.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.BackButton.show(); Telegram.WebApp.BackButton.onClick(() => { window.location.href = './index.html'; }); }  let partnerPhone = localStorage.getItem('hoteluz_partner_phone') \vert{}\vert{} ''; let tariffsMap = {};  async function loadTariffs() { const { data } = await sb.from('tariffs').select('*'); (data \vert{}\vert{} []).forEach(t => { tariffsMap[t.id] = t; }); }  async function loginPartner() { const phone = document.getElementById('phoneInput').value.trim(); const err = document.getElementById('loginErr'); err.classList.add('hidden'); if (!phone) return; const { data } = await sb.from('properties').select('*').eq('owner_phone', phone); if (!data \vert{}\vert{} !data.length) { err.textContent = 'Бу рақамга бириктирилган объект топилмади.'; err.classList.remove('hidden'); return; } partnerPhone = phone; localStorage.setItem('hoteluz_partner_phone', phone); showDashboard(data); }  function logoutPartner() { partnerPhone = ''; localStorage.removeItem('hoteluz_partner_phone'); document.getElementById('dashboardBox').classList.add('hidden'); document.getElementById('loginBox').classList.remove('hidden'); }  function daysLeft(dateStr) { if (!dateStr) return 0; const diff = Math.ceil((new Date(dateStr) - new Date()) / 86400000); return diff > 0 ? diff : 0; }  async function showDashboard(props) { document.getElementById('loginBox').classList.add('hidden'); document.getElementById('dashboardBox').classList.remove('hidden'); document.getElementById('partnerPhoneLabel').textContent = partnerPhone;  const { data: banners } = await sb.from('banners').select('*'); const container = document.getElementById('partnerProperties');  container.innerHTML = props.map(p => { const left = daysLeft(p.subscription_ends_at); const isTopAlert = p.tariff_id === 'top_vip' && left <= 3; const linkedBanner = (banners \vert{}\vert{} []).find(b => b.link === `#prop:${p.id}`);
+        const bannerLeft = linkedBanner ? daysLeft(linkedBanner.expires_at) : null;
 
-    function handleBannerClick(link) {
-      if (link.startsWith('#prop:')) openDetail(link.replace('#prop:', ''));
-      else window.open(link, '_blank');
-    }
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            ${isTopAlert ? `
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">
+                ⚠️ Топ хизматиз муддати тугашига ${left} кун қолди, яна топга чиқаришни унутманг!
+              </div>` : ''}
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">${p.title_uz || p.title_en || 'Объект'}</h3>
+              <p class="text-xs text-slate-500">Тариф: <strong class="text-[#0D6E8A]">${p.tariff_id \vert{}\vert{} 'free'}</strong> • Қолган муддат: <strong>${left} кун</strong></p>
+              ${bannerLeft !== null ? `<p class="text-xs text-[#B07A22] font-bold mt-0.5">📢 Баннер рекламаси: ${bannerLeft} кун қолди</p>` : ''}
+            </div>
 
-    async function init() {
-      setLang(currentLang);
-      setCurrency(currentCurrency);
-      switchTab('home');
-      const [pRes, rRes, bRes] = await Promise.all([
-        sb.from('properties').select('*'),
-        sb.from('reviews').select('*').order('created_at', { ascending: false }),
-        sb.from('banners').select('*').order('slot_number', { ascending: true })
-      ]);
-      allProperties = pRes.data || [];
-      allReviews = rRes.data || [];
-      banners = (bRes.data || []).filter(b => b.image_url);
-      renderBanners();
-      applyFilters();
-      if (location.hash.startsWith('#prop:')) openDetail(location.hash.replace('#prop:', ''));
-    }
-
-    init();
-  </script>
-</body>
-</html>
+            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-200/70">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Нарх (UZS)</label>
+                <input id="uzs-${p.id}" type="number" value="${p.price_uzs || 0}" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Нарх (USD)</label>
+                <input id="usd-${p.id}" type="number" value="${p.price_usd || 0}" class="w-full bg-white border border-slate-200 rounded-xl px
