@@ -318,6 +318,10 @@ let bannerIndex = 0;
 let bannerList = [];
 let bannerTimer = null;
 
+function isTopVipActive(p) {
+  return p.tariff_id === 'top_vip' && (!p.top_vip_ends_at || new Date(p.top_vip_ends_at) > new Date());
+}
+
 function cyrToLat(str) {
   if (!str) return '';
   const map = {
@@ -673,6 +677,8 @@ function applyFilters() {
     return true;
   });
 
+  filtered.sort((a, b) => (isTopVipActive(b) ? 1 : 0) - (isTopVipActive(a) ? 1 : 0));
+
   document.getElementById('propCountBadge').textContent = `${filtered.length} ${t('та', 'шт.', '')}`;
   renderPropertyCards('propertiesGrid', filtered);
 }
@@ -692,12 +698,16 @@ function renderPropertyCards(containerId, list) {
     const revs = allReviewsMap[p.id] || [];
     const avg = revs.length ? (revs.reduce((s, r) => s + Number(r.rating || 5), 0) / revs.length).toFixed(1) : null;
     const price = getMinRoomPrice(p);
+    const isVip = isTopVipActive(p);
 
     return `<div onclick="openDetailModal('${p.id}')" class="glass-card rounded-2xl overflow-hidden cursor-pointer active:scale-[0.99] transition flex flex-col">
       <div class="relative h-44 bg-teal-950/10">
         <img src="${img}" class="w-full h-full object-cover" loading="lazy" />
         <button onclick="event.stopPropagation(); toggleFav('${p.id}')" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-base shadow ${isFav ? 'text-rose-500' : 'text-teal-900/50'}">${isFav ? '♥' : '♡'}</button>
-        ${avg ? `<div class="absolute top-2.5 left-2.5 bg-black/60 text-white text-[11px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm">⭐ ${avg} (${revs.length})</div>` : ''}
+        <div class="absolute top-2.5 left-2.5 flex gap-1.5">
+          ${isVip ? `<div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full shadow">👑 ТОП</div>` : ''}
+          ${avg ? `<div class="bg-black/60 text-white text-[11px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm">⭐ ${avg} (${revs.length})</div>` : ''}
+        </div>
         <div class="absolute bottom-2 left-2 bg-teal-700/90 text-white text-xs font-extrabold px-2.5 py-1 rounded-xl shadow">${formatPrice(price)}</div>
       </div>
       <div class="p-3 space-y-1">
@@ -1030,13 +1040,13 @@ async function loadInitialData() {
       _getDb().from('banner_ads').select('*').order('slot_number', { ascending: true }),
       _getDb().from('site_settings').select('*')
     ]);
-    allProperties = propRes.data || [];
+    const now = new Date().toISOString();
+    allProperties = (propRes.data || []).filter(p => !p.subscription_ends_at || p.subscription_ends_at > now);
     allReviewsMap = {};
     (revRes.data || []).forEach(r => {
       if (!allReviewsMap[r.property_id]) allReviewsMap[r.property_id] = [];
       allReviewsMap[r.property_id].push(r);
     });
-    const now = new Date().toISOString();
     const activeBanners = (banRes.data || []).filter(b => b.image_url && (!b.expires_at || b.expires_at > now));
     bannerList = activeBanners.length ? activeBanners : DEFAULT_BANNERS;
     renderBanners();
