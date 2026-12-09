@@ -41,7 +41,6 @@
     <a href="./index.html" class="text-xs font-bold text-[#0D6E8A] bg-slate-100 px-3 py-1.5 rounded-xl">Иловага ўтиш →</a>
   </header>
 
-  <!-- Пароль ойнаси -->
   <section id="authBox" class="max-w-sm mx-auto mt-16 p-4">
     <div class="glass-card rounded-2xl p-6 text-center space-y-4">
       <h2 class="text-lg font-extrabold">Админ кириш</h2>
@@ -50,10 +49,8 @@
     </div>
   </section>
 
-  <!-- Асосий панель -->
   <main id="adminMain" class="hidden max-w-3xl mx-auto px-3.5 pt-4 space-y-4">
 
-    <!-- 1. Объект қўшиш / таҳрирлаш -->
     <section class="glass-card rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-extrabold text-slate-900" id="formTitle">➕ Янги объект қўшиш</h2>
@@ -114,13 +111,15 @@
 
       <div class="space-y-2 pt-2 border-t border-slate-200">
         <label class="block text-xs font-bold text-slate-700">📷 Расмлар юклаш (қўшиш):</label>
-        <input id="photoFiles" type="file" accept="image/*" multiple class="block w-full text-xs" />
+        <input id="photoFiles" type="file" accept="image/*" multiple onchange="previewSelectedPhotos()" class="block w-full text-xs" />
+        <div id="selectedPhotosPreview" class="flex flex-wrap gap-2"></div>
         <div id="existingPhotos" class="flex flex-wrap gap-2"></div>
       </div>
 
       <div class="space-y-2 pt-2 border-t border-slate-200">
         <label class="block text-xs font-bold text-slate-700">🎥 Видео (2 мин гача):</label>
-        <input id="videoFile" type="file" accept="video/*" class="block w-full text-xs" />
+        <input id="videoFile" type="file" accept="video/*" onchange="previewSelectedVideo()" class="block w-full text-xs" />
+        <div id="selectedVideoPreview" class="text-xs"></div>
         <div id="existingVideo" class="text-xs"></div>
       </div>
 
@@ -131,7 +130,6 @@
       </div>
     </section>
 
-    <!-- 2. Юкланган объектлар -->
     <section class="glass-card rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-extrabold">🏨 Юкланган объектлар (<span id="propsCount">0</span>)</h2>
@@ -140,7 +138,6 @@
       <div id="propsList" class="space-y-2.5"></div>
     </section>
 
-    <!-- 3. Тариф нархларини таҳрирлаш (устига босганда очилади) -->
     <section class="glass-card rounded-2xl overflow-hidden">
       <button onclick="toggleTariffsPanel()" class="w-full p-4 flex items-center justify-between text-left">
         <span class="text-sm font-extrabold text-slate-900">💳 Тариф нархларини таҳрирлаш</span>
@@ -149,7 +146,6 @@
       <div id="tariffsBody" class="hidden px-4 pb-4 space-y-2.5 border-t border-slate-200/70 pt-3"></div>
     </section>
 
-    <!-- 4. Тўловлар жадвали -->
     <section class="glass-card rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-extrabold">💰 Тўловлар жадвали</h2>
@@ -158,7 +154,6 @@
       <div id="paymentsList" class="space-y-2 text-xs"></div>
     </section>
 
-    <!-- 5. Рўйхатдан ўтган фойдаланувчилар -->
     <section class="glass-card rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-extrabold">👥 Рўйхатдан ўтган фойдаланувчилар</h2>
@@ -167,7 +162,6 @@
       <div id="usersList" class="space-y-2 text-xs"></div>
     </section>
 
-    <!-- 6. Реклама баннерлари -->
     <section class="glass-card rounded-2xl p-4 space-y-3">
       <h2 class="text-sm font-extrabold">📢 Реклама баннерлари (5 та 1 ойлик жой)</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -182,12 +176,12 @@
         </select>
         <input id="bannerExtLink" type="text" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs" placeholder="Ёки ташқи ҳавола (https://...)" />
       </div>
-      <input id="bannerFile" type="file" accept="image/*" class="block w-full text-xs" />
+      <input id="bannerFile" type="file" accept="image/*" onchange="previewBanner()" class="block w-full text-xs" />
+      <div id="bannerPreview" class="flex"></div>
       <button onclick="saveBanner()" class="w-full py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold shadow">➕ Баннерни сақлаш (1 ой)</button>
       <div id="bannersList" class="space-y-2 text-xs"></div>
     </section>
 
-    <!-- 7. Изоҳлар назорати -->
     <section class="glass-card rounded-2xl p-4 space-y-3">
       <h2 class="text-sm font-extrabold">💬 Изоҳлар назорати</h2>
       <div id="reviewsList" class="space-y-2 text-xs"></div>
@@ -200,23 +194,12 @@
     let currentVideoUrl = '';
 
     const AMENITY_LABELS = {
-      wifi: 'Wi-Fi',
-      pool: 'Бассейн',
-      heated_pool: 'Иситиладиган бассейн',
-      halal: 'Ҳалол',
-      family: 'Оилавий',
-      breakfast: 'Нонушта',
-      ac: 'Кондиционер',
-      parking: 'Автотураргоҳ',
-      emehmon: 'E-mehmon рўйхат',
-      mountain: 'Тоғ манзараси',
-      transfer: 'Трансфер',
-      sauna: 'Сауна',
-      kitchen: 'Ошхона',
-      bbq: 'Мангал / Кабоб',
-      tv: 'Телевизор',
-      washer: 'Кир ювиш машинаси',
-      playground: 'Болалар майдончаси'
+      wifi: 'Wi-Fi', pool: 'Бассейн', heated_pool: 'Иситиладиган бассейн',
+      halal: 'Ҳалол', family: 'Оилавий', breakfast: 'Нонушта',
+      ac: 'Кондиционер', parking: 'Автотураргоҳ', emehmon: 'E-mehmon рўйхат',
+      mountain: 'Тоғ манзараси', transfer: 'Трансфер', sauna: 'Сауна',
+      kitchen: 'Ошхона', bbq: 'Мангал / Кабоб', tv: 'Телевизор',
+      washer: 'Кир ювиш машинаси', playground: 'Болалар майдончаси'
     };
 
     function loginAdmin() {
@@ -227,6 +210,29 @@
       } else {
         alert('Парол нотўғри!');
       }
+    }
+
+    function previewSelectedPhotos() {
+      const files = [...document.getElementById('photoFiles').files];
+      document.getElementById('selectedPhotosPreview').innerHTML = files.map(f => `
+        <div class="w-20 h-20 rounded-xl overflow-hidden border-2 border-[#0D6E8A] relative shadow-sm">
+          <img src="${URL.createObjectURL(f)}" class="w-full h-full object-cover" />
+          <span class="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[9px] px-1 truncate">${f.name}</span>
+        </div>`).join('');
+    }
+
+    function previewSelectedVideo() {
+      const f = document.getElementById('videoFile').files[0];
+      document.getElementById('selectedVideoPreview').innerHTML = f
+        ? `<video src="${URL.createObjectURL(f)}" controls class="w-48 max-h-32 rounded-xl border border-[#0D6E8A]"></video>`
+        : '';
+    }
+
+    function previewBanner() {
+      const f = document.getElementById('bannerFile').files[0];
+      document.getElementById('bannerPreview').innerHTML = f
+        ? `<img src="${URL.createObjectURL(f)}" class="h-20 rounded-xl border border-amber-500 object-cover" />`
+        : '';
     }
 
     function toggleTariffsPanel() {
@@ -340,6 +346,8 @@
       ['title_uz','title_ru','title_en','price_uzs','price_usd','max_guests','rooms','owner_phone','description_uz','description_ru','description_en'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('photoFiles').value = '';
       document.getElementById('videoFile').value = '';
+      document.getElementById('selectedPhotosPreview').innerHTML = '';
+      document.getElementById('selectedVideoPreview').innerHTML = '';
       document.querySelectorAll('.am-check').forEach(c => c.checked = false);
       currentPhotos = [];
       currentVideoUrl = '';
@@ -355,9 +363,12 @@
       document.getElementById('bannerPropLink').innerHTML = `<option value="">-- Объект карточкасига боғлаш --</option>` + list.map(p => `<option value="#prop:${p.id}">${p.title_uz || p.id}</option>`).join('');
       box.innerHTML = list.map(p => `
         <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
-          <div>
-            <p class="font-extrabold text-slate-900">${p.title_uz || 'Номсиз'}</p>
-            <p class="text-slate-500">${Number(p.price_uzs||0).toLocaleString()} сўм • ${p.tariff_id || 'free'}</p>
+          <div class="flex items-center gap-2.5">
+            ${(p.photos && p.photos[0]) ? `<img src="${p.photos[0]}" class="w-11 h-11 rounded-lg object-cover shrink-0" />` : ''}
+            <div>
+              <p class="font-extrabold text-slate-900">${p.title_uz || 'Номсиз'}</p>
+              <p class="text-slate-500">${Number(p.price_uzs||0).toLocaleString()} сўм • ${p.tariff_id || 'free'}</p>
+            </div>
           </div>
           <div class="flex gap-1.5">
             <button onclick='editProp(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-[#0D6E8A] font-bold">✏️</button>
@@ -434,7 +445,10 @@
       const expires_at = new Date(Date.now() + 30 * 86400000).toISOString();
       const payload = { slot_number, title, link, expires_at };
       if (image_url) payload.image_url = image_url;
-      await sb.from('banner_ads').upsert(payload, { onConflict: 'slot_number' });
+      const { error } = await sb.from('banner_ads').upsert(payload, { onConflict: 'slot_number' });
+      if (error) { alert('Хатолик: ' + error.message); return; }
+      document.getElementById('bannerFile').value = '';
+      document.getElementById('bannerPreview').innerHTML = '';
       loadBanners();
       alert('Баннер сақланди!');
     }
@@ -445,7 +459,7 @@
       if (error) { box.innerHTML = `<p class="text-xs font-bold text-rose-600">Хатолик: ${error.message}</p>`; return; }
       box.innerHTML = (data || []).map(b => {
         const left = b.expires_at ? Math.max(0, Math.ceil((new Date(b.expires_at) - new Date()) / 86400000)) : 0;
-        return `<div class="bg-white p-2.5 rounded-xl border border-slate-200 flex justify-between"><span><strong>${b.slot_number}-слот:</strong> ${b.title || ''}</span><span class="font-bold text-[#B07A22]">${left} кун қолди</span></div>`;
+        return `<div class="bg-white p-2.5 rounded-xl border border-slate-200 flex justify-between items-center"><div class="flex items-center gap-2">${b.image_url ? `<img src="${b.image_url}" class="w-10 h-8 rounded object-cover" />` : ''}<span><strong>${b.slot_number}-слот:</strong> ${b.title || ''}</span></div><span class="font-bold text-[#B07A22]">${left} кун қолди</span></div>`;
       }).join('');
     }
 
