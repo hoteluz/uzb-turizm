@@ -210,6 +210,20 @@
     </div>
   </div>
 
+  <!-- OLX услубидаги тўлиқ экранли расм галереяси (Lightbox) -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-[60] bg-black flex flex-col">
+    <div class="flex items-center justify-between px-4 py-3 text-white bg-black/60">
+      <span id="lightboxCounter" class="text-sm font-bold">1 / 1</span>
+      <button onclick="closeLightbox()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold flex items-center justify-center">✕</button>
+    </div>
+    <div class="relative flex-1 flex items-center overflow-hidden">
+      <div id="lightboxTrack" onscroll="onLightboxScroll()" class="w-full h-full flex overflow-x-auto snap-x snap-mandatory no-scrollbar items-center"></div>
+      <button onclick="stepLightbox(-1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 text-white text-xl font-bold flex items-center justify-center">‹</button>
+      <button onclick="stepLightbox(1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 text-white text-xl font-bold flex items-center justify-center">›</button>
+    </div>
+    <div id="lightboxThumbs" class="flex gap-2 px-3 py-3 overflow-x-auto no-scrollbar bg-black/80 border-t border-white/10"></div>
+  </div>
+
   <nav class="fixed bottom-0 inset-x-0 z-40 glass-bar border-t shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
     <div class="max-w-3xl mx-auto grid grid-cols-5 h-16">
       <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold">
@@ -253,6 +267,8 @@
     let banners = [];
     let bannerIdx = 0;
     let activeTab = 'home';
+    let lightboxPhotos = [];
+    let lightboxIdx = 0;
 
     const DESTINATIONS = [
       { id: 'samarkand', name_uz: 'Самарқанд (Регистон)', name_ru: 'Самарканд (Регистан)', name_en: 'Samarkand (Registan)', query: 'samarqand', img: 'https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg' },
@@ -562,7 +578,8 @@
     function renderPropertyCard(p) {
       const title = locText(p.title_uz, p.title_ru, p.title_en);
       const isFav = favorites.includes(p.id);
-      const img = (Array.isArray(p.photos) && p.photos.length) ? p.photos[0] : 'https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg';
+      const photos = Array.isArray(p.photos) ? p.photos : [];
+      const img = photos.length ? photos[0] : 'https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg';
       const cat = CATEGORIES.find(c => c.id === p.category) || CATEGORIES[0];
       const catName = locText(cat.uz, cat.ru, cat.en);
       const rat = getPropRating(p.id);
@@ -576,6 +593,7 @@
               ${isTop ? `<span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#D49A3A] to-[#B07A22] text-white text-[10px] font-extrabold shadow">★ TOP VIP</span>` : ''}
               <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-slate-800 text-[10px] font-bold shadow">${cat.icon} ${catName}</span>
             </div>
+            ${photos.length > 1 ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-bold">📷 ${photos.length}</span>` : ''}
             <button onclick="event.stopPropagation(); toggleFavorite('${p.id}')" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 flex items-center justify-center shadow text-sm">
               ${isFav ? '❤️' : '🤍'}
             </button>
@@ -734,6 +752,68 @@
       renderProfile();
     }
 
+    function onDetailSliderScroll(total) {
+      const slider = document.getElementById('detailSlider');
+      if (!slider) return;
+      const idx = Math.round(slider.scrollLeft / slider.clientWidth) + 1;
+      const badge = document.getElementById('detailPhotoCounter');
+      if (badge) badge.textContent = `${Math.min(Math.max(idx, 1), total)} / ${total}`;
+    }
+
+    function stepDetailSlider(dir) {
+      const slider = document.getElementById('detailSlider');
+      if (!slider) return;
+      slider.scrollBy({ left: dir * slider.clientWidth, behavior: 'smooth' });
+    }
+
+    function openLightbox(photos, idx) {
+      lightboxPhotos = photos;
+      lightboxIdx = idx || 0;
+      document.getElementById('lightboxTrack').innerHTML = photos.map(src => `
+        <div class="w-full h-full shrink-0 snap-center flex items-center justify-center p-2">
+          <img src="${src}" class="max-w-full max-h-full object-contain" />
+        </div>`).join('');
+      document.getElementById('lightboxThumbs').innerHTML = photos.map((src, i) => `
+        <img src="${src}" onclick="jumpLightbox(${i})" class="w-14 h-14 rounded-lg object-cover shrink-0 cursor-pointer border-2 ${i === lightboxIdx ? 'border-[#D49A3A]' : 'border-transparent opacity-60'}" id="lb-thumb-${i}" />`).join('');
+      document.getElementById('lightboxModal').classList.remove('hidden');
+      setTimeout(() => jumpLightbox(lightboxIdx, true), 20);
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+    }
+
+    function jumpLightbox(i, instant = false) {
+      const track = document.getElementById('lightboxTrack');
+      if (!track) return;
+      lightboxIdx = i;
+      track.scrollTo({ left: i * track.clientWidth, behavior: instant ? 'instant' : 'smooth' });
+      updateLightboxUI();
+    }
+
+    function stepLightbox(dir) {
+      const next = (lightboxIdx + dir + lightboxPhotos.length) % lightboxPhotos.length;
+      jumpLightbox(next);
+    }
+
+    function onLightboxScroll() {
+      const track = document.getElementById('lightboxTrack');
+      if (!track || !track.clientWidth) return;
+      const idx = Math.round(track.scrollLeft / track.clientWidth);
+      if (idx !== lightboxIdx && idx >= 0 && idx < lightboxPhotos.length) {
+        lightboxIdx = idx;
+        updateLightboxUI();
+      }
+    }
+
+    function updateLightboxUI() {
+      document.getElementById('lightboxCounter').textContent = `${lightboxIdx + 1} / ${lightboxPhotos.length}`;
+      lightboxPhotos.forEach((_, i) => {
+        const th = document.getElementById(`lb-thumb-${i}`);
+        if (th) th.className = `w-14 h-14 rounded-lg object-cover shrink-0 cursor-pointer border-2 ${i === lightboxIdx ? 'border-[#D49A3A]' : 'border-transparent opacity-60'}`;
+      });
+    }
+
     function openDetail(id) {
       const p = allProperties.find(x => x.id === id);
       if (!p) return;
@@ -745,12 +825,18 @@
         const d = AMENITY_DICT[k];
         return `<span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-[#D49A3A]/30 text-xs font-semibold text-slate-800">${d ? locText(d.uz, d.ru, d.en) : k}</span>`;
       }).join('');
+      const photosJson = JSON.stringify(photos).replace(/'/g, "&#39;");
 
       document.getElementById('detailCard').innerHTML = `
         <div class="relative">
-          <div class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar h-64 bg-slate-900">
-            ${photos.map(src => `<img src="${src}" class="w-full h-full object-cover shrink-0 snap-center" />`).join('')}
+          <div id="detailSlider" onscroll="onDetailSliderScroll(${photos.length})" class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar h-64 bg-slate-900">
+            ${photos.map((src, i) => `<img src="${src}" onclick='openLightbox(${photosJson}, ${i})' class="w-full h-full object-cover shrink-0 snap-center cursor-zoom-in" />`).join('')}
           </div>
+          ${photos.length > 1 ? `
+            <button onclick="stepDetailSlider(-1)" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 text-white font-bold flex items-center justify-center">‹</button>
+            <button onclick="stepDetailSlider(1)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 text-white font-bold flex items-center justify-center">›</button>
+          ` : ''}
+          <span id="detailPhotoCounter" class="absolute bottom-2.5 right-3 px-2.5 py-0.5 rounded-full bg-black/65 text-white text-xs font-bold">1 / ${photos.length}</span>
           <button onclick="document.getElementById('detailModal').classList.add('hidden')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-slate-800 font-bold shadow">✕</button>
         </div>
         <div class="p-5 space-y-4">
