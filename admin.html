@@ -110,7 +110,10 @@
       </div>
 
       <div class="space-y-2 pt-2 border-t border-slate-200">
-        <label class="block text-xs font-bold text-slate-700">📷 Расмлар юклаш (қўшиш):</label>
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-bold text-slate-700">📷 Расмлар юклаш (12 тагача):</label>
+          <span id="photoLimitBadge" class="text-[11px] font-bold text-[#0D6E8A]">0 / 12</span>
+        </div>
         <input id="photoFiles" type="file" accept="image/*" multiple onchange="previewSelectedPhotos()" class="block w-full text-xs" />
         <div id="selectedPhotosPreview" class="flex flex-wrap gap-2"></div>
         <div id="existingPhotos" class="flex flex-wrap gap-2"></div>
@@ -212,13 +215,27 @@
       }
     }
 
+    function updatePhotoBadge() {
+      const selectedCount = document.getElementById('photoFiles').files.length;
+      document.getElementById('photoLimitBadge').textContent = `${currentPhotos.length + selectedCount} / 12`;
+    }
+
     function previewSelectedPhotos() {
-      const files = [...document.getElementById('photoFiles').files];
+      const input = document.getElementById('photoFiles');
+      const files = [...input.files];
+      if (currentPhotos.length + files.length > 12) {
+        alert('Жами энг кўпи билан 12 та расм юклаш мумкин!');
+        input.value = '';
+        document.getElementById('selectedPhotosPreview').innerHTML = '';
+        updatePhotoBadge();
+        return;
+      }
       document.getElementById('selectedPhotosPreview').innerHTML = files.map(f => `
         <div class="w-20 h-20 rounded-xl overflow-hidden border-2 border-[#0D6E8A] relative shadow-sm">
           <img src="${URL.createObjectURL(f)}" class="w-full h-full object-cover" />
           <span class="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[9px] px-1 truncate">${f.name}</span>
         </div>`).join('');
+      updatePhotoBadge();
     }
 
     function previewSelectedVideo() {
@@ -286,6 +303,7 @@
       document.getElementById('existingVideo').innerHTML = currentVideoUrl
         ? `<div class="flex items-center gap-2"><span class="text-emerald-700 font-bold">Видео бор</span><button onclick="currentVideoUrl=''; renderExistingMedia();" class="text-rose-600 font-bold">Ўчириш</button></div>`
         : '';
+      updatePhotoBadge();
     }
 
     async function saveProperty() {
@@ -294,6 +312,9 @@
       status.textContent = 'Сақланмоқда...';
       try {
         const photoInput = document.getElementById('photoFiles');
+        if (currentPhotos.length + photoInput.files.length > 12) {
+          throw new Error('Жами 12 тадан ортиқ расм юклаб бўлмайди!');
+        }
         for (const f of photoInput.files) {
           currentPhotos.push(await uploadMedia(f, 'photos'));
         }
