@@ -61,9 +61,7 @@
 
   <!-- Top Bar -->
   <header class="glass-bar border-b sticky top-0 z-30 px-4 py-3 flex items-center justify-between gap-2">
-    <div class="flex items-center gap-2">
-      <span class="text-xl font-extrabold tracking-tight text-teal-900">Hotel.uz</span>
-    </div>
+    <span class="text-xl font-extrabold tracking-tight text-teal-900">Hotel.uz</span>
     <div class="flex items-center gap-1 bg-white/80 p-1 rounded-full border border-teal-100">
       <button onclick="setLang('uz_cyrl')" id="lang_uz_cyrl" class="lang-btn px-2.5 py-1 rounded-full text-[11px] font-extrabold">ЎЗ</button>
       <button onclick="setLang('uz_lat')" id="lang_uz_lat" class="lang-btn px-2.5 py-1 rounded-full text-[11px] font-extrabold">O'Z</button>
@@ -74,24 +72,18 @@
 
   <!-- HOME VIEW -->
   <main id="homeView" class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
-    <!-- Search -->
     <div class="glass-card rounded-2xl p-2 flex items-center gap-2">
       <span class="pl-2 text-teal-700">🔍</span>
       <input id="searchInput" oninput="applyFilters()" type="text" placeholder="Меҳмонхона, шаҳар ёки дача қидириш..." class="w-full bg-transparent text-sm outline-none py-1.5" />
     </div>
 
-    <!-- Banner Carousel -->
     <div id="bannerSection" class="hidden">
       <div id="bannerTrack" class="snap-x-gallery no-scrollbar gap-3 rounded-3xl"></div>
     </div>
 
-    <!-- Categories -->
     <div id="categoriesRow" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
-    <!-- Properties Feed -->
     <div id="propertiesFeed" class="grid grid-cols-1 gap-4"></div>
 
-    <!-- Famous Destinations -->
     <section class="pt-2">
       <h2 id="destinationsTitle" class="text-base font-extrabold text-teal-950 mb-2.5">Машҳур туристик манзиллар</h2>
       <div id="destinationsRow" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
@@ -112,16 +104,15 @@
         <input id="uName" type="text" placeholder="Исмингиз" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
         <input id="uPhone" type="tel" placeholder="+998901234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
         <input id="uPass" type="password" placeholder="Парол" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
-        <button onclick="registerOrLoginUser()" id="uSubmitBtn" class="w-full py-3 rounded-2xl bg-teal-600 text-white font-bold shadow">Кириш / Рўйхатдан ўтиш</button>
+        <button onclick="registerOrLoginUser()" class="w-full py-3 rounded-2xl bg-teal-600 text-white font-bold shadow">Кириш / Рўйхатдан ўтиш</button>
       </div>
       <div id="profileLoggedBox" class="hidden space-y-2">
         <p class="text-sm font-bold text-teal-900" id="loggedUserName"></p>
         <p class="text-xs text-slate-600" id="loggedUserPhone"></p>
-        <button onclick="logoutUser()" id="logoutBtn" class="px-4 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold">Чиқиш</button>
+        <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold">Чиқиш</button>
       </div>
     </div>
 
-    <!-- Partnership & Suggestions Card -->
     <div class="glass-card rounded-3xl p-5 space-y-3">
       <h2 id="coopTitle" class="text-base font-extrabold text-teal-950">🤝 Ҳамкорлик ва таклифлар</h2>
       <p id="coopDesc" class="text-xs text-slate-600">Савол, таклиф ёки ҳамкорлик бўйича админ билан бевосита боғланинг:</p>
@@ -133,20 +124,18 @@
   <div id="filterModal" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center">
     <div class="glass-card w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="filterModalTitle" class="text-base font-extrabold text-teal-950">⚙️ Фильтр ва Валюта</h3>
+        <h3 class="text-base font-extrabold text-teal-950">⚙️ Фильтр ва Валюта</h3>
         <button onclick="closeFilterModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
       </div>
-
       <div>
-        <label id="currencyLabel" class="block text-xs font-bold text-slate-600 mb-1.5">Валюта (МБ курси: <span id="cbuRateBadge">12 850</span> сўм)</label>
+        <label class="block text-xs font-bold text-slate-600 mb-1.5">Валюта (МБ курси: <span id="cbuRateBadge">12 850</span> сўм)</label>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="setCurrency('UZS')" id="cur_UZS" class="py-2.5 rounded-xl font-bold text-xs border">🇺🇿 Сўм (UZS)</button>
           <button onclick="setCurrency('USD')" id="cur_USD" class="py-2.5 rounded-xl font-bold text-xs border">🇺🇸 Доллар (USD)</button>
         </div>
       </div>
-
       <div>
-        <label id="regionLabel" class="block text-xs font-bold text-slate-600 mb-1.5">Ҳудуд</label>
+        <label class="block text-xs font-bold text-slate-600 mb-1.5">Ҳудуд</label>
         <select id="filterRegion" onchange="applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm">
           <option value="">Барча ҳудудлар</option>
           <option value="tashkent_city">Тошкент ш.</option>
@@ -165,8 +154,7 @@
           <option value="karakalpakstan">Қорақалпоғистон</option>
         </select>
       </div>
-
-      <button onclick="closeFilterModal()" id="applyFilterBtn" class="w-full py-3 rounded-2xl bg-teal-600 text-white font-bold">Қўллаш</button>
+      <button onclick="closeFilterModal()" class="w-full py-3 rounded-2xl bg-teal-600 text-white font-bold">Қўллаш</button>
     </div>
   </div>
 
@@ -179,7 +167,6 @@
           <span id="detailPhotoCounter" class="absolute bottom-3 right-3 bg-black/65 text-white text-xs font-bold px-2.5 py-1 rounded-full">1 / 1</span>
           <button onclick="closeDetailModal()" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-slate-900 font-extrabold shadow flex items-center justify-center">✕</button>
         </div>
-
         <div id="detailContent" class="p-5 space-y-4"></div>
       </div>
     </div>
@@ -215,22 +202,29 @@
   </nav>
 
   <script>
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.expand();
+    var _hotelDb = null;
+    function _getDb() {
+      if (!_hotelDb && window.supabase && typeof window.supabase.createClient === "function") {
+        var u = (typeof SUPABASE_URL !== "undefined" && SUPABASE_URL) ? SUPABASE_URL : "https://nchyiwcdzgxbohnkicuw.supabase.co";
+        var k = (typeof SUPABASE_ANON_KEY !== "undefined" && SUPABASE_ANON_KEY) ? SUPABASE_ANON_KEY : "sb_publishable_NhjBD02WGhl0t_7XTNTN3Q_ZkWIvtQL";
+        _hotelDb = window.supabase.createClient(u, k);
+      }
+      return _hotelDb;
     }
 
-    let currentLang = localStorage.getItem("hoteluz_lang") || "uz_cyrl";
-    let currentCurrency = localStorage.getItem("hoteluz_cur") || "UZS";
-    let usdRate = 12850;
-    let allProperties = [];
-    let favorites = JSON.parse(localStorage.getItem("hoteluz_favs") || "[]");
-    let currentCategory = "all";
-    let activeDetailPhotos = [];
-    let adminPhone = "";
-    let adminTelegram = "@Uzhoteltop_bot";
+    if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.expand();
 
-    const I18N = {
+    var currentLang = localStorage.getItem("hoteluz_lang") || "uz_cyrl";
+    var currentCurrency = localStorage.getItem("hoteluz_cur") || "UZS";
+    var usdRate = 12850;
+    var allProperties = [];
+    var favorites = JSON.parse(localStorage.getItem("hoteluz_favs") || "[]");
+    var currentCategory = "all";
+    var activeDetailPhotos = [];
+    var adminPhone = "";
+    var adminTelegram = "@Uzhoteltop_bot";
+
+    var I18N = {
       uz_cyrl: {
         search: "Меҳмонхона, шаҳар ёки дача қидириш...",
         destinations: "Машҳур туристик манзиллар",
@@ -243,7 +237,10 @@
         perNight: "суткасига",
         checkin: "Кириш",
         checkout: "Чиқиш",
-        roomPrices: "Хона турлари бўйича нархлар",
+        roomPrices: "Хона тарифлари",
+        tierStandard: "Стандарт",
+        tierComfort: "Комфорт",
+        tierLux: "Люкс",
         person: "кишилик",
         callOwner: "📞 Эгасига қўнғироқ қилиш",
         noFavs: "Севимлиларга ҳали объект қўшилмаган.",
@@ -262,8 +259,11 @@
         perNight: "за сутки",
         checkin: "Заезд",
         checkout: "Выезд",
-        roomPrices: "Цены по типам номеров",
-        person: "местный",
+        roomPrices: "Тарифы номеров",
+        tierStandard: "Стандарт",
+        tierComfort: "Комфорт",
+        tierLux: "Люкс",
+        person: "местн.",
         callOwner: "📞 Позвонить владельцу",
         noFavs: "В избранном пока нет объектов.",
         navHome: "Главная", navFilter: "Фильтр", navFav: "Избранное", navPartner: "Партнёр", navProfile: "Профиль",
@@ -281,7 +281,10 @@
         perNight: "per night",
         checkin: "Check-in",
         checkout: "Check-out",
-        roomPrices: "Room Rates by Capacity",
+        roomPrices: "Room Rates",
+        tierStandard: "Standard",
+        tierComfort: "Comfort",
+        tierLux: "Lux",
         person: "person",
         callOwner: "📞 Call Owner",
         noFavs: "No favorites added yet.",
@@ -290,7 +293,7 @@
       }
     };
 
-    const AMENITY_I18N = {
+    var AMENITY_I18N = {
       wifi: { uz_cyrl: "Wi-Fi", ru: "Wi-Fi", en: "Wi-Fi" },
       pool: { uz_cyrl: "Бассейн", ru: "Бассейн", en: "Pool" },
       heated_pool: { uz_cyrl: "Иситиладиган бассейн", ru: "Тёплый бассейн", en: "Heated Pool" },
@@ -305,7 +308,7 @@
       mountain_view: { uz_cyrl: "Тоғ манзараси", ru: "Вид на горы", en: "Mountain View" }
     };
 
-    const DESTINATIONS = [
+    var DESTINATIONS = [
       { name: "Самарқанд • Регистон", img: "https://upload.wikimedia.org/wikipedia/commons/0/00/Registan_square_Samarkand.jpg", region: "samarkand" },
       { name: "Бухоро • Пойи Калон", img: "https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg", region: "bukhara" },
       { name: "Хива • Ичан Қалъа", img: "https://upload.wikimedia.org/wikipedia/commons/5/5b/Itchan_Kala_Khiva_World_Heritage_Site.jpg", region: "khorezm" },
@@ -314,7 +317,7 @@
     ];
 
     function cyrToLat(str) {
-      const map = {
+      var map = {
         'А':'A','а':'a','Б':'B','б':'b','В':'V','в':'v','Г':'G','г':'g','Д':'D','д':'d',
         'Е':'E','е':'e','Ё':'Yo','ё':'yo','Ж':'J','ж':'j','З':'Z','з':'z','И':'I','и':'i',
         'Й':'Y','й':'y','К':'K','к':'k','Л':'L','л':'l','М':'M','м':'m','Н':'N','н':'n',
@@ -323,30 +326,30 @@
         'Ш':'Sh','ш':'sh','Ъ':"'",'ъ':"'",'Ь':'','ь':'','Э':'E','э':'e','Ю':'Yu','ю':'yu',
         'Я':'Ya','я':'ya','Ў':"O'",'ў':"o'",'Қ':'Q','қ':'q','Ғ':"G'",'ғ':"g'",'Ҳ':'H','ҳ':'h'
       };
-      return String(str || "").split("").map(ch => map[ch] !== undefined ? map[ch] : ch).join("");
+      return String(str || "").split("").map(function(ch) { return map[ch] !== undefined ? map[ch] : ch; }).join("");
     }
 
     function t(key) {
-      const base = currentLang === "uz_lat" ? I18N.uz_cyrl : (I18N[currentLang] || I18N.uz_cyrl);
-      const val = base[key];
+      var base = currentLang === "uz_lat" ? I18N.uz_cyrl : (I18N[currentLang] || I18N.uz_cyrl);
+      var val = base[key];
       return currentLang === "uz_lat" ? cyrToLat(val) : val;
     }
 
-    function formatMoney(uzs, usd = 0) {
-      const u = Number(uzs || 0);
-      const d = Number(usd || 0);
+    function formatMoney(uzs, usd) {
+      var u = Number(uzs || 0);
+      var d = Number(usd || 0);
       if (currentCurrency === "USD") {
-        const val = d > 0 ? d : Math.round(u / usdRate);
-        return `$${val.toLocaleString("en-US")}`;
+        var val = d > 0 ? d : Math.round(u / usdRate);
+        return "$" + val.toLocaleString("en-US");
       }
-      const val = u > 0 ? u : Math.round(d * usdRate);
-      return `${val.toLocaleString("ru-RU")} UZS`;
+      var valU = u > 0 ? u : Math.round(d * usdRate);
+      return valU.toLocaleString("ru-RU") + " UZS";
     }
 
     async function fetchCbuRate() {
       try {
-        const res = await fetch("https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/");
-        const json = await res.json();
+        var res = await fetch("https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/");
+        var json = await res.json();
         if (json && json[0] && json[0].Rate) {
           usdRate = parseFloat(json[0].Rate);
           document.getElementById("cbuRateBadge").textContent = Math.round(usdRate).toLocaleString("ru-RU");
@@ -357,8 +360,8 @@
     function setLang(lang) {
       currentLang = lang;
       localStorage.setItem("hoteluz_lang", lang);
-      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("bg-teal-600", "text-white"));
-      document.getElementById(`lang_${lang}`).classList.add("bg-teal-600", "text-white");
+      document.querySelectorAll(".lang-btn").forEach(function(b) { b.classList.remove("bg-teal-600", "text-white"); });
+      document.getElementById("lang_" + lang).classList.add("bg-teal-600", "text-white");
 
       document.getElementById("searchInput").placeholder = t("search");
       document.getElementById("destinationsTitle").textContent = t("destinations");
@@ -382,19 +385,18 @@
     function setCurrency(cur) {
       currentCurrency = cur;
       localStorage.setItem("hoteluz_cur", cur);
-      document.getElementById("cur_UZS").className = `py-2.5 rounded-xl font-bold text-xs border ${cur === "UZS" ? "bg-teal-600 text-white border-teal-600" : "bg-white text-slate-700 border-slate-200"}`;
-      document.getElementById("cur_USD").className = `py-2.5 rounded-xl font-bold text-xs border ${cur === "USD" ? "bg-teal-600 text-white border-teal-600" : "bg-white text-slate-700 border-slate-200"}`;
+      document.getElementById("cur_UZS").className = "py-2.5 rounded-xl font-bold text-xs border " + (cur === "UZS" ? "bg-teal-600 text-white border-teal-600" : "bg-white text-slate-700 border-slate-200");
+      document.getElementById("cur_USD").className = "py-2.5 rounded-xl font-bold text-xs border " + (cur === "USD" ? "bg-teal-600 text-white border-teal-600" : "bg-white text-slate-700 border-slate-200");
       applyFilters();
       renderFavorites();
     }
 
     function switchTab(tab) {
-      ["homeView", "favoritesView", "profileView"].forEach(id => document.getElementById(id).classList.add("hidden"));
-      ["nav_home", "nav_favorites", "nav_profile"].forEach(id => {
+      ["homeView", "favoritesView", "profileView"].forEach(function(id) { document.getElementById(id).classList.add("hidden"); });
+      ["nav_home", "nav_favorites", "nav_profile"].forEach(function(id) {
         document.getElementById(id).classList.remove("text-teal-700");
         document.getElementById(id).classList.add("text-slate-500");
       });
-
       if (tab === "home") {
         document.getElementById("homeView").classList.remove("hidden");
         document.getElementById("nav_home").classList.add("text-teal-700");
@@ -412,15 +414,13 @@
     function closeFilterModal() { document.getElementById("filterModal").classList.add("hidden"); }
 
     function renderCategories() {
-      const cats = currentLang === "uz_lat"
-        ? Object.fromEntries(Object.entries(I18N.uz_cyrl.cats).map(([k, v]) => [k, cyrToLat(v)]))
-        : (I18N[currentLang]?.cats || I18N.uz_cyrl.cats);
+      var cats = currentLang === "uz_lat"
+        ? Object.fromEntries(Object.entries(I18N.uz_cyrl.cats).map(function(e) { return [e[0], cyrToLat(e[1])]; }))
+        : (I18N[currentLang] ? I18N[currentLang].cats : I18N.uz_cyrl.cats);
 
-      document.getElementById("categoriesRow").innerHTML = Object.entries(cats).map(([k, label]) => `
-        <button onclick="selectCategory('${k}')" class="px-4 py-2 rounded-full text-xs font-extrabold whitespace-nowrap transition ${currentCategory === k ? "bg-teal-600 text-white shadow" : "glass-card text-teal-900"}">
-          ${label}
-        </button>
-      `).join("");
+      document.getElementById("categoriesRow").innerHTML = Object.entries(cats).map(function(e) {
+        return '<button onclick="selectCategory(\'' + e[0] + '\')" class="px-4 py-2 rounded-full text-xs font-extrabold whitespace-nowrap transition ' + (currentCategory === e[0] ? "bg-teal-600 text-white shadow" : "glass-card text-teal-900") + '">' + e[1] + '</button>';
+      }).join("");
     }
 
     function selectCategory(cat) {
@@ -430,12 +430,11 @@
     }
 
     function renderDestinations() {
-      document.getElementById("destinationsRow").innerHTML = DESTINATIONS.map(d => `
-        <button onclick="filterByRegion('${d.region}')" class="w-40 shrink-0 glass-card rounded-2xl overflow-hidden text-left">
-          <img src="${d.img}" class="w-full h-24 object-cover" />
-          <p class="p-2 text-xs font-extrabold text-teal-950 truncate">${currentLang === "uz_lat" ? cyrToLat(d.name) : d.name}</p>
-        </button>
-      `).join("");
+      document.getElementById("destinationsRow").innerHTML = DESTINATIONS.map(function(d) {
+        return '<button onclick="filterByRegion(\'' + d.region + '\')" class="w-40 shrink-0 glass-card rounded-2xl overflow-hidden text-left">' +
+          '<img src="' + d.img + '" class="w-full h-24 object-cover" />' +
+          '<p class="p-2 text-xs font-extrabold text-teal-950 truncate">' + (currentLang === "uz_lat" ? cyrToLat(d.name) : d.name) + '</p></button>';
+      }).join("");
     }
 
     function filterByRegion(reg) {
@@ -445,46 +444,40 @@
     }
 
     function propertyCardHTML(p) {
-      const img = (p.photos && p.photos[0]) ? p.photos[0] : "https://via.placeholder.com/400x260";
-      const isFav = favorites.includes(p.id);
-      const title = currentLang === "uz_lat" ? cyrToLat(p.title_uz) : (p.title_uz || p.title_ru);
-      return `
-        <article onclick="openDetail('${p.id}')" class="glass-card rounded-3xl overflow-hidden cursor-pointer active:scale-[0.99] transition">
-          <div class="relative h-52 bg-slate-200">
-            <img src="${img}" class="w-full h-full object-cover" />
-            ${p.tariff_id === "top_vip" ? `<span class="absolute top-3 left-3 bg-amber-500 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow">👑 TOP VIP</span>` : ""}
-            <button onclick="event.stopPropagation(); toggleFav('${p.id}')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center shadow text-base">
-              ${isFav ? "❤️" : "🤍"}
-            </button>
-          </div>
-          <div class="p-4 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <h3 class="text-base font-extrabold text-teal-950 truncate">${title}</h3>
-              <p class="text-xs text-slate-500">🕒 ${t("checkin")}: ${p.checkin_time || "14:00"} • ${t("checkout")}: ${p.checkout_time || "12:00"}</p>
-            </div>
-            <div class="text-right shrink-0">
-              <p class="text-sm font-extrabold text-teal-700">${formatMoney(p.price_uzs, p.price_usd)}</p>
-              <p class="text-[10px] text-slate-500">${t("perNight")}</p>
-            </div>
-          </div>
-        </article>
-      `;
+      var img = (p.photos && p.photos[0]) ? p.photos[0] : "https://via.placeholder.com/400x260";
+      var isFav = favorites.includes(p.id);
+      var title = currentLang === "uz_lat" ? cyrToLat(p.title_uz) : (p.title_uz || p.title_ru);
+      return '<article onclick="openDetail(\'' + p.id + '\')" class="glass-card rounded-3xl overflow-hidden cursor-pointer active:scale-[0.99] transition">' +
+        '<div class="relative h-52 bg-slate-200">' +
+        '<img src="' + img + '" class="w-full h-full object-cover" />' +
+        (p.tariff_id === "top_vip" ? '<span class="absolute top-3 left-3 bg-amber-500 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow">👑 TOP VIP</span>' : '') +
+        '<button onclick="event.stopPropagation(); toggleFav(\'' + p.id + '\')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center shadow text-base">' + (isFav ? "❤️" : "🤍") + '</button>' +
+        '</div>' +
+        '<div class="p-4 flex items-center justify-between gap-2">' +
+        '<div class="min-w-0">' +
+        '<h3 class="text-base font-extrabold text-teal-950 truncate">' + title + '</h3>' +
+        '<p class="text-xs text-slate-500">🕒 ' + t("checkin") + ': ' + (p.checkin_time || "14:00") + ' • ' + t("checkout") + ': ' + (p.checkout_time || "12:00") + '</p>' +
+        '</div>' +
+        '<div class="text-right shrink-0">' +
+        '<p class="text-sm font-extrabold text-teal-700">' + formatMoney(p.price_uzs, p.price_usd) + '</p>' +
+        '<p class="text-[10px] text-slate-500">' + t("perNight") + '</p>' +
+        '</div></div></article>';
     }
 
     function applyFilters() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const reg = document.getElementById("filterRegion").value;
-      const filtered = allProperties.filter(p => {
+      var q = document.getElementById("searchInput").value.trim().toLowerCase();
+      var reg = document.getElementById("filterRegion").value;
+      var filtered = allProperties.filter(function(p) {
         if (currentCategory !== "all" && p.category !== currentCategory) return false;
         if (reg && p.region_id !== reg) return false;
         if (q && !(p.title_uz || "").toLowerCase().includes(q) && !(p.description_uz || "").toLowerCase().includes(q)) return false;
         return true;
       });
-      document.getElementById("propertiesFeed").innerHTML = filtered.map(propertyCardHTML).join("") || `<p class="text-center text-sm text-slate-600 py-6">Объект топилмади.</p>`;
+      document.getElementById("propertiesFeed").innerHTML = filtered.map(propertyCardHTML).join("") || '<p class="text-center text-sm text-slate-600 py-6">Объект топилмади.</p>';
     }
 
     function toggleFav(id) {
-      if (favorites.includes(id)) favorites = favorites.filter(x => x !== id);
+      if (favorites.includes(id)) favorites = favorites.filter(function(x) { return x !== id; });
       else favorites.push(id);
       localStorage.setItem("hoteluz_favs", JSON.stringify(favorites));
       applyFilters();
@@ -492,75 +485,77 @@
     }
 
     function renderFavorites() {
-      const favProps = allProperties.filter(p => favorites.includes(p.id));
-      document.getElementById("favoritesList").innerHTML = favProps.length
-        ? favProps.map(propertyCardHTML).join("")
-        : `<p class="text-sm text-slate-600">${t("noFavs")}</p>`;
+      var favProps = allProperties.filter(function(p) { return favorites.includes(p.id); });
+      document.getElementById("favoritesList").innerHTML = favProps.length ? favProps.map(propertyCardHTML).join("") : '<p class="text-sm text-slate-600">' + t("noFavs") + '</p>';
+    }
+
+    function buildRoomPricesHTML(rp) {
+      if (!rp || typeof rp !== "object") return "";
+      var tiers = [
+        { key: "standard", label: t("tierStandard"), color: "text-teal-800" },
+        { key: "comfort", label: t("tierComfort"), color: "text-sky-800" },
+        { key: "lux", label: t("tierLux"), color: "text-amber-800" }
+      ];
+      var html = "";
+      var hasNested = tiers.some(function(tr) { return rp[tr.key] && typeof rp[tr.key] === "object"; });
+      if (hasNested) {
+        tiers.forEach(function(tr) {
+          var obj = rp[tr.key];
+          if (!obj) return;
+          var entries = Object.entries(obj).filter(function(e) { return Number(e[1]) > 0; }).sort(function(a, b) { return Number(a[0]) - Number(b[0]); });
+          if (!entries.length) return;
+          html += '<div class="space-y-1.5">' +
+            '<p class="text-[11px] font-extrabold ' + tr.color + '">' + tr.label + '</p>' +
+            '<div class="grid grid-cols-2 gap-2">' +
+            entries.map(function(e) {
+              return '<div class="bg-white rounded-xl px-3 py-2 flex items-center justify-between text-xs border border-teal-100">' +
+                '<span class="font-bold text-slate-700">' + e[0] + ' ' + t("person") + '</span>' +
+                '<span class="font-extrabold text-teal-700">' + formatMoney(e[1], 0) + '</span></div>';
+            }).join("") + '</div></div>';
+        });
+      } else {
+        var flatEntries = Object.entries(rp).filter(function(e) { return Number(e[1]) > 0; }).sort(function(a, b) { return Number(a[0]) - Number(b[0]); });
+        if (flatEntries.length) {
+          html = '<div class="grid grid-cols-2 gap-2">' + flatEntries.map(function(e) {
+            return '<div class="bg-white rounded-xl px-3 py-2 flex items-center justify-between text-xs border border-teal-100">' +
+              '<span class="font-bold text-slate-700">' + e[0] + ' ' + t("person") + '</span>' +
+              '<span class="font-extrabold text-teal-700">' + formatMoney(e[1], 0) + '</span></div>';
+          }).join("") + '</div>';
+        }
+      }
+      if (!html) return "";
+      return '<div class="bg-teal-50/80 rounded-2xl p-3 border border-teal-100 space-y-2.5"><p class="text-xs font-extrabold text-teal-900">🛏️ ' + t("roomPrices") + '</p>' + html + '</div>';
     }
 
     function openDetail(id) {
-      const p = allProperties.find(x => x.id === id);
+      var p = allProperties.find(function(x) { return x.id === id; });
       if (!p) return;
       activeDetailPhotos = (p.photos && p.photos.length) ? p.photos : ["https://via.placeholder.com/600x400"];
 
-      document.getElementById("detailGallery").innerHTML = activeDetailPhotos.map((src, i) => `
-        <img src="${src}" onclick="openLightbox(${i})" class="w-full h-72 object-cover cursor-zoom-in" />
-      `).join("");
-      document.getElementById("detailPhotoCounter").textContent = `1 / ${activeDetailPhotos.length}`;
+      document.getElementById("detailGallery").innerHTML = activeDetailPhotos.map(function(src, i) {
+        return '<img src="' + src + '" onclick="openLightbox(' + i + ')" class="w-full h-72 object-cover cursor-zoom-in" />';
+      }).join("");
+      document.getElementById("detailPhotoCounter").textContent = "1 / " + activeDetailPhotos.length;
 
-      const roomPrices = p.room_prices && typeof p.room_prices === "object" ? p.room_prices : {};
-      const rpEntries = Object.entries(roomPrices).filter(([, v]) => Number(v) > 0).sort((a, b) => Number(a[0]) - Number(b[0]));
-
-      const roomPricesHTML = rpEntries.length ? `
-        <div class="bg-teal-50/80 rounded-2xl p-3 border border-teal-100">
-          <p class="text-xs font-extrabold text-teal-900 mb-2">🛏️ ${t("roomPrices")}</p>
-          <div class="grid grid-cols-2 gap-2">
-            ${rpEntries.map(([cap, val]) => `
-              <div class="bg-white rounded-xl px-3 py-2 flex items-center justify-between text-xs border border-teal-100">
-                <span class="font-bold text-slate-700">${cap} ${t("person")}</span>
-                <span class="font-extrabold text-teal-700">${formatMoney(val, 0)}</span>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      ` : "";
-
-      const amenitiesHTML = (p.amenities || []).map(a => {
-        const lbl = AMENITY_I18N[a]?.[currentLang === "uz_lat" ? "uz_cyrl" : currentLang] || a;
-        return `<span class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-950">${currentLang === "uz_lat" ? cyrToLat(lbl) : lbl}</span>`;
+      var roomPricesHTML = buildRoomPricesHTML(p.room_prices);
+      var amenitiesHTML = (p.amenities || []).map(function(a) {
+        var lbl = (AMENITY_I18N[a] && AMENITY_I18N[a][currentLang === "uz_lat" ? "uz_cyrl" : currentLang]) || a;
+        return '<span class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-950">' + (currentLang === "uz_lat" ? cyrToLat(lbl) : lbl) + '</span>';
       }).join("");
 
-      const videoHTML = p.video_url ? `
-        <video src="${p.video_url}" controls playsinline class="w-full max-h-60 rounded-2xl bg-black"></video>
-      ` : "";
+      var videoHTML = p.video_url ? '<video src="' + p.video_url + '" controls playsinline class="w-full max-h-60 rounded-2xl bg-black"></video>' : "";
+      var title = currentLang === "uz_lat" ? cyrToLat(p.title_uz) : p.title_uz;
+      var desc = currentLang === "uz_lat" ? cyrToLat(p.description_uz) : p.description_uz;
 
-      const title = currentLang === "uz_lat" ? cyrToLat(p.title_uz) : p.title_uz;
-      const desc = currentLang === "uz_lat" ? cyrToLat(p.description_uz) : p.description_uz;
-
-      document.getElementById("detailContent").innerHTML = `
-        <div class="flex items-start justify-between gap-3">
-          <h2 class="text-xl font-extrabold text-teal-950">${title}</h2>
-          <div class="text-right shrink-0">
-            <p class="text-lg font-extrabold text-teal-700">${formatMoney(p.price_uzs, p.price_usd)}</p>
-            <p class="text-[11px] text-slate-500">${t("perNight")}</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 text-xs font-bold text-teal-800 bg-teal-50 px-3 py-2 rounded-xl w-fit">
-          <span>🕒 ${t("checkin")}: ${p.checkin_time || "14:00"}</span>
-          <span>•</span>
-          <span>${t("checkout")}: ${p.checkout_time || "12:00"}</span>
-        </div>
-
-        ${roomPricesHTML}
-        ${videoHTML}
-        <p class="text-sm text-slate-700 leading-relaxed">${desc || ""}</p>
-        <div class="flex flex-wrap gap-2">${amenitiesHTML}</div>
-
-        <a href="tel:${p.owner_phone}" class="block w-full py-3.5 rounded-2xl bg-teal-600 text-white text-center font-extrabold shadow-lg">
-          ${t("callOwner")} (${p.owner_phone})
-        </a>
-      `;
+      document.getElementById("detailContent").innerHTML =
+        '<div class="flex items-start justify-between gap-3">' +
+        '<h2 class="text-xl font-extrabold text-teal-950">' + title + '</h2>' +
+        '<div class="text-right shrink-0"><p class="text-lg font-extrabold text-teal-700">' + formatMoney(p.price_uzs, p.price_usd) + '</p><p class="text-[11px] text-slate-500">' + t("perNight") + '</p></div></div>' +
+        '<div class="flex items-center gap-2 text-xs font-bold text-teal-800 bg-teal-50 px-3 py-2 rounded-xl w-fit"><span>🕒 ' + t("checkin") + ': ' + (p.checkin_time || "14:00") + '</span><span>•</span><span>' + t("checkout") + ': ' + (p.checkout_time || "12:00") + '</span></div>' +
+        roomPricesHTML + videoHTML +
+        '<p class="text-sm text-slate-700 leading-relaxed">' + (desc || "") + '</p>' +
+        '<div class="flex flex-wrap gap-2">' + amenitiesHTML + '</div>' +
+        '<a href="tel:' + p.owner_phone + '" class="block w-full py-3.5 rounded-2xl bg-teal-600 text-white text-center font-extrabold shadow-lg">' + t("callOwner") + ' (' + p.owner_phone + ')</a>';
 
       document.getElementById("detailModal").classList.remove("hidden");
     }
@@ -568,64 +563,59 @@
     function closeDetailModal() { document.getElementById("detailModal").classList.add("hidden"); }
 
     function updateDetailCounter() {
-      const g = document.getElementById("detailGallery");
-      const idx = Math.round(g.scrollLeft / g.clientWidth) + 1;
-      document.getElementById("detailPhotoCounter").textContent = `${idx} / ${activeDetailPhotos.length}`;
+      var g = document.getElementById("detailGallery");
+      var idx = Math.round(g.scrollLeft / g.clientWidth) + 1;
+      document.getElementById("detailPhotoCounter").textContent = idx + " / " + activeDetailPhotos.length;
     }
 
     function openLightbox(startIdx) {
-      const track = document.getElementById("lbTrack");
-      const thumbs = document.getElementById("lbThumbs");
-      track.innerHTML = activeDetailPhotos.map(src => `
-        <div class="w-full h-full flex items-center justify-center p-2">
-          <img src="${src}" class="max-w-full max-h-[75vh] object-contain rounded-xl" />
-        </div>
-      `).join("");
-      thumbs.innerHTML = activeDetailPhotos.map((src, i) => `
-        <img src="${src}" onclick="jumpLightbox(${i})" class="w-14 h-14 rounded-xl object-cover shrink-0 border-2 ${i === startIdx ? "border-teal-400" : "border-transparent opacity-60"}" />
-      `).join("");
+      var track = document.getElementById("lbTrack");
+      var thumbs = document.getElementById("lbThumbs");
+      track.innerHTML = activeDetailPhotos.map(function(src) {
+        return '<div class="w-full h-full flex items-center justify-center p-2"><img src="' + src + '" class="max-w-full max-h-[75vh] object-contain rounded-xl" /></div>';
+      }).join("");
+      thumbs.innerHTML = activeDetailPhotos.map(function(src, i) {
+        return '<img src="' + src + '" onclick="jumpLightbox(' + i + ')" class="w-14 h-14 rounded-xl object-cover shrink-0 border-2 ' + (i === startIdx ? "border-teal-400" : "border-transparent opacity-60") + '" />';
+      }).join("");
       document.getElementById("lightboxModal").classList.remove("hidden");
-      setTimeout(() => jumpLightbox(startIdx), 30);
+      setTimeout(function() { jumpLightbox(startIdx); }, 30);
     }
 
     function jumpLightbox(i) {
-      const track = document.getElementById("lbTrack");
+      var track = document.getElementById("lbTrack");
       track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
-      document.getElementById("lbCounter").textContent = `${i + 1} / ${activeDetailPhotos.length}`;
+      document.getElementById("lbCounter").textContent = (i + 1) + " / " + activeDetailPhotos.length;
     }
 
     function syncLightboxThumb() {
-      const track = document.getElementById("lbTrack");
-      const idx = Math.round(track.scrollLeft / track.clientWidth);
-      document.getElementById("lbCounter").textContent = `${idx + 1} / ${activeDetailPhotos.length}`;
+      var track = document.getElementById("lbTrack");
+      var idx = Math.round(track.scrollLeft / track.clientWidth);
+      document.getElementById("lbCounter").textContent = (idx + 1) + " / " + activeDetailPhotos.length;
     }
 
     function closeLightbox() { document.getElementById("lightboxModal").classList.add("hidden"); }
 
     function renderProfileContacts() {
-      const tgHandle = (adminTelegram || "@Uzhoteltop_bot").replace(/^@/, "").replace(/^https?:\/\/t\.me\//, "");
-      const tgUrl = `https://t.me/${tgHandle}`;
-      const phoneHtml = adminPhone
-        ? `<a href="tel:${adminPhone}" class="py-2.5 px-3 rounded-2xl bg-teal-600 text-white text-xs font-extrabold text-center shadow">${t("callBtn")}</a>`
-        : `<span class="py-2.5 px-3 rounded-2xl bg-slate-100 text-slate-400 text-xs font-bold text-center">Телефон киритилмаган</span>`;
-      document.getElementById("profileAdminContacts").innerHTML = `
-        ${phoneHtml}
-        <a href="${tgUrl}" target="_blank" class="py-2.5 px-3 rounded-2xl bg-sky-500 text-white text-xs font-extrabold text-center shadow">${t("tgBtn")}</a>
-      `;
+      var tgHandle = (adminTelegram || "@Uzhoteltop_bot").replace(/^@/, "").replace(/^https?:\/\/t\.me\//, "");
+      var phoneHtml = adminPhone
+        ? '<a href="tel:' + adminPhone + '" class="py-2.5 px-3 rounded-2xl bg-teal-600 text-white text-xs font-extrabold text-center shadow">' + t("callBtn") + '</a>'
+        : '<span class="py-2.5 px-3 rounded-2xl bg-slate-100 text-slate-400 text-xs font-bold text-center">Телефон киритилмаган</span>';
+      document.getElementById("profileAdminContacts").innerHTML = phoneHtml +
+        '<a href="https://t.me/' + tgHandle + '" target="_blank" class="py-2.5 px-3 rounded-2xl bg-sky-500 text-white text-xs font-extrabold text-center shadow">' + t("tgBtn") + '</a>';
     }
 
     async function registerOrLoginUser() {
-      const full_name = document.getElementById("uName").value.trim();
-      const phone = document.getElementById("uPhone").value.trim();
-      const password = document.getElementById("uPass").value.trim();
+      var full_name = document.getElementById("uName").value.trim();
+      var phone = document.getElementById("uPhone").value.trim();
+      var password = document.getElementById("uPass").value.trim();
       if (!phone || !password) return alert("Телефон ва паролни киритинг!");
-      await db.from("app_users").upsert({ full_name: full_name || "Меҳмон", phone, password });
-      localStorage.setItem("hoteluz_user", JSON.stringify({ full_name: full_name || "Меҳмон", phone }));
+      await _getDb().from("app_users").upsert({ full_name: full_name || "Меҳмон", phone: phone, password: password });
+      localStorage.setItem("hoteluz_user", JSON.stringify({ full_name: full_name || "Меҳмон", phone: phone }));
       checkUserSession();
     }
 
     function checkUserSession() {
-      const u = JSON.parse(localStorage.getItem("hoteluz_user") || "null");
+      var u = JSON.parse(localStorage.getItem("hoteluz_user") || "null");
       if (u) {
         document.getElementById("profileAuthBox").classList.add("hidden");
         document.getElementById("profileLoggedBox").classList.remove("hidden");
@@ -646,34 +636,27 @@
       fetchCbuRate();
       checkUserSession();
       setCurrency(currentCurrency);
-
-      const [propsRes, bannersRes, settingsRes] = await Promise.all([
-        db.from("properties").select("*").eq("is_active", true).order("created_at", { ascending: false }),
-        db.from("banner_ads").select("*").order("slot_number"),
-        db.from("site_settings").select("*")
+      var client = _getDb();
+      var results = await Promise.all([
+        client.from("properties").select("*").eq("is_active", true).order("created_at", { ascending: false }),
+        client.from("banner_ads").select("*").order("slot_number"),
+        client.from("site_settings").select("*")
       ]);
-
-      allProperties = propsRes.data || [];
-
-      if (settingsRes.data) {
-        settingsRes.data.forEach(s => {
+      allProperties = results[0].data || [];
+      if (results[2].data) {
+        results[2].data.forEach(function(s) {
           if (s.key === "admin_phone") adminPhone = s.value || "";
           if (s.key === "admin_telegram" && s.value) adminTelegram = s.value;
         });
       }
-
-      if (bannersRes.data && bannersRes.data.length) {
+      if (results[1].data && results[1].data.length) {
         document.getElementById("bannerSection").classList.remove("hidden");
-        document.getElementById("bannerTrack").innerHTML = bannersRes.data.map(b => `
-          <div onclick="handleBannerClick('${b.link || ""}')" class="glass-card rounded-3xl overflow-hidden cursor-pointer relative h-36">
-            ${b.image_url ? `<img src="${b.image_url}" class="w-full h-full object-cover" />` : ""}
-            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 text-white">
-              <p class="text-sm font-extrabold">${b.title || ""}</p>
-            </div>
-          </div>
-        `).join("");
+        document.getElementById("bannerTrack").innerHTML = results[1].data.map(function(b) {
+          return '<div onclick="handleBannerClick(\'' + (b.link || "") + '\')" class="glass-card rounded-3xl overflow-hidden cursor-pointer relative h-36">' +
+            (b.image_url ? '<img src="' + b.image_url + '" class="w-full h-full object-cover" />' : '') +
+            '<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 text-white"><p class="text-sm font-extrabold">' + (b.title || "") + '</p></div></div>';
+        }).join("");
       }
-
       setLang(currentLang);
     }
 
