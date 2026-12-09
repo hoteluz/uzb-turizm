@@ -59,8 +59,8 @@
     <section id="loginSection" class="glass-card rounded-3xl p-6 max-w-md mx-auto mt-10">
       <h1 class="text-xl font-extrabold text-teal-900 mb-2">Админ кириш</h1>
       <p class="text-xs text-slate-600 mb-4">Паролни киритинг (стандарт: admin2026)</p>
-      <input id="adminPassInput" type="password" placeholder="Парол..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white mb-3 outline-none focus:border-teal-500" />
-      <button onclick="loginAdmin()" class="w-full py-3 rounded-2xl bg-teal-600 text-white font-bold shadow-md active:scale-95 transition">
+      <input id="adminPassInput" type="password" placeholder="Парол..." onkeydown="if(event.key==='Enter') loginAdmin()" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white mb-3 outline-none focus:border-teal-500" />
+      <button type="button" onclick="loginAdmin()" class="w-full py-3 rounded-2xl bg-teal-600 text-white font-bold shadow-md active:scale-95 transition">
         Кириш
       </button>
       <p id="loginErr" class="text-xs text-red-600 font-semibold mt-2 hidden">Парол нотўғри!</p>
@@ -82,7 +82,7 @@
             <input id="settingTelegram" type="text" placeholder="@hoteluz_admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-teal-500" />
           </div>
         </div>
-        <button onclick="saveSiteSettings()" class="px-5 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-bold shadow active:scale-95">
+        <button type="button" onclick="saveSiteSettings()" class="px-5 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-bold shadow active:scale-95">
           💾 Алоқа маълумотларини сақлаш
         </button>
         <p id="settingsStatus" class="text-xs font-semibold mt-2 hidden"></p>
@@ -90,7 +90,7 @@
 
       <!-- Collapsible Tariffs Editor -->
       <section class="glass-card rounded-3xl p-5">
-        <button onclick="toggleTariffs()" class="w-full flex items-center justify-between text-left">
+        <button type="button" onclick="toggleTariffs()" class="w-full flex items-center justify-between text-left">
           <span class="text-base font-extrabold text-teal-900">💎 Тариф нархларини таҳрирлаш</span>
           <span id="tariffArrow" class="text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1 rounded-full">Очиш ▼</span>
         </button>
@@ -216,13 +216,11 @@
             <textarea id="pDesc" rows="2" placeholder="Барча қулайликлар мавжуд..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"></textarea>
           </div>
 
-          <!-- Amenities -->
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1.5">Қулайликлар</label>
             <div id="amenitiesGrid" class="flex flex-wrap gap-2"></div>
           </div>
 
-          <!-- Photos (max 12) -->
           <div class="bg-slate-50/80 rounded-2xl p-3 border border-slate-200">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold text-slate-700">📸 Расмлар юклаш (максимум 12 та)</span>
@@ -232,14 +230,13 @@
             <div id="photoPreviewGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-2 mt-2"></div>
           </div>
 
-          <!-- Video (max 2 min) -->
           <div class="bg-slate-50/80 rounded-2xl p-3 border border-slate-200">
             <label class="block text-xs font-bold text-slate-700 mb-1">🎥 Видео юклаш (2 дақиқагача, ихтиёрий)</label>
             <input id="pVideo" type="file" accept="video/*" onchange="handleVideoSelect(event)" class="text-xs w-full" />
             <video id="videoPreview" controls class="hidden w-full max-h-48 rounded-xl mt-2 bg-black"></video>
           </div>
 
-          <button id="savePropBtn" onclick="saveProperty()" class="w-full py-3.5 rounded-2xl bg-teal-600 text-white font-extrabold shadow-lg active:scale-95 transition">
+          <button type="button" id="savePropBtn" onclick="saveProperty()" class="w-full py-3.5 rounded-2xl bg-teal-600 text-white font-extrabold shadow-lg active:scale-95 transition">
             ✅ Объектни сақлаш
           </button>
           <p id="saveStatus" class="text-xs font-bold text-center hidden"></p>
@@ -287,7 +284,7 @@
           </select>
           <input id="bExtLink" type="text" placeholder="Ёки ташқи ҳавола (https://...)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm" />
           <input id="bImage" type="file" accept="image/*" class="text-xs w-full" />
-          <button onclick="saveBanner()" class="w-full py-3 rounded-2xl bg-amber-500 text-white font-extrabold shadow active:scale-95">
+          <button type="button" onclick="saveBanner()" class="w-full py-3 rounded-2xl bg-amber-500 text-white font-extrabold shadow active:scale-95">
             + Баннерни сақлаш (1 ой)
           </button>
           <p id="bannerStatus" class="text-xs font-bold hidden"></p>
@@ -304,7 +301,16 @@
   </main>
 
   <script>
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const _SB_URL = (typeof SUPABASE_URL !== "undefined" && SUPABASE_URL) ? SUPABASE_URL : "https://nchyiwcdzgxbohnkicuw.supabase.co";
+    const _SB_KEY = (typeof SUPABASE_ANON_KEY !== "undefined" && SUPABASE_ANON_KEY) ? SUPABASE_ANON_KEY : "sb_publishable_NhjBD02WGhl0t_7XTNTN3Q_ZkWIvtQL";
+
+    let db = null;
+    function getDb() {
+      if (!db && window.supabase && typeof window.supabase.createClient === "function") {
+        db = window.supabase.createClient(_SB_URL, _SB_KEY);
+      }
+      return db;
+    }
 
     const AMENITY_LABELS = {
       wifi: "Wi-Fi",
@@ -337,6 +343,7 @@
     function loginAdmin() {
       const val = document.getElementById("adminPassInput").value.trim();
       if (val === "admin2026") {
+        document.getElementById("loginErr").classList.add("hidden");
         document.getElementById("loginSection").classList.add("hidden");
         document.getElementById("adminDashboard").classList.remove("hidden");
         loadAllAdminData();
@@ -396,16 +403,19 @@
     }
 
     async function uploadFileToStorage(file, folder) {
+      const client = getDb();
       const ext = (file.name.split(".").pop() || "bin").toLowerCase();
       const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await db.storage.from("media").upload(path, file, { upsert: true });
+      const { error } = await client.storage.from("media").upload(path, file, { upsert: true });
       if (error) throw error;
-      const { data } = db.storage.from("media").getPublicUrl(path);
+      const { data } = client.storage.from("media").getPublicUrl(path);
       return data.publicUrl;
     }
 
     async function loadSiteSettings() {
-      const { data } = await db.from("site_settings").select("*");
+      const client = getDb();
+      if (!client) return;
+      const { data } = await client.from("site_settings").select("*");
       if (data) {
         const map = {};
         data.forEach(r => map[r.key] = r.value);
@@ -415,6 +425,7 @@
     }
 
     async function saveSiteSettings() {
+      const client = getDb();
       const phone = document.getElementById("settingPhone").value.trim();
       const tg = document.getElementById("settingTelegram").value.trim();
       const status = document.getElementById("settingsStatus");
@@ -424,7 +435,7 @@
           { key: "admin_phone", value: phone },
           { key: "admin_telegram", value: tg }
         ];
-        const { error } = await db.from("site_settings").upsert(rows, { onConflict: "key" });
+        const { error } = await client.from("site_settings").upsert(rows, { onConflict: "key" });
         if (error) throw error;
         status.textContent = "✅ Сақланди! Энди Ҳамкор ва Профил бўлимларида кўринади.";
         status.classList.add("text-emerald-700");
@@ -435,6 +446,7 @@
     }
 
     async function saveProperty() {
+      const client = getDb();
       const btn = document.getElementById("savePropBtn");
       const status = document.getElementById("saveStatus");
       const title = document.getElementById("pTitle").value.trim();
@@ -500,7 +512,7 @@
           is_active: true
         };
 
-        const { error } = await db.from("properties").insert(payload);
+        const { error } = await client.from("properties").insert(payload);
         if (error) throw error;
 
         status.textContent = "✅ Объект муваффақиятли қўшилди!";
@@ -523,7 +535,9 @@
     }
 
     async function loadTariffs() {
-      const { data } = await db.from("tariffs").select("*").order("price_uzs");
+      const client = getDb();
+      if (!client) return;
+      const { data } = await client.from("tariffs").select("*").order("price_uzs");
       const box = document.getElementById("tariffsList");
       if (!data) return;
       box.innerHTML = data.map(t => `
@@ -531,20 +545,23 @@
           <span class="text-xs font-bold text-slate-800">${t.name_uz}</span>
           <div class="flex items-center gap-2">
             <input id="tprice_${t.id}" type="number" value="${t.price_uzs || 0}" class="w-28 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs" />
-            <button onclick="updateTariff('${t.id}')" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-bold">Сақлаш</button>
+            <button type="button" onclick="updateTariff('${t.id}')" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-bold">Сақлаш</button>
           </div>
         </div>
       `).join("");
     }
 
     async function updateTariff(id) {
+      const client = getDb();
       const val = parseInt(document.getElementById(`tprice_${id}`).value || "0", 10);
-      await db.from("tariffs").update({ price_uzs: val }).eq("id", id);
+      await client.from("tariffs").update({ price_uzs: val }).eq("id", id);
       alert("Тариф янгиланди!");
     }
 
     async function loadProperties() {
-      const { data } = await db.from("properties").select("*").order("created_at", { ascending: false });
+      const client = getDb();
+      if (!client) return;
+      const { data } = await client.from("properties").select("*").order("created_at", { ascending: false });
       const list = document.getElementById("propertiesList");
       const bSelect = document.getElementById("bPropLink");
       if (!data) return;
@@ -563,7 +580,7 @@
                 <p class="text-[11px] text-slate-500">${(p.price_uzs || 0).toLocaleString('ru-RU')} сўм • ${p.owner_phone}</p>
               </div>
             </div>
-            <button onclick="deleteProperty('${p.id}')" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-bold shrink-0">Ўчириш</button>
+            <button type="button" onclick="deleteProperty('${p.id}')" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-bold shrink-0">Ўчириш</button>
           </div>
         `;
       }).join("");
@@ -571,12 +588,14 @@
 
     async function deleteProperty(id) {
       if (!confirm("Ушбу объектни ўчирасизми?")) return;
-      await db.from("properties").delete().eq("id", id);
+      await getDb().from("properties").delete().eq("id", id);
       loadProperties();
     }
 
     async function loadPayments() {
-      const { data } = await db.from("payments").select("*").order("created_at", { ascending: false });
+      const client = getDb();
+      if (!client) return;
+      const { data } = await client.from("payments").select("*").order("created_at", { ascending: false });
       const list = document.getElementById("paymentsList");
       let total = 0;
       if (data && data.length) {
@@ -594,7 +613,9 @@
     }
 
     async function loadUsers() {
-      const { data } = await db.from("app_users").select("*").order("created_at", { ascending: false });
+      const client = getDb();
+      if (!client) return;
+      const { data } = await client.from("app_users").select("*").order("created_at", { ascending: false });
       const list = document.getElementById("usersList");
       document.getElementById("usersCount").textContent = `${(data || []).length} та`;
       if (data && data.length) {
@@ -610,6 +631,7 @@
     }
 
     async function saveBanner() {
+      const client = getDb();
       const slot = parseInt(document.getElementById("bSlot").value, 10);
       const title = document.getElementById("bTitle").value.trim();
       const link = document.getElementById("bExtLink").value.trim() || document.getElementById("bPropLink").value;
@@ -625,7 +647,7 @@
         const payload = { slot_number: slot, title, link, expires_at: exp.toISOString() };
         if (imageUrl) payload.image_url = imageUrl;
 
-        const { error } = await db.from("banner_ads").upsert(payload, { onConflict: "slot_number" });
+        const { error } = await client.from("banner_ads").upsert(payload, { onConflict: "slot_number" });
         if (error) throw error;
         status.textContent = "✅ Баннер сақланди!";
         status.classList.add("text-emerald-700");
@@ -637,7 +659,9 @@
     }
 
     async function loadBanners() {
-      const { data } = await db.from("banner_ads").select("*").order("slot_number");
+      const client = getDb();
+      if (!client) return;
+      const { data } = await client.from("banner_ads").select("*").order("slot_number");
       const list = document.getElementById("bannersList");
       if (!data || !data.length) {
         list.innerHTML = `<p class="text-xs text-slate-500">Баннерлар йўқ.</p>`;
@@ -646,18 +670,20 @@
       list.innerHTML = data.map(b => `
         <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200 text-xs">
           <span><b>${b.slot_number}-слот:</b> ${b.title || "Сарлавҳасиз"}</span>
-          <button onclick="deleteBanner(${b.slot_number})" class="text-red-600 font-bold">Ўчириш</button>
+          <button type="button" onclick="deleteBanner(${b.slot_number})" class="text-red-600 font-bold">Ўчириш</button>
         </div>
       `).join("");
     }
 
     async function deleteBanner(slot) {
-      await db.from("banner_ads").delete().eq("slot_number", slot);
+      await getDb().from("banner_ads").delete().eq("slot_number", slot);
       loadBanners();
     }
 
     async function loadReviews() {
-      const { data } = await db.from("reviews").select("*").order("created_at", { ascending: false });
+      const client = getDb();
+      if (!client) return;
+      const { data } = await client.from("reviews").select("*").order("created_at", { ascending: false });
       const list = document.getElementById("reviewsList");
       if (!data || !data.length) {
         list.innerHTML = `<p class="text-slate-500">Изоҳлар йўқ.</p>`;
@@ -666,13 +692,13 @@
       list.innerHTML = data.map(r => `
         <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex justify-between items-center gap-2">
           <div><b>${r.author_name || "Меҳмон"}:</b> ${r.comment}</div>
-          <button onclick="deleteReview('${r.id}')" class="text-red-600 font-bold shrink-0">Ўчириш</button>
+          <button type="button" onclick="deleteReview('${r.id}')" class="text-red-600 font-bold shrink-0">Ўчириш</button>
         </div>
       `).join("");
     }
 
     async function deleteReview(id) {
-      await db.from("reviews").delete().eq("id", id);
+      await getDb().from("reviews").delete().eq("id", id);
       loadReviews();
     }
 
