@@ -3,179 +3,263 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ҳамкор Кабинети — Hotel.uz</title>
+  <title>Hotel.uz — Ҳамкор кабинети</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <style>
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #FAF7F2;
-      background-image: linear-gradient(rgba(250, 247, 242, 0.85), rgba(250, 247, 242, 0.92)), url('https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg');
+      background-image: linear-gradient(rgba(250,247,242,0.92), rgba(250,247,242,0.95)), url('https://upload.wikimedia.org/wikipedia/commons/9/92/Poi_Kalon.jpg');
       background-size: cover;
-      background-position: center;
       background-attachment: fixed;
+      background-position: center;
+      font-family: system-ui, -apple-system, sans-serif;
     }
   </style>
 </head>
-<body class="text-slate-800 min-h-screen p-3 sm:p-6">
+<body class="text-slate-800 pb-20">
 
-  <div id="partnerLogin" class="max-w-sm mx-auto bg-white/95 backdrop-blur p-6 rounded-2xl shadow-xl mt-14 border border-amber-200/80">
-    <div class="w-12 h-12 rounded-2xl bg-[#0D6E8A] text-white flex items-center justify-center mx-auto mb-3 shadow">
-      <i data-lucide="building-2" class="w-6 h-6"></i>
-    </div>
-    <h1 class="text-lg font-extrabold text-[#0D6E8A] mb-1 text-center">Меҳмонхона эгаси кабинети</h1>
-    <p class="text-xs text-slate-500 text-center mb-4">Админ базага киритган телефон рақамингизни ёзинг</p>
-    <input id="phoneInput" type="text" placeholder="+998901234567" class="w-full border rounded-xl px-3 py-2.5 mb-3 text-sm bg-white" />
-    <button onclick="loginPartner()" class="w-full bg-[#0D6E8A] text-white font-bold py-2.5 rounded-xl shadow">Кириш</button>
-    <a href="index.html" class="flex items-center justify-center gap-1 text-xs text-slate-500 mt-4 font-semibold">
-      <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Асосий иловага қайтиш
-    </a>
-  </div>
-
-  <div id="partnerPanel" class="max-w-3xl mx-auto hidden space-y-5">
-    <div class="flex justify-between items-center bg-white/95 backdrop-blur p-4 rounded-2xl shadow-sm border border-amber-200">
-      <div>
-        <h1 class="font-extrabold text-lg text-[#0D6E8A]">Менинг объектларим</h1>
-        <p id="pPhoneDisplay" class="text-xs text-slate-500"></p>
-      </div>
-      <a href="index.html" class="flex items-center gap-1 text-xs bg-slate-100 px-3 py-2 rounded-lg font-semibold">
-        <i data-lucide="home" class="w-3.5 h-3.5"></i> Иловага ўтиш
+  <!-- Тепа панель -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-amber-200/70 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <a href="index.html" class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-teal-800">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
       </a>
+      <div>
+        <h1 class="font-bold text-base text-teal-900">Ҳамкор кабинети</h1>
+        <p class="text-[11px] text-slate-500">Меҳмонхона ва дача эгалари учун</p>
+      </div>
     </div>
+    <button id="logoutBtn" onclick="logoutPartner()" class="hidden text-xs bg-rose-50 text-rose-700 px-3 py-1.5 rounded-xl font-semibold border border-rose-200">Чиқиш</button>
+  </header>
 
-    <div id="myProperties" class="space-y-4"></div>
-  </div>
+  <main class="max-w-xl mx-auto p-4 space-y-4">
+
+    <!-- Кириш ойнаси -->
+    <section id="partnerLoginBox" class="bg-white/95 rounded-2xl p-5 shadow-sm border border-amber-200/80 space-y-3 mt-4">
+      <div class="text-center">
+        <div class="w-12 h-12 rounded-2xl bg-teal-700 text-white flex items-center justify-center mx-auto mb-2">
+          <i data-lucide="building-2" class="w-6 h-6"></i>
+        </div>
+        <h2 class="font-bold text-lg text-teal-900">Шахсий кабинетга кириш</h2>
+        <p class="text-xs text-slate-500 mt-1">Админ томонидан рўйхатга олинган телефон рақамингизни киритинг</p>
+      </div>
+      <input id="partnerPhoneInput" type="tel" placeholder="+998901234567" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-teal-700" />
+      <button onclick="loginPartner()" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 rounded-xl text-sm">Кириш</button>
+    </section>
+
+    <!-- Кабинет контенти -->
+    <section id="partnerDashboard" class="hidden space-y-4">
+      <!-- 3 кунлик Топ VIP огоҳлантиришлари -->
+      <div id="expiryAlertsBox" class="space-y-2"></div>
+
+      <!-- Объектлар рўйхати -->
+      <div id="partnerPropsList" class="space-y-4"></div>
+    </section>
+
+  </main>
 
   <script>
-    let currentPhone = '';
-    let tariffPrices = { standard: 350000, top: 500000 };
-
-    async function loginPartner() {
-      currentPhone = document.getElementById('phoneInput').value.trim();
-      if (!currentPhone) return alert("Телефон рақамни киритинг!");
-
-      const { data: tData } = await db.from('tariffs').select('*');
-      (tData || []).forEach(t => { tariffPrices[t.id] = t.price_uzs; });
-
-      const { data } = await db.from('properties').select('*').eq('owner_phone', currentPhone);
-      if (!data || data.length === 0) {
-        return alert("Бу рақамга боғланган меҳмонхона топилмади. Админга мурожаат қилинг.");
-      }
-
-      document.getElementById('partnerLogin').classList.add('hidden');
-      document.getElementById('partnerPanel').classList.remove('hidden');
-      document.getElementById('pPhoneDisplay').innerText = "Рақам: " + currentPhone;
-      renderMyProperties(data);
-    }
-
-    async function renderMyProperties(list) {
-      const container = document.getElementById('myProperties');
-      container.innerHTML = '';
-
-      for (let p of list) {
-        const { data: cal } = await db.from('property_calendar').select('*').eq('property_id', p.id).order('booked_date');
-        const endDate = p.subscription_ends_at ? new Date(p.subscription_ends_at).toLocaleDateString('ru-RU') : 'Белгиланмаган';
-
-        container.innerHTML += `
-          <div class="bg-white/95 backdrop-blur p-5 rounded-2xl shadow-md border border-amber-200/70 space-y-4">
-            <div class="flex flex-wrap justify-between items-start gap-2 border-b pb-3">
-              <div>
-                <h2 class="font-bold text-base text-slate-900">${p.title_uz}</h2>
-                <p class="text-xs text-slate-500">Тариф: <b class="text-[#0D6E8A]">${p.tariff_id.toUpperCase()}</b> • Тугаш санаси: <b>${endDate}</b></p>
-                ${p.tariff_id === 'top' ? `<p class="text-xs text-amber-600 font-semibold">🚀 Қолган авто-кўтаришлар: ${p.boosts_remaining} / 10</p>` : ''}
-              </div>
-              <span class="text-xs px-2.5 py-1 rounded-full font-bold ${p.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
-                ${p.is_active ? 'Фаол' : 'Ўчирилган'}
-              </span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
-              <div>
-                <label class="text-xs font-bold text-slate-600">Нарх (Сўмда):</label>
-                <input id="puzs-${p.id}" type="number" value="${p.price_uzs}" class="w-full border rounded-xl px-3 py-2 text-sm mt-1 bg-white" />
-              </div>
-              <div>
-                <label class="text-xs font-bold text-slate-600">Нарх (Долларда):</label>
-                <input id="pusd-${p.id}" type="number" value="${p.price_usd}" class="w-full border rounded-xl px-3 py-2 text-sm mt-1 bg-white" />
-              </div>
-              <button onclick="updatePrice('${p.id}')" class="bg-[#0D6E8A] text-white font-bold py-2.5 px-4 rounded-xl text-sm">💾 Нархни сақлаш</button>
-            </div>
-
-            <div class="bg-slate-50 p-3 rounded-xl border">
-              <p class="text-xs font-bold text-slate-700 mb-2">📅 Банд қилинган кунларни белгилаш:</p>
-              <div class="flex gap-2 mb-2">
-                <input id="date-${p.id}" type="date" class="border rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-                <button onclick="addBookedDate('${p.id}')" class="bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ Банд қилиш</button>
-              </div>
-              <div class="flex flex-wrap gap-1.5">
-                ${(cal || []).map(c => `
-                  <span class="bg-red-100 text-red-700 text-xs px-2 py-1 rounded-md flex items-center gap-1">
-                    ${c.booked_date}
-                    <button onclick="removeBookedDate('${c.id}')" class="font-bold ml-1">&times;</button>
-                  </span>
-                `).join('') || '<span class="text-xs text-slate-400">Ҳозирча банд кунлар йўқ</span>'}
-              </div>
-            </div>
-
-            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 space-y-2">
-              <p class="text-xs font-bold text-amber-900">💳 Тарифни узайтириш ёки Топга чиқариш (Click / Payme / Uzum):</p>
-              <div class="flex flex-wrap gap-2">
-                <button onclick="paySubscription('${p.id}', 'standard')" class="bg-white border border-[#0D6E8A] text-[#0D6E8A] font-bold text-xs px-3 py-2 rounded-xl">
-                  Стандарт (1 ой) — ${Number(tariffPrices.standard).toLocaleString()} сўм
-                </button>
-                <button onclick="paySubscription('${p.id}', 'top')" class="bg-[#D49A3A] text-white font-bold text-xs px-3 py-2 rounded-xl shadow">
-                  🚀 Топ VIP (1 ой + 10 кўтариш) — ${Number(tariffPrices.top).toLocaleString()} сўм
-                </button>
-              </div>
-            </div>
-
-            <p class="text-[11px] text-slate-400">ℹ️ Расм ва видеони янгилаш учун илова админига мурожаат қилинг.</p>
-          </div>
-        `;
-      }
-    }
-
-    async function updatePrice(id) {
-      const price_uzs = parseInt(document.getElementById(`puzs-${id}`).value);
-      const price_usd = parseInt(document.getElementById(`pusd-${id}`).value);
-      await db.from('properties').update({ price_uzs, price_usd }).eq('id', id);
-      alert("Нарх янгиланди!");
-    }
-
-    async function addBookedDate(propId) {
-      const d = document.getElementById(`date-${propId}`).value;
-      if (!d) return;
-      await db.from('property_calendar').insert([{ property_id: propId, booked_date: d }]);
-      loginPartner();
-    }
-
-    async function removeBookedDate(calId) {
-      await db.from('property_calendar').delete().eq('id', calId);
-      loginPartner();
-    }
-
-    async function paySubscription(id, tariffId) {
-      const amount = tariffPrices[tariffId];
-      if (!confirm(`${tariffId.toUpperCase()} тарифи учун ${Number(amount).toLocaleString()} сўм тўловни тасдиқлайсизми? (Тест режими)`)) return;
-
-      const nextMonth = new Date();
-      nextMonth.setDate(nextMonth.getDate() + 30);
-
-      await db.from('properties').update({
-        tariff_id: tariffId,
-        subscription_ends_at: nextMonth.toISOString(),
-        last_boosted_at: new Date().toISOString(),
-        boosts_remaining: tariffId === 'top' ? 10 : 0,
-        is_active: true
-      }).eq('id', id);
-
-      alert("Тўлов қабул қилинди! Тарифингиз 30 кунга узайтирилди.");
-      loginPartner();
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.BackButton.show();
+      tg.BackButton.onClick(() => {
+        window.location.href = 'index.html';
+      });
     }
 
     lucide.createIcons();
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentPhone = localStorage.getItem('hoteluz_partner_phone') || '';
+    let tariffPrices = { free: 0, standard: 350000, top_vip: 500000 };
+
+    if (currentPhone) {
+      document.getElementById('partnerPhoneInput').value = currentPhone;
+      loadPartnerData();
+    }
+
+    function normalizePhone(p) {
+      return (p || '').replace(/[\s\-\(\)]/g, '');
+    }
+
+    async function loginPartner() {
+      const raw = document.getElementById('partnerPhoneInput').value.trim();
+      if (!raw) return alert('Телефон рақамини киритинг!');
+      currentPhone = normalizePhone(raw);
+      localStorage.setItem('hoteluz_partner_phone', currentPhone);
+      loadPartnerData();
+    }
+
+    function logoutPartner() {
+      localStorage.removeItem('hoteluz_partner_phone');
+      currentPhone = '';
+      document.getElementById('partnerDashboard').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('partnerLoginBox').classList.remove('hidden');
+    }
+
+    async function loadPartnerData() {
+      try {
+        // Тариф нархларини олиш
+        const { data: tData } = await sb.from('tariffs').select('*');
+        if (tData) {
+          tData.forEach(t => { tariffPrices[t.id] = Number(t.price_uzs || 0); });
+        }
+
+        const cleanNoPlus = currentPhone.replace(/^\+/, '');
+        const { data: props, error } = await sb
+          .from('properties')
+          .select('*')
+          .or(`owner_phone.eq.${currentPhone},owner_phone.eq.+${cleanNoPlus},owner_phone.eq.${cleanNoPlus}`);
+
+        if (error) throw error;
+
+        if (!props || !props.length) {
+          alert('Ушбу телефон рақамига боғланган объект топилмади.');
+          return;
+        }
+
+        document.getElementById('partnerLoginBox').classList.add('hidden');
+        document.getElementById('partnerDashboard').classList.remove('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+
+        // Баннерларни олиш
+        const propIds = props.map(p => p.id);
+        const { data: banners } = await sb.from('banner_ads').select('*').in('property_id', propIds);
+
+        // 3 кунлик Топ VIP огоҳлантиришлари
+        const alertsBox = document.getElementById('expiryAlertsBox');
+        alertsBox.innerHTML = '';
+        props.forEach(p => {
+          if (p.tariff_id === 'top_vip' && p.subscription_ends_at) {
+            const daysLeft = Math.ceil((new Date(p.subscription_ends_at) - new Date()) / 86400000);
+            if (daysLeft <= 3) {
+              const msg = daysLeft > 0
+                ? `Диққат! Сизнинг «${p.title_uz}» объектингиз учун Топ VIP хизмати муддати тугашига <b>${daysLeft} кун</b> қолди. Яна Топга чиқаришни унутманг!`
+                : `Диққат! Сизнинг «${p.title_uz}» объектингиз учун Топ VIP хизмати муддати тугади. Яна Топга чиқаришни унутманг!`;
+              alertsBox.innerHTML += `
+                <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-3.5 shadow-sm flex items-start gap-2.5">
+                  <i data-lucide="bell-ring" class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5"></i>
+                  <div class="text-xs text-amber-950 space-y-2 flex-1">
+                    <p>${msg}</p>
+                    <button onclick="renewTariff('${p.id}', '${(p.title_uz || '').replace(/'/g, '')}', 'top_vip')" class="bg-amber-600 text-white font-bold px-3 py-1.5 rounded-lg">🚀 Топ VIP ни узайтириш</button>
+                  </div>
+                </div>
+              `;
+            }
+          }
+        });
+
+        const listBox = document.getElementById('partnerPropsList');
+        const tariffLabels = { free: 'Бепул', standard: 'Стандарт', top_vip: 'Топ VIP' };
+
+        listBox.innerHTML = props.map(p => {
+          const img = (p.photos && p.photos[0]) ? p.photos[0] : 'https://placehold.co/200x120?text=Hotel.uz';
+          const daysLeft = p.subscription_ends_at
+            ? Math.max(0, Math.ceil((new Date(p.subscription_ends_at) - new Date()) / 86400000))
+            : 0;
+
+          const linkedBanners = (banners || []).filter(b => b.property_id === p.id);
+          const bannerHtml = linkedBanners.map(b => {
+            const bDays = b.expires_at ? Math.max(0, Math.ceil((new Date(b.expires_at) - new Date()) / 86400000)) : 0;
+            return `<div class="text-xs bg-amber-50 text-amber-900 px-3 py-1.5 rounded-xl border border-amber-200 mt-2">📢 Реклама баннери муддати: <b>${bDays} кун қолди</b></div>`;
+          }).join('');
+
+          return `
+            <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+              <div class="flex gap-3 items-center">
+                <img src="${img}" class="w-20 h-20 rounded-xl object-cover flex-shrink-0" />
+                <div class="flex-1 min-w-0">
+                  <h3 class="font-bold text-base text-teal-950 truncate">${p.title_uz || 'Объект'}</h3>
+                  <div class="text-xs text-slate-500 mt-0.5">Тариф: <b class="text-teal-800">${tariffLabels[p.tariff_id] || p.tariff_id}</b></div>
+                  <div class="text-xs text-slate-600 mt-0.5">⏳ Қолган муддат: <b>${daysLeft} кун</b></div>
+                </div>
+              </div>
+
+              ${bannerHtml}
+
+              <!-- Нархни янгилаш -->
+              <div class="border-t pt-3 space-y-2">
+                <p class="text-xs font-bold text-slate-700">💰 Нархларни янгилаш:</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-[10px] text-slate-500">Сўмда (UZS)</label>
+                    <input id="p_uzs_${p.id}" type="number" value="${p.price_uzs || 0}" class="w-full border rounded-xl px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label class="text-[10px] text-slate-500">Долларда (USD)</label>
+                    <input id="p_usd_${p.id}" type="number" value="${p.price_usd || 0}" class="w-full border rounded-xl px-3 py-2 text-sm" />
+                  </div>
+                </div>
+                <button onclick="updatePartnerPrice('${p.id}')" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-xl text-xs">💾 Нархни сақлаш</button>
+              </div>
+
+              <!-- Ойлик тариф тўлови -->
+              <div class="border-t pt-3 space-y-2">
+                <p class="text-xs font-bold text-slate-700">🚀 Тарифни фаоллаштириш / узайтириш (1 ой):</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="renewTariff('${p.id}', '${(p.title_uz || '').replace(/'/g, '')}', 'standard')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs border">
+                    Стандарт<br><span class="text-teal-700">${tariffPrices.standard.toLocaleString()} сўм</span>
+                  </button>
+                  <button onclick="renewTariff('${p.id}', '${(p.title_uz || '').replace(/'/g, '')}', 'top_vip')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold py-2.5 rounded-xl text-xs border border-amber-300">
+                    Топ VIP 🔥<br><span class="text-amber-800">${tariffPrices.top_vip.toLocaleString()} сўм</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        lucide.createIcons();
+      } catch (err) {
+        alert('Хатолик: ' + err.message);
+      }
+    }
+
+    async function updatePartnerPrice(id) {
+      const uzs = Number(document.getElementById(`p_uzs_${id}`).value) || 0;
+      const usd = Number(document.getElementById(`p_usd_${id}`).value) || 0;
+      const { error } = await sb.from('properties').update({ price_uzs: uzs, price_usd: usd }).eq('id', id);
+      if (error) return alert('Хатолик: ' + error.message);
+      alert('Нарх муваффақиятли янгиланди!');
+      loadPartnerData();
+    }
+
+    async function renewTariff(id, propName, tariffId) {
+      const amount = tariffPrices[tariffId] || (tariffId === 'top_vip' ? 500000 : 350000);
+      if (!confirm(`«${propName}» учун ${tariffId === 'top_vip' ? 'Топ VIP' : 'Стандарт'} тарифини 1 ойга (${amount.toLocaleString()} сўм) фаоллаштирасизми?`)) return;
+
+      const exp = new Date();
+      exp.setDate(exp.getDate() + 30);
+
+      const { error: uErr } = await sb.from('properties').update({
+        tariff_id: tariffId,
+        subscription_ends_at: exp.toISOString(),
+        boosts_remaining: tariffId === 'top_vip' ? 10 : 0,
+        is_active: true
+      }).eq('id', id);
+
+      if (uErr) return alert('Хатолик: ' + uErr.message);
+
+      // Тўловлар жадвалига ёзиш
+      await sb.from('payments').insert([{
+        property_id: id,
+        property_name: propName,
+        owner_phone: currentPhone,
+        tariff_id: tariffId,
+        amount: amount,
+        status: 'paid',
+        expires_at: exp.toISOString()
+      }]);
+
+      alert('Муваффақиятли фаоллаштирилди ва тўловлар жадвалига қўшилди!');
+      loadPartnerData();
+    }
   </script>
 </body>
 </html>
