@@ -153,13 +153,11 @@
         <button onclick="closeFilterModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
       </div>
 
-      <!-- Categories inside Filter (above Currency) -->
       <div>
         <label id="lblCategoryFilter" class="block text-xs font-bold text-slate-600 mb-1.5">Объект тоифаси</label>
         <div id="filterCategoriesGrid" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <!-- Room Tier inside Filter: Барчаси / Стандарт / Комфорт / Люкс -->
       <div>
         <label id="lblRoomTierFilter" class="block text-xs font-bold text-slate-600 mb-1.5">Хона тарифи</label>
         <div id="filterRoomTierGrid" class="flex flex-wrap gap-1.5"></div>
@@ -278,12 +276,14 @@
     var currentCurrency = localStorage.getItem("hoteluz_cur") === "USD" ? "USD" : "UZS";
     var usdRate = 12850;
     var allProperties = [];
+    var allRatingsMap = {};
     var favorites = [];
     try { favorites = JSON.parse(localStorage.getItem("hoteluz_favs") || "[]") || []; } catch (e) { favorites = []; }
     var currentCategory = "all";
     var currentRoomTier = "all";
     var selectedFilterAmenities = [];
     var activeDetailPhotos = [];
+    var selectedReviewRating = 5;
     var bannerList = [];
     var bannerIndex = 0;
     var bannerTimer = null;
@@ -316,7 +316,7 @@
         perNight: "суткасига", checkin: "Кириш", checkout: "Чиқиш",
         roomPrices: "Хона тарифлари", tierStandard: "Стандарт", tierComfort: "Комфорт", tierLux: "Люкс",
         person: "кишилик", callOwner: "📞 Эгасига қўнғироқ қилиш",
-        reviews: "💬 Меҳмонлар изоҳлари", leaveReview: "Изоҳ қолдириш...", sendReview: "Юбориш",
+        reviews: "💬 Меҳмонлар изоҳлари", rateLabel: "Баҳо беринг:", leaveReview: "Изоҳ ёзинг...", sendReview: "Юбориш", noReviews: "Ҳали изоҳлар йўқ.",
         noFavs: "Севимлиларга ҳали объект қўшилмаган.", notFound: "Бу бўлимда ҳали объектлар йўқ.",
         navHome: "Асосий", navFilter: "Фильтр", navFav: "Севимли", navPartner: "Ҳамкор", navProfile: "Профил",
         cats: { all: "🏨 Барчаси", hotel: "🏨 Меҳмонхона", hostel: "🛏️ Хостел", dacha: "🏡 Дача", resort: "🏔️ Курорт", sanatorium: "🏥 Санаторий", guesthouse: "🏠 Меҳмон уйи" }
@@ -345,7 +345,7 @@
         perNight: "за сутки", checkin: "Заезд", checkout: "Выезд",
         roomPrices: "Тарифы номеров", tierStandard: "Стандарт", tierComfort: "Комфорт", tierLux: "Люкс",
         person: "местн.", callOwner: "📞 Позвонить владельцу",
-        reviews: "💬 Отзывы гостей", leaveReview: "Оставить отзыв...", sendReview: "Отправить",
+        reviews: "💬 Отзывы гостей", rateLabel: "Ваша оценка:", leaveReview: "Напишите отзыв...", sendReview: "Отправить", noReviews: "Пока нет отзывов.",
         noFavs: "В избранном пока нет объектов.", notFound: "Пока нет объектов в этом разделе.",
         navHome: "Главная", navFilter: "Фильтр", navFav: "Избранное", navPartner: "Партнёр", navProfile: "Профиль",
         cats: { all: "🏨 Все", hotel: "🏨 Отель", hostel: "🛏️ Хостел", dacha: "🏡 Дача", resort: "🏔️ Курорт", sanatorium: "🏥 Санаторий", guesthouse: "🏠 Гостевой дом" }
@@ -374,7 +374,7 @@
         perNight: "per night", checkin: "Check-in", checkout: "Check-out",
         roomPrices: "Room Rates", tierStandard: "Standard", tierComfort: "Comfort", tierLux: "Lux",
         person: "person", callOwner: "📞 Call Owner",
-        reviews: "💬 Guest Reviews", leaveReview: "Write a review...", sendReview: "Send",
+        reviews: "💬 Guest Reviews", rateLabel: "Your rating:", leaveReview: "Write a review...", sendReview: "Send", noReviews: "No reviews yet.",
         noFavs: "No favorites added yet.", notFound: "No properties in this section yet.",
         navHome: "Home", navFilter: "Filter", navFav: "Favorites", navPartner: "Partner", navProfile: "Profile",
         cats: { all: "🏨 All", hotel: "🏨 Hotel", hostel: "🛏️ Hostel", dacha: "🏡 Cottage", resort: "🏔️ Resort", sanatorium: "🏥 Sanatorium", guesthouse: "🏠 Guesthouse" }
@@ -760,10 +760,13 @@
       var isFav = favorites.indexOf(p.id) >= 0;
       var title = currentLang === "uz_lat" ? cyrToLat(p.title_uz) : (p.title_uz || p.title_ru);
       var cityText = p.city_id ? (currentLang === "uz_lat" ? cyrToLat(p.city_id) : p.city_id) + " • " : "";
+      var rInfo = allRatingsMap[p.id];
+      var ratingBadge = rInfo ? '<span class="absolute bottom-3 left-3 bg-white/95 text-amber-600 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow">⭐ ' + rInfo.avg + ' (' + rInfo.count + ')</span>' : '';
       return '<article onclick="openDetail(\'' + p.id + '\')" class="glass-card rounded-3xl overflow-hidden cursor-pointer active:scale-[0.99] transition">' +
         '<div class="relative h-52 bg-slate-200">' +
         '<img src="' + img + '" class="w-full h-full object-cover" />' +
         (p.tariff_id === "top_vip" ? '<span class="absolute top-3 left-3 bg-amber-500 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow">👑 TOP VIP</span>' : '') +
+        ratingBadge +
         '<button onclick="event.stopPropagation(); toggleFav(\'' + p.id + '\')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center shadow text-base">' + (isFav ? "❤️" : "🤍") + '</button>' +
         '</div>' +
         '<div class="p-4 flex items-center justify-between gap-2">' +
@@ -870,9 +873,19 @@
       return '<div class="bg-teal-50/80 rounded-2xl p-3 border border-teal-100 space-y-2.5"><p class="text-xs font-extrabold text-teal-900">🛏️ ' + t("roomPrices") + '</p>' + html + '</div>';
     }
 
+    function setStarRating(r) {
+      selectedReviewRating = r;
+      var box = document.getElementById("starPicker");
+      if (!box) return;
+      box.innerHTML = [1, 2, 3, 4, 5].map(function(n) {
+        return '<button type="button" onclick="setStarRating(' + n + ')" class="text-xl leading-none ' + (n <= r ? "text-amber-400" : "text-slate-300") + '">★</button>';
+      }).join("");
+    }
+
     async function openDetail(id) {
       var p = allProperties.find(function(x) { return x.id === id; });
       if (!p) return;
+      selectedReviewRating = 5;
       activeDetailPhotos = (p.photos && p.photos.length) ? p.photos : ["https://via.placeholder.com/600x400"];
 
       document.getElementById("detailGallery").innerHTML = activeDetailPhotos.map(function(src, i) {
@@ -899,14 +912,16 @@
         '<p class="text-sm text-slate-700 leading-relaxed">' + (desc || "") + '</p>' +
         '<div class="flex flex-wrap gap-2">' + amenitiesHTML + '</div>' +
         '<a href="tel:' + p.owner_phone + '" class="block w-full py-3.5 rounded-2xl bg-teal-600 text-white text-center font-extrabold shadow-lg">' + t("callOwner") + ' (' + p.owner_phone + ')</a>' +
-        '<div class="pt-2 border-t border-slate-100 space-y-2">' +
+        '<div class="pt-3 border-t border-slate-100 space-y-2.5">' +
         '<p class="text-xs font-extrabold text-teal-900">' + t("reviews") + '</p>' +
-        '<div id="detailReviewsList" class="space-y-1.5 text-xs text-slate-600">...</div>' +
+        '<div id="detailReviewsList" class="space-y-2 text-xs text-slate-700">...</div>' +
+        '<div class="flex items-center gap-2 pt-1"><span class="text-xs font-bold text-slate-600">' + t("rateLabel") + '</span><div id="starPicker" class="flex gap-1"></div></div>' +
         '<div class="flex gap-2">' +
         '<input id="newReviewText" type="text" placeholder="' + t("leaveReview") + '" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs" />' +
-        '<button onclick="submitReview(\'' + p.id + '\')" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">' + t("sendReview") + '</button>' +
-        '</div></div>';
+        '<button type="button" onclick="submitReview(\'' + p.id + '\')" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">' + t("sendReview") + '</button>' +
+        '</div><p id="reviewErr" class="text-xs text-red-600 font-bold hidden"></p></div>';
 
+      setStarRating(5);
       document.getElementById("detailModal").classList.remove("hidden");
       loadPropertyReviews(p.id);
     }
@@ -916,21 +931,60 @@
       var box = document.getElementById("detailReviewsList");
       if (!box) return;
       if (!res.data || !res.data.length) {
-        box.innerHTML = '<p class="text-slate-400">—</p>';
+        box.innerHTML = '<p class="text-slate-400">' + t("noReviews") + '</p>';
         return;
       }
       box.innerHTML = res.data.map(function(r) {
-        return '<div class="bg-slate-50 p-2 rounded-xl"><b>' + (r.author_name || "Guest") + ':</b> ' + r.comment + '</div>';
+        var stars = "★".repeat(Math.min(5, Math.max(1, Number(r.rating || 5))));
+        return '<div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">' +
+          '<div class="flex items-center justify-between mb-0.5"><b class="text-teal-950">' + (r.author_name || "Меҳмон") + '</b><span class="text-amber-500 text-xs">' + stars + '</span></div>' +
+          '<p class="text-slate-700">' + (r.comment || "") + '</p></div>';
       }).join("");
     }
 
     async function submitReview(propId) {
       var txt = document.getElementById("newReviewText").value.trim();
+      var errEl = document.getElementById("reviewErr");
+      errEl.classList.add("hidden");
       if (!txt) return;
-      var u = JSON.parse(localStorage.getItem("hoteluz_user") || "null");
-      await _getDb().from("reviews").insert({ property_id: propId, author_name: (u && u.full_name) ? u.full_name : "Mehmon", comment: txt });
+      var u = null;
+      try { u = JSON.parse(localStorage.getItem("hoteluz_user") || "null"); } catch (e) {}
+      var res = await _getDb().from("reviews").insert({
+        property_id: propId,
+        author_name: (u && u.full_name) ? u.full_name : "Меҳмон",
+        rating: selectedReviewRating,
+        comment: txt
+      });
+      if (res.error) {
+        errEl.textContent = "Хатолик: " + res.error.message;
+        errEl.classList.remove("hidden");
+        return;
+      }
       document.getElementById("newReviewText").value = "";
       loadPropertyReviews(propId);
+      loadAllRatings();
+    }
+
+    async function loadAllRatings() {
+      try {
+        var res = await _getDb().from("reviews").select("property_id,rating");
+        if (res.data) {
+          var grouped = {};
+          res.data.forEach(function(r) {
+            if (!grouped[r.property_id]) grouped[r.property_id] = { sum: 0, count: 0 };
+            grouped[r.property_id].sum += Number(r.rating || 5);
+            grouped[r.property_id].count += 1;
+          });
+          allRatingsMap = {};
+          Object.keys(grouped).forEach(function(pid) {
+            allRatingsMap[pid] = {
+              avg: (grouped[pid].sum / grouped[pid].count).toFixed(1),
+              count: grouped[pid].count
+            };
+          });
+          applyFilters();
+        }
+      } catch (e) {}
     }
 
     function closeDetailModal() { document.getElementById("detailModal").classList.add("hidden"); }
@@ -1055,6 +1109,7 @@
       renderBanners();
       applyFilters();
       renderProfileContacts();
+      loadAllRatings();
     }
 
     function handleBannerClick(link) {
