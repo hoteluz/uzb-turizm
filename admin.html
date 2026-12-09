@@ -114,7 +114,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Тоифа</label>
               <select id="pCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm">
@@ -127,23 +127,27 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Ҳудуд</label>
-              <select id="pRegion" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm">
-                <option value="tashkent_city">Тошкент ш.</option>
-                <option value="tashkent_region">Тошкент вил.</option>
-                <option value="samarkand">Самарқанд</option>
-                <option value="bukhara">Бухоро</option>
-                <option value="khorezm">Хоразм</option>
-                <option value="fergana">Фарғона</option>
-                <option value="andijan">Андижон</option>
-                <option value="namangan">Наманган</option>
-                <option value="kashkadarya">Қашқадарё</option>
-                <option value="surkhandarya">Сурхондарё</option>
-                <option value="jizzakh">Жиззах</option>
-                <option value="syrdarya">Сирдарё</option>
-                <option value="navoi">Навоий</option>
-                <option value="karakalpakstan">Қорақалпоғистон</option>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Вилоят / Ҳудуд</label>
+              <select id="pRegion" onchange="renderAdminCities()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm">
+                <option value="tashkent_city">Тошкент шаҳри</option>
+                <option value="tashkent_region">Тошкент вилояти</option>
+                <option value="samarkand">Самарқанд вилояти</option>
+                <option value="bukhara">Бухоро вилояти</option>
+                <option value="khorezm">Хоразм вилояти</option>
+                <option value="fergana">Фарғона вилояти</option>
+                <option value="andijan">Андижон вилояти</option>
+                <option value="namangan">Наманган вилояти</option>
+                <option value="kashkadarya">Қашқадарё вилояти</option>
+                <option value="surkhandarya">Сурхондарё вилояти</option>
+                <option value="jizzakh">Жиззах вилояти</option>
+                <option value="syrdarya">Сирдарё вилояти</option>
+                <option value="navoi">Навоий вилояти</option>
+                <option value="karakalpakstan">Қорақалпоғистон Республикаси</option>
               </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Туман / Шаҳар</label>
+              <select id="pCity" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"></select>
             </div>
           </div>
 
@@ -322,6 +326,23 @@
       return _hotelDb;
     }
 
+    var REGION_CITIES = {
+      tashkent_city: ["Бектемир тумани", "Миробод тумани", "Мирзо Улуғбек тумани", "Олмазор тумани", "Сергели тумани", "Учтепа тумани", "Чилонзор тумани", "Шайхонтоҳур тумани", "Юнусобод тумани", "Яккасарой тумани", "Яшнобод тумани", "Янгиҳаёт тумани"],
+      tashkent_region: ["Бўстонлиқ (Чорвоқ/Чимён)", "Паркент тумани", "Ангрен шаҳри", "Олмалиқ шаҳри", "Чирчиқ шаҳри", "Нурафшон шаҳри", "Янгийўл", "Оҳангарон", "Зангиота тумани", "Қибрай тумани", "Тошкент тумани", "Бекобод", "Бўка тумани", "Оққўрғон тумани", "Пискент тумани", "Ўртачирчиқ тумани", "Қуйичирчиқ тумани", "Юқоричирчиқ тумани", "Чиноз тумани"],
+      samarkand: ["Самарқанд шаҳри", "Самарқанд тумани", "Ургут тумани", "Булунғур тумани", "Жомбой тумани", "Иштихон тумани", "Каттақўрғон", "Қўшработ тумани", "Нарпай тумани", "Нуробод тумани", "Оқдарё тумани", "Пастдарғом тумани", "Пахтачи тумани", "Пайариқ тумани", "Тойлоқ тумани"],
+      bukhara: ["Бухоро шаҳри", "Бухоро тумани", "Когон", "Ғиждувон тумани", "Вобкент тумани", "Жондор тумани", "Қоракўл тумани", "Қоровулбозор тумани", "Олот тумани", "Пешку тумани", "Ромитан тумани", "Шофиркон тумани"],
+      khorezm: ["Урганч шаҳри", "Хива шаҳри", "Урганч тумани", "Хива тумани", "Боғот тумани", "Гурлан тумани", "Қўшкўпир тумани", "Тупроққалъа тумани", "Хазорасп тумани", "Хонқа тумани", "Шовот тумани", "Янгиариқ тумани", "Янгибозор тумани"],
+      fergana: ["Фарғона шаҳри", "Қўқон шаҳри", "Марғилон шаҳри", "Қувасой шаҳри", "Бешариқ тумани", "Боғдод тумани", "Бувайда тумани", "Данғара тумани", "Ёзёвон тумани", "Олтиариқ тумани", "Қува тумани", "Қўштепа тумани", "Риштон тумани", "Сўх тумани", "Тошлоқ тумани", "Учкўприк тумани", "Фурқат тумани", "Ўзбекистон тумани"],
+      andijan: ["Андижон шаҳри", "Хонобод шаҳри", "Асака тумани", "Балиқчи тумани", "Бўстон тумани", "Булоқбоши тумани", "Жалақудуқ тумани", "Избоскан тумани", "Қўрғонтепа тумани", "Марҳамат тумани", "Олтинкўл тумани", "Пахтаобод тумани", "Улуғнор тумани", "Хўжаобод тумани", "Шаҳрихон тумани"],
+      namangan: ["Наманган шаҳри", "Косонсой тумани", "Мингбулоқ тумани", "Норин тумани", "Поп тумани", "Тўрақўрғон тумани", "Уйчи тумани", "Учқўрғон тумани", "Чортоқ тумани", "Чуст тумани", "Янгиқўрғон тумани"],
+      kashkadarya: ["Қарши шаҳри", "Шаҳрисабз шаҳри", "Ғузор тумани", "Деҳқонобод тумани", "Касби тумани", "Китоб тумани", "Косон тумани", "Кўкдала тумани", "Миришкор тумани", "Муборак тумани", "Нишон тумани", "Чироқчи тумани", "Яккабоғ тумани", "Қамаши тумани"],
+      surkhandarya: ["Термиз шаҳри", "Термиз тумани", "Бойсун тумани", "Денов тумани", "Ангор тумани", "Бандихон тумани", "Жарқўрғон тумани", "Қизириқ тумани", "Қумқўрғон тумани", "Музработ тумани", "Олтинсой тумани", "Сариосиё тумани", "Узун тумани", "Шеробод тумани", "Шўрчи тумани"],
+      jizzakh: ["Жиззах шаҳри", "Зомин тумани", "Арнасой тумани", "Бахмал тумани", "Дўстлик тумани", "Зафаробод тумани", "Мирзачўл тумани", "Пахтакор тумани", "Фориш тумани", "Ғаллаорол тумани", "Шароф Рашидов тумани", "Янгиобод тумани"],
+      syrdarya: ["Гулистон шаҳри", "Ширин шаҳри", "Янгиер шаҳри", "Боёвут тумани", "Гулистон тумани", "Мирзаобод тумани", "Оқолтин тумани", "Сайхунобод тумани", "Сардоба тумани", "Сирдарё тумани", "Ховос тумани"],
+      navoi: ["Навоий шаҳри", "Зарафшон шаҳри", "Ғозғон шаҳри", "Кармана тумани", "Конимех тумани", "Навбаҳор тумани", "Нурота тумани", "Томди тумани", "Учқудуқ тумани", "Хатирчи тумани", "Қизилтепа тумани"],
+      karakalpakstan: ["Нукус шаҳри", "Мўйноқ тумани", "Амударё тумани", "Беруний тумани", "Бўзатов тумани", "Кегейли тумани", "Қонликўл тумани", "Қораўзак тумани", "Қўнғирот тумани", "Нукус тумани", "Тахиатош тумани", "Тахтакўпир тумани", "Тўрткўл тумани", "Хўжайли тумани", "Чимбой тумани", "Шуманай тумани", "Элликқалъа тумани"]
+    };
+
     var AMENITY_LABELS = {
       wifi: "Wi-Fi",
       pool: "Бассейн",
@@ -339,6 +360,14 @@
 
     var selectedPhotos = [];
     var selectedVideo = null;
+
+    function renderAdminCities() {
+      var reg = document.getElementById("pRegion").value;
+      var list = REGION_CITIES[reg] || [];
+      document.getElementById("pCity").innerHTML = list.map(function(c) {
+        return '<option value="' + c + '">' + c + '</option>';
+      }).join("");
+    }
 
     function loginAdmin() {
       var val = document.getElementById("adminPassInput").value.trim();
@@ -493,13 +522,17 @@
         var expires = new Date();
         expires.setMonth(expires.getMonth() + 1);
 
+        var regionVal = document.getElementById("pRegion").value;
+        var cityVal = document.getElementById("pCity").value || regionVal;
+
         var res = await client.from("properties").insert({
           title_uz: title,
           title_ru: title,
           title_en: title,
           owner_phone: phone,
           category: document.getElementById("pCategory").value,
-          region_id: document.getElementById("pRegion").value,
+          region_id: regionVal,
+          city_id: cityVal,
           price_uzs: priceUzs,
           price_usd: priceUsd,
           room_prices: roomPrices,
@@ -579,7 +612,7 @@
           '<div class="flex items-center gap-3 min-w-0">' +
           '<img src="' + img + '" class="w-12 h-12 rounded-xl object-cover shrink-0" />' +
           '<div class="min-w-0"><p class="text-sm font-extrabold text-teal-900 truncate">' + p.title_uz + '</p>' +
-          '<p class="text-[11px] text-slate-500">' + (p.price_uzs || 0).toLocaleString('ru-RU') + ' сўм • ' + p.owner_phone + '</p></div></div>' +
+          '<p class="text-[11px] text-slate-500">' + (p.price_uzs || 0).toLocaleString('ru-RU') + ' сўм • ' + (p.city_id || '') + '</p></div></div>' +
           '<button type="button" onclick="deleteProperty(\'' + p.id + '\')" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-bold shrink-0">Ўчириш</button>' +
           '</div>';
       }).join("");
@@ -689,6 +722,7 @@
     }
 
     function loadAllAdminData() {
+      renderAdminCities();
       renderAmenityCheckboxes();
       loadSiteSettings();
       loadTariffs();
